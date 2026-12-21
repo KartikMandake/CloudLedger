@@ -1,0 +1,19 @@
+{
+  "name": "@cloudledger/server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.3.0",
+    "helmet": "^8.3.1",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.12.1"
+  }
+}
