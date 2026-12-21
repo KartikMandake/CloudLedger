@@ -1,15 +1,26 @@
 import { Link } from 'react-router-dom';
+import { ArrowLeft } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth.js';
 
 export default function NotFoundPage() {
+  const { status } = useAuth();
   return (
-    <div>
-      <h1 className="text-3xl font-semibold">Page not found</h1>
-      <p className="mt-3 text-slate-500">This page does not exist.</p>
+    <div className="max-w-lg">
+      <p className="room-eyebrow">404</p>
+      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink">
+        Page not found
+      </h1>
+      <p className="mt-3 text-sm leading-6 text-muted">
+        The page you requested does not exist or may have moved.
+      </p>
       <Link
-        to="/"
-        className="mt-6 inline-block font-medium text-teal-700 underline"
+        to={status === 'authenticated' ? '/dashboard' : '/login'}
+        className="room-button mt-6"
       >
-        Return to overview
+        <ArrowLeft size={15} />
+        {status === 'authenticated'
+          ? 'Return to dashboard'
+          : 'Return to CloudLedger'}
       </Link>
     </div>
   );

@@ -49,8 +49,8 @@ export default function AuthLayout({ children }) {
           </div>
         </div>
         <p className="relative hidden items-center gap-2 text-xs text-slate-400 lg:flex">
-          <ShieldCheck size={15} className="text-mint" /> A private workspace
-          for your next chapter.
+          <ShieldCheck size={15} className="text-mint" /> Multi-cloud cost
+          visibility, budgets, and optimization.
         </p>
       </aside>
       <main className="flex min-h-[calc(100vh-100px)] flex-col px-6 py-9 sm:px-12 lg:min-h-screen lg:px-16 lg:py-10">

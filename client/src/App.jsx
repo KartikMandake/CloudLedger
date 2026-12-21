@@ -1,10 +1,13 @@
 import { Route, Routes } from 'react-router-dom';
 import { lazy, Suspense } from 'react';
 import AppLayout from './layouts/AppLayout.jsx';
-import OverviewPage from './pages/OverviewPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
-import { GuestRoute, ProtectedRoute } from './components/SessionBoundary.jsx';
+import {
+  GuestRoute,
+  ProtectedRoute,
+  RootRoute,
+} from './components/SessionBoundary.jsx';
 import ControlRoomLayout from './layouts/ControlRoomLayout.jsx';
 const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
 const CloudAccountsPage = lazy(() => import('./pages/CloudAccountsPage.jsx'));
@@ -88,8 +91,8 @@ export default function App() {
             element={<AuthPage key="register" registration />}
           />
         </Route>
+        <Route path="/" element={<RootRoute />} />
         <Route element={<AppLayout />}>
-          <Route index element={<OverviewPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

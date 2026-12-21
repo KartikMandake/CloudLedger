@@ -167,7 +167,8 @@ export default function AuthPage({ registration = false }) {
         </p>
       </div>
       <p className="mt-7 flex items-center justify-center gap-2 text-[11px] text-muted">
-        <ShieldCheck size={13} /> A private workspace. A clearer perspective.
+        <ShieldCheck size={13} /> Encrypted session cookies · Workspace-isolated
+        data
       </p>
     </AuthLayout>
   );

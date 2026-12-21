@@ -37,3 +37,13 @@ export function GuestRoute() {
     <Outlet />
   );
 }
+export function RootRoute() {
+  const { status } = useAuth();
+  if (status === 'loading' || status === 'error') return <SessionStatus />;
+  return (
+    <Navigate
+      to={status === 'authenticated' ? '/dashboard' : '/login'}
+      replace
+    />
+  );
+}
