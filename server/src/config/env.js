@@ -71,6 +71,10 @@ export function loadConfig(source = process.env) {
     throw new Error(
       'Use DEMO_SYNC_ENABLED=true/false and a valid DEMO_SYNC_CRON expression.',
     );
+  const testAuthLimit =
+    nodeEnv === 'test' && source.TEST_AUTH_RATE_LIMIT_MAX
+      ? Number(source.TEST_AUTH_RATE_LIMIT_MAX)
+      : null;
   return Object.freeze({
     port,
     nodeEnv,
@@ -81,5 +85,8 @@ export function loadConfig(source = process.env) {
     authTtlSeconds,
     demoSyncEnabled: demoSyncEnabled === 'true',
     demoSyncCron,
+    ...(Number.isInteger(testAuthLimit) && testAuthLimit > 0
+      ? { authGeneralRateLimitMax: testAuthLimit }
+      : {}),
   });
 }

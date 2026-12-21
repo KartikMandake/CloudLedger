@@ -243,3 +243,11 @@ Phase 5 introduces three workspace-scoped Mongoose models initialized alongside 
 Alert creation uses atomic `updateOne(..., { $setOnInsert }, { upsert: true })` backed by the unique index so concurrent evaluations, restarts, demo re-initializations, sync retries, and duplicate CSV uploads cannot create duplicate notifications.
 
 `synchronization.service.js` triggers `evaluateWorkspaceBudgetsSafe(workspaceId, { reason: syncType })` immediately after billing transactions commit (covering manual demo sync, scheduled demo sync, `initializeDemo`, and CSV imports). Evaluation failures are logged cleanly as structured JSON and never mark committed billing syncs as failed. See [BUDGET_METHODOLOGY.md](BUDGET_METHODOLOGY.md).
+
+## Phase 6 statistical anomaly detection architecture
+
+Phase 6 introduces the workspace-scoped `Anomaly` model initialized in `server/src/server.js`, with unique canonical identity `{ workspaceId: 1, cloudAccountId: 1, service: 1, evaluatedDate: 1 }` plus list/summary indexes `{ workspaceId: 1, evaluatedDate: -1, _id: -1 }` and `{ workspaceId: 1, status: 1, severity: 1, evaluatedDate: -1 }`.
+
+- `server/src/utils/anomaly.js` implements versioned `rolling-median-mad-v1` using exact half-cent integer medians, MAD, modified z-score with deterministic zero-variance fallback, null relative increase on zero baseline, monotonic monetary severity bands (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), and deterministic non-causal explanations.
+- `server/src/services/anomaly-detection.service.js` aggregates bounded daily `(cloudAccountId, service, date)` totals directly in MongoDB (excluding incomplete current UTC day), computes regional/tag contribution breakdowns only for detected anomalies, persists via concurrency-safe atomic upserts preserving `originalEvidence` and user lifecycle status, and guards against overlapping workspace evaluations (`409 EVALUATION_BUSY`).
+- Post-commit billing hooks in `synchronization.service.js` trigger bounded reevaluation over affected complete dates (`<= 30` days auto, `<= 90` days manual); `demo-sync.job.js` runs previous-UTC-day rollover detection for touched workspaces when enabled. Failures never roll back committed billing writes. See [ANOMALY_METHODOLOGY.md](ANOMALY_METHODOLOGY.md).

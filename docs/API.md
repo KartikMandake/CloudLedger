@@ -171,22 +171,17 @@ All endpoints require authentication, owner-workspace authorization, and `Cache-
 
 Strict schemas reject unknown keys (including `workspaceId` and MongoDB operators like `$where`), zero/negative limits, duplicate thresholds, conflicting tag + `*Missing` filters, and past `startMonth` values. Default thresholds are `[5000, 8000, 10000]` basis points (`50%`, `80%`, `100%`). Overlapping budgets are never summed into workspace monetary totals in `summary`. See [BUDGET_METHODOLOGY.md](BUDGET_METHODOLOGY.md).
 
-## Budgets and alerts — Phase 5
+## Anomaly detection — Phase 6
 
-All endpoints require authentication, owner-workspace authorization, and `Cache-Control: no-store`. Mutations require CSRF (`X-CSRF-Token`), exact allowed `Origin`, JSON content type, and are limited to 60 requests / 15 minutes per user per process. Manual evaluations (`POST /api/budgets/:id/evaluate`) have an additional 15 requests / minute per user limit.
+All endpoints are authenticated, workspace-scoped, and `Cache-Control: no-store`. Mutations require CSRF, exact `Origin`, JSON content type (`60 / 15 min` per user), and manual evaluation adds `10 / min` per user per process.
 
-| Endpoint                              | Behavior                                                                                                                                                                |
-| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /api/budgets`                    | Paginated `{ items, summary, pagination, accounts }`. Query: `page`, `limit` (1–50), `search`, `status`, `provider`, `includeArchived` (`false` default).               |
-| `POST /api/budgets`                   | Create recurring monthly USD budget (HTTP 201 `{ budget, evaluationError }`). Validates scoped `cloudAccountId` belongs to workspace and matches optional `provider`.   |
-| `GET /api/budgets/:id`                | `{ budget, recentAlerts }` (up to 20 most recent alerts for this budget).                                                                                               |
-| `PATCH /api/budgets/:id`              | Update active budget (`name`, `description`, `amountMinor`, `scope`, `thresholdsBps`, `startMonth`). Reevaluates current period; returns `409 BUDGET_ARCHIVED` if dead. |
-| `DELETE /api/budgets/:id`             | Non-destructive archive (`archivedAt` set); retains all `BudgetPeriod` and `BudgetAlert` history.                                                                       |
-| `GET /api/budgets/:id/history`        | Paginated historical `BudgetPeriod` snapshots (`page`, `limit` 1–36) with associated `alerts` per period.                                                               |
-| `POST /api/budgets/:id/evaluate`      | Manually reevaluate active budget and seal any open past periods; returns `{ budget, alertsCreated, periodKey }`.                                                       |
-| `GET /api/budget-alerts`              | Paginated `{ items, unreadCount, pagination, readStateSemantics: "shared-workspace" }`. Query: `page`, `limit` (1–100), `budgetId`, `periodKey`, `readState`.           |
-| `GET /api/budget-alerts/unread-count` | `{ unreadCount, readStateSemantics: "shared-workspace" }`.                                                                                                              |
-| `PATCH /api/budget-alerts/:id/read`   | Idempotently marks one alert read (`{ alert, unreadCount }`).                                                                                                           |
-| `PATCH /api/budget-alerts/read-all`   | Marks all unread alerts in the workspace read (`{ markedCount, unreadCount: 0 }`).                                                                                      |
+| Endpoint                          | Behavior                                                                                                                                                                                      |
+| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/anomalies`              | Paginated `{ items, pagination, accounts }`. Filters: `from`, `to`, `provider`, `cloudAccountId`, `service`, `severity`, `status`, `validOnly`, `search`, `sortBy`, `order`, `page`, `limit`. |
+| `GET /api/anomalies/summary`      | Counts (`total`, `openCount`, `highOrCriticalCount`, `acknowledgedCount`, `resolvedCount`, `dismissedCount`), `estimatedExcessMinor` (statistical deviation estimate), latest timestamps.     |
+| `GET /api/anomalies/:id`          | Full anomaly detail with `evidence` (latest) and `originalEvidence` (immutable snapshot from first detection).                                                                                |
+| `GET /api/anomalies/:id/evidence` | Machine-generated evidence, thresholds, `latestDetectionValid`, `latestOutcome`, and timestamps.                                                                                              |
+| `PATCH /api/anomalies/:id/status` | Transition lifecycle status (`OPEN`, `ACKNOWLEDGED`, `RESOLVED`, `DISMISSED`) with optional `note` (max 500 chars, no control chars). Records timestamps and user ID.                         |
+| `POST /api/anomalies/evaluate`    | Bounded manual detection (`from`, `to`, `cloudAccountId`, `lookbackDays` 14–60; max 90 completed UTC days). Validates scoped account belongs to workspace; excludes current UTC day.          |
 
-Strict schemas reject unknown keys (including `workspaceId` and MongoDB operators like `$where`), zero/negative limits, duplicate thresholds, conflicting tag + `*Missing` filters, and past `startMonth` values. Default thresholds are `[5000, 8000, 10000]` basis points (`50%`, `80%`, `100%`). Overlapping budgets are never summed into workspace monetary totals in `summary`. See [BUDGET_METHODOLOGY.md](BUDGET_METHODOLOGY.md).
+See [ANOMALY_METHODOLOGY.md](ANOMALY_METHODOLOGY.md) for mathematical definitions, zero-variance / zero-baseline handling, severity bands, and coverage caveats.

@@ -26,3 +26,13 @@ If your assessment submission requires verified Code0 VS Code Extension usage, r
 2. Review concurrent alert deduplication in `server/src/services/budget-evaluation.service.js` and the unique compound index on `BudgetAlert`.
 3. Review workspace isolation and account-scope checks across `server/src/services/budget.service.js` and `server/src/routes/budget.routes.js`.
 4. Generate additional edge-case integration tests (e.g., partial-month leap-year rollover, custom threshold sets with only `>= 100%`, and evaluation failure recovery after a transient database error).
+
+## Phase 6
+
+No Code0 VS Code Extension session was invoked during Phase 6. Implementation used Antigravity, local npm/Node/MongoDB/Chromium tooling, and Google Stitch remote MCP (`docs/design/stitch-phase6/`). Stitch is not Code0.
+
+### Recommended manual Code0 activities (pending)
+
+1. Review MAD calculation, half-cent integer scaling, and zero-MAD/zero-baseline edge cases in `server/src/utils/anomaly.js`.
+2. Review anomaly persistence, atomic upserts, and concurrency-safe deduplication in `server/src/services/anomaly-detection.service.js`.
+3. Review workspace isolation, ObjectId casting in aggregations, and request validation in `server/src/services/anomaly.service.js` and `server/src/validators/anomaly.validator.js`.

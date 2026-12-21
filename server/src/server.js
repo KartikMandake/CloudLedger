@@ -10,6 +10,7 @@ import { SyncLog } from './models/sync-log.model.js';
 import { Budget } from './models/budget.model.js';
 import { BudgetPeriod } from './models/budget-period.model.js';
 import { BudgetAlert } from './models/budget-alert.model.js';
+import { Anomaly } from './models/anomaly.model.js';
 import { startDemoScheduler } from './jobs/demo-sync.job.js';
 
 async function start() {
@@ -26,6 +27,7 @@ async function start() {
       Budget.init(),
       BudgetPeriod.init(),
       BudgetAlert.init(),
+      Anomaly.init(),
     ]);
   } catch {
     throw new Error(

@@ -6,6 +6,9 @@ import { SyncLog } from '../models/sync-log.model.js';
 import { requireAccount } from './cloud-account.service.js';
 import { providerAdapters } from './providers/index.js';
 import { evaluateWorkspaceBudgetsSafe } from './budget-evaluation.service.js';
+import { detectWorkspaceAnomaliesSafe } from './anomaly-detection.service.js';
+import { utcToday } from '../utils/billing.js';
+import { addDays } from '../utils/analytics-dates.js';
 import { AppError } from '../utils/app-error.js';
 
 export const LEASE_MS = 5 * 60 * 1000;
@@ -203,20 +206,50 @@ export async function synchronize({
         { $set: { ...counts, status: 'SUCCEEDED', completedAt: new Date() } },
         { session, returnDocument: 'after' },
       );
-      return logDto(completed);
+      return {
+        log: logDto(completed),
+        freshDates: classified.fresh.map((r) => utcToday(r.date)),
+      };
     });
     console.info(
       JSON.stringify({
         event: 'sync.completed',
-        syncLogId: result.id,
+        syncLogId: result.log.id,
         accountId: String(accountId),
-        status: result.status,
-        recordsInserted: result.recordsInserted,
-        recordsSkipped: result.recordsSkipped,
+        status: result.log.status,
+        recordsInserted: result.log.recordsInserted,
+        recordsSkipped: result.log.recordsSkipped,
       }),
     );
     await evaluateWorkspaceBudgetsSafe(workspaceId, { reason: syncType });
-    return result;
+    if (result.freshDates.length > 0) {
+      const todayStr = utcToday();
+      const completedDates = result.freshDates
+        .filter((d) => d < todayStr)
+        .sort();
+      if (completedDates.length > 0) {
+        const yesterday = utcToday(
+          addDays(new Date(`${todayStr}T00:00:00.000Z`), -1),
+        );
+        const maxAffected = utcToday(
+          addDays(
+            new Date(
+              `${completedDates[completedDates.length - 1]}T00:00:00.000Z`,
+            ),
+            28,
+          ),
+        );
+        const to = maxAffected < yesterday ? maxAffected : yesterday;
+        const from = completedDates[0] <= to ? completedDates[0] : to;
+        await detectWorkspaceAnomaliesSafe(workspaceId, {
+          reason: syncType,
+          from,
+          to,
+          cloudAccountId: accountId,
+        });
+      }
+    }
+    return result.log;
   } catch (error) {
     const safeMessage =
       error instanceof AppError

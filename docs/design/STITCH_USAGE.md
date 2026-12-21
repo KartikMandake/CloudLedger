@@ -107,3 +107,15 @@ On 2026-12-21, one successful `generate_screen_from_text` call via `scripts/stit
 All four HTML and PNG assets were downloaded via MCP `download_file` and mapped by screen title using `scripts/export-stitch.mjs`. `stitch-phase5/request.json` preserves the nonsecret request and `manifest.json` records actual IDs and dimensions. Raw exports are excluded from formatting in `.prettierignore`.
 
 Runtime React pages (`BudgetsPage`, `BudgetFormPage`, `BudgetDetailPage`, `BudgetAlertsPage`) and `ControlRoomLayout` (with Budgets & Alerts navigation plus unread badge polling) adapt the layouts using the existing theme tokens, Inter typography, tabular USD display, accessible progress bars, keyboard-friendly forms, and light/dark compatibility. Sample design figures are replaced exclusively by live backend API responses. No Code0 extension usage occurred.
+
+## Phase 6 — actual anomaly detection design generation
+
+On 2026-12-21, one successful `generate_screen_from_text` call via `scripts/stitch.mjs` against the official Stitch remote MCP endpoint reused project `12773561631562897055` and design system `assets/950d252d87484f0cb78b9589625be800`, using the local environment-backed `STITCH_API_KEY` (never printed or committed).
+
+| Screen                                           | Actual ID                          | Exported source                                    |
+| ------------------------------------------------ | ---------------------------------- | -------------------------------------------------- |
+| CloudLedger — Anomaly Detection Workspace        | `e1574d0079884e7391afdb1e54cf8dfa` | `stitch-phase6/anomalies-workspace.html`, `.png`   |
+| CloudLedger — Anomaly Investigation and Evidence | `765f9c577c2c4a15a773bb486b937906` | `stitch-phase6/anomaly-investigation.html`, `.png` |
+| CloudLedger — Anomaly Review and Resolution      | `f321ae2572784fa1a35e6ef0b91e7da7` | `stitch-phase6/anomaly-review.html`, `.png`        |
+
+All three HTML and PNG assets were downloaded via MCP `download_file` and mapped by screen title using `scripts/export-stitch.mjs`. `stitch-phase6/request.json` and `manifest.json` preserve the nonsecret request and actual metadata. Raw exports are excluded from formatting. React pages (`AnomaliesPage`, `AnomalyDetailPage`) and `AnomalyUI` adapt these designs with real backend data, explicit chart gaps for missing dates, and no hardcoded anomaly figures. No Code0 usage occurred.

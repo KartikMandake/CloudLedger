@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger — Anomaly Review and Resolution</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary": "#465c61",
+            "on-surface-variant": "#3e4946",
+            "secondary": "#286952",
+            "surface-tint": "#006b5e",
+            "surface-dim": "#d9dad8",
+            "error": "#ba1a1a",
+            "tertiary-container": "#5f7579",
+            "on-secondary": "#ffffff",
+            "surface-bright": "#f9faf7",
+            "outline-variant": "#bdc9c5",
+            "inverse-on-surface": "#f0f1ee",
+            "on-primary-container": "#d5fff5",
+            "surface-variant": "#e2e3e0",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "background": "#f9faf7",
+            "primary-container": "#087f70",
+            "inverse-surface": "#2e312f",
+            "primary-fixed": "#95f4e1",
+            "on-tertiary-container": "#e6faff",
+            "inverse-primary": "#78d7c5",
+            "secondary-fixed": "#aef0d3",
+            "on-secondary-fixed": "#002116",
+            "secondary-fixed-dim": "#93d4b8",
+            "on-error": "#ffffff",
+            "on-secondary-fixed-variant": "#06513c",
+            "error-container": "#ffdad6",
+            "primary": "#006458",
+            "on-primary-fixed": "#00201b",
+            "on-background": "#191c1b",
+            "on-tertiary": "#ffffff",
+            "on-primary": "#ffffff",
+            "surface-container-highest": "#e2e3e0",
+            "surface-container": "#edeeeb",
+            "surface": "#f9faf7",
+            "on-error-container": "#93000a",
+            "tertiary-fixed": "#cfe7ec",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "on-primary-fixed-variant": "#005046",
+            "surface-container-high": "#e7e8e6",
+            "primary-fixed-dim": "#78d7c5",
+            "on-surface": "#191c1b",
+            "surface-container-low": "#f3f4f1",
+            "surface-container-lowest": "#ffffff",
+            "on-tertiary-fixed": "#081f23",
+            "secondary-container": "#abeed0",
+            "on-secondary-container": "#2d6e57",
+            "outline": "#6e7a76"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "margin": "2rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem",
+            "space-xl": "2.5rem",
+            "space-lg": "1.5rem",
+            "space-sm": "0.5rem",
+            "gutter": "1.5rem"
+          },
+          "fontFamily": {
+            "body-sm": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-sm": ["Inter"],
+            "label-md": ["Inter"],
+            "title-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"]
+          },
+          "fontSize": {
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased h-screen overflow-hidden flex">
+<!-- SideNavBar -->
+<aside class="bg-inverse-surface dark:bg-inverse-surface flex flex-col justify-between h-full w-60 p-4 border-r border-outline-variant dark:border-outline shrink-0">
+<div class="flex flex-col gap-6">
+<!-- Workspace Header -->
+<div class="flex items-center gap-3 px-2 py-1">
+<div aria-label="CloudLedger workspace icon" class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shrink-0">
+<span class="material-symbols-outlined text-[18px]">account_balance</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="text-title-lg font-title-lg text-inverse-on-surface dark:text-inverse-on-surface truncate">CloudLedger</span>
+<span class="text-label-sm font-label-sm text-outline-variant truncate">FinOps Control Room</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-inverse-on-surface dark:text-outline-variant hover:bg-surface-variant dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-inverse-on-surface dark:text-outline-variant hover:bg-surface-variant dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">cloud</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-inverse-on-surface dark:text-outline-variant hover:bg-surface-variant dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-inverse-on-surface dark:text-outline-variant hover:bg-surface-variant dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+<span>Sync history</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-inverse-on-surface dark:text-outline-variant hover:bg-surface-variant dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">query_stats</span>
+<span>Cost explorer</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-inverse-on-surface dark:text-outline-variant hover:bg-surface-variant dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">trending_up</span>
+<span>Forecast</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-inverse-on-surface dark:text-outline-variant hover:bg-surface-variant dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+<span>Budgets</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2 rounded-r-lg text-label-md font-label-md text-inverse-primary dark:text-inverse-primary font-semibold border-l-2 border-inverse-primary pl-3 bg-surface-variant/10 active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">warning</span>
+<span>Anomalies</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-label-md font-label-md text-inverse-on-surface dark:text-outline-variant hover:bg-surface-variant dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-inverse-on-surface active:scale-[0.98] transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+<span>Alerts</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Workspace Status -->
+<div class="pt-4 border-t border-outline/30 flex items-center justify-between px-2">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-inverse-primary"></span>
+<span class="text-label-sm font-label-sm text-outline-variant">AWS &amp; GCP Synced</span>
+</div>
+<span class="text-label-sm font-label-sm text-outline-variant">v2.4</span>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0 h-full relative">
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-inverse-surface flex justify-between items-center w-full px-6 py-3 shrink-0 shadow-[0_1px_2px_rgba(18,40,44,0.04)] z-10">
+<div class="flex items-center gap-6">
+<span class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CloudLedger</span>
+<div class="relative w-72 hidden md:block">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2">search</span>
+<input class="w-full pl-9 pr-3 py-1.5 bg-surface-container-lowest border border-outline-variant rounded-lg text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15" placeholder="Search anomalies, accounts, or SKUs..." type="text"/>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container text-label-md font-label-md font-semibold hover:bg-primary transition-colors active:scale-[0.98]" type="button">
+          Evaluate now
+        </button>
+<button aria-label="notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button aria-label="help" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</button>
+<div class="w-8 h-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center text-label-md font-label-md font-semibold border border-outline-variant" title="FinOps Lead avatar">
+          EV
+        </div>
+</div>
+</header>
+<!-- Background Anomaly Investigation Workspace (Dimmed behind modal) -->
+<main class="flex-1 overflow-y-auto p-8 bg-surface relative">
+<div class="max-w-6xl mx-auto flex flex-col gap-6 opacity-45 pointer-events-none select-none">
+<!-- Breadcrumb & Title -->
+<div class="flex items-center justify-between">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant">
+<span>Anomalies</span>
+<span>/</span>
+<span>ANOM-2025-0224-EC2</span>
+</div>
+<h1 class="text-headline-md font-headline-md text-on-surface">Anomaly Investigation: EC2 Compute Spike</h1>
+</div>
+<div class="flex items-center gap-3">
+<span class="px-3 py-1 rounded-full bg-error-container text-on-error-container text-label-md font-label-md font-semibold">CRITICAL</span>
+<span class="px-3 py-1 rounded-full bg-surface-container-high text-on-surface-variant text-label-md font-label-md">OPEN</span>
+</div>
+</div>
+<!-- KPI Row -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Daily Spend Observed</span>
+<span class="text-headline-md font-headline-md text-on-surface tabular-nums">$10,450.50</span>
+<span class="text-body-sm font-body-sm text-error tabular-nums">+$6,310.50 (+152.4%) vs baseline</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Expected Baseline</span>
+<span class="text-headline-md font-headline-md text-on-surface tabular-nums">$4,140.00</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">30-day rolling median</span>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col gap-2">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Primary Attribution</span>
+<span class="text-title-lg font-title-lg text-on-surface">aws-prod-us-east-1</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Service: AmazonEC2 (p4d.24xlarge)</span>
+</div>
+</div>
+<!-- Ledger Breakdown -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col gap-4">
+<h2 class="text-title-md font-title-md text-on-surface">Cost Attribution Breakdown</h2>
+<div class="divide-y divide-outline-variant">
+<div class="py-3 flex justify-between items-center text-body-md font-body-md">
+<span class="text-on-surface">p4d.24xlarge On-Demand Usage (us-east-1a)</span>
+<span class="text-on-surface font-semibold tabular-nums">$6,120.00</span>
+</div>
+<div class="py-3 flex justify-between items-center text-body-md font-body-md">
+<span class="text-on-surface">EBS gp3 Provisioned IOPS Volume</span>
+<span class="text-on-surface font-semibold tabular-nums">$190.50</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal Backdrop Overlay -->
+<div aria-labelledby="modal-title" aria-modal="true" class="fixed inset-0 bg-inverse-surface/45 backdrop-blur-[2px] z-40 flex items-center justify-center p-4 overflow-y-auto" role="dialog">
+<!-- Review & Resolve Modal Panel -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-[0_12px_32px_rgba(18,40,44,0.16)] w-full max-w-2xl flex flex-col overflow-hidden my-auto">
+<!-- Modal Header -->
+<div class="px-6 py-4 border-b border-outline-variant flex items-center justify-between bg-surface">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-lg bg-secondary-container text-on-secondary-container flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">fact_check</span>
+</div>
+<h2 class="text-title-lg font-title-lg text-on-surface" id="modal-title">Review &amp; Resolve Anomaly — ANOM-2025-0224-EC2</h2>
+</div>
+<button aria-label="Close modal" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body -->
+<div class="p-6 flex flex-col gap-6 max-h-[768px] overflow-y-auto">
+<!-- Status Comparison Strip -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex flex-col gap-1">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Current Lifecycle Status</span>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-error"></span>
+<span class="text-title-md font-title-md text-on-surface">OPEN</span>
+</div>
+</div>
+<div class="hidden sm:block h-8 w-px bg-outline-variant"></div>
+<div class="flex flex-col gap-1.5">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase">Latest Detection Validity</span>
+<div aria-label="Latest Detection Validity" class="inline-flex rounded-lg bg-surface-container-lowest border border-outline-variant p-0.5" role="group">
+<button class="validity-btn px-3 py-1 rounded-md text-label-md font-label-md bg-secondary-container text-on-secondary-container font-semibold transition-colors" data-validity="still" type="button">
+                    Still anomalous
+                  </button>
+<button class="validity-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-validity="nolonger" type="button">
+                    No longer anomalous
+                  </button>
+<button class="validity-btn px-3 py-1 rounded-md text-label-md font-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-validity="insufficient" type="button">
+                    Insufficient history
+                  </button>
+</div>
+</div>
+</div>
+<!-- Target Transition Selector -->
+<div class="flex flex-col gap-2.5">
+<label class="text-label-lg font-label-lg text-on-surface">Target Lifecycle Transition</label>
+<div class="grid grid-cols-1 gap-2.5">
+<!-- Acknowledge -->
+<label class="transition-card flex items-start gap-3 p-3.5 rounded-lg border border-primary bg-secondary-container/25 cursor-pointer transition-all">
+<input checked="" class="mt-0.5 w-4 h-4 text-primary border-outline-variant focus:ring-primary" name="lifecycle_transition" type="radio" value="acknowledge"/>
+<div class="flex flex-col gap-0.5">
+<span class="text-label-lg font-label-lg text-on-surface font-semibold">Acknowledge</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Confirm the anomaly is under active investigation by FinOps or engineering; keeps alert visible in active queue.</span>
+</div>
+</label>
+<!-- Resolve -->
+<label class="transition-card flex items-start gap-3 p-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-all">
+<input class="mt-0.5 w-4 h-4 text-primary border-outline-variant focus:ring-primary" name="lifecycle_transition" type="radio" value="resolve"/>
+<div class="flex flex-col gap-0.5">
+<span class="text-label-lg font-label-lg text-on-surface font-semibold">Resolve</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Mark as remediated or expected spend after mitigation; closes the lifecycle and archives the excess cost record.</span>
+</div>
+</label>
+<!-- Dismiss -->
+<label class="transition-card flex items-start gap-3 p-3.5 rounded-lg border border-outline-variant bg-surface-container-lowest hover:bg-surface-container-low cursor-pointer transition-all">
+<input class="mt-0.5 w-4 h-4 text-primary border-outline-variant focus:ring-primary" name="lifecycle_transition" type="radio" value="dismiss"/>
+<div class="flex flex-col gap-0.5">
+<span class="text-label-lg font-label-lg text-on-surface font-semibold">Dismiss</span>
+<span class="text-body-sm font-body-sm text-on-surface-variant">Flag as a false positive or benign baseline shift; suppresses future alerts for this exact pattern.</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Optional Investigation Note -->
+<div class="flex flex-col gap-2">
+<label class="text-label-lg font-label-lg text-on-surface" for="investigation-note">
+                Investigation Note <span class="text-on-surface-variant font-normal">(Optional)</span>
+</label>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest p-3 text-body-md font-body-md text-on-surface placeholder:text-outline focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 resize-none" id="investigation-note" placeholder="Add investigation notes, ticket references, or mitigation context..." rows="3"></textarea>
+</div>
+<!-- Audit Trail -->
+<div class="flex flex-col gap-2.5">
+<div class="flex items-center justify-between">
+<span class="text-label-lg font-label-lg text-on-surface">Audit Trail</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">2 entries</span>
+</div>
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-3.5 flex flex-col gap-3">
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full bg-error mt-1.5 shrink-0"></span>
+<div class="flex flex-col">
+<span class="text-body-sm font-body-sm text-on-surface">
+<span class="font-medium tabular-nums">2025-02-24 14:30 UTC</span> — <span class="font-semibold">System:</span> Detected CRITICAL anomaly (<span class="tabular-nums font-medium">+$6,310.50</span> excess)
+                    </span>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="w-2 h-2 rounded-full bg-primary mt-1.5 shrink-0"></span>
+<div class="flex flex-col">
+<span class="text-body-sm font-body-sm text-on-surface">
+<span class="font-medium tabular-nums">2025-02-24 15:10 UTC</span> — <span class="font-semibold">Elena Vance (FinOps Lead):</span> Opened investigation
+                    </span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="px-6 py-4 border-t border-outline-variant bg-surface flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<span class="text-label-sm font-label-sm text-on-surface-variant">
+              All numbers are illustrative design references only; runtime uses backend API data.
+            </span>
+<div class="flex items-center gap-3 shrink-0">
+<button class="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-label-md font-label-md font-semibold hover:bg-surface-container transition-colors" type="button">
+                Cancel
+              </button>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary-container text-label-md font-label-md font-semibold hover:bg-primary transition-colors active:scale-[0.98]" id="confirm-btn" type="button">
+                Confirm status transition
+              </button>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<script>
+    // Interactive validity selector
+    const validityButtons = document.querySelectorAll('.validity-btn');
+    validityButtons.forEach(btn => {
+      btn.addEventListener('click', () => {
+        validityButtons.forEach(b => {
+          b.classList.remove('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+          b.classList.add('text-on-surface-variant');
+        });
+        btn.classList.add('bg-secondary-container', 'text-on-secondary-container', 'font-semibold');
+        btn.classList.remove('text-on-surface-variant');
+      });
+    });
+
+    // Interactive transition cards
+    const transitionCards = document.querySelectorAll('.transition-card');
+    transitionCards.forEach(card => {
+      const radio = card.querySelector('input[type="radio"]');
+      radio.addEventListener('change', () => {
+        transitionCards.forEach(c => {
+          c.classList.remove('border-primary', 'bg-secondary-container/25');
+          c.classList.add('border-outline-variant', 'bg-surface-container-lowest');
+        });
+        if (radio.checked) {
+          card.classList.add('border-primary', 'bg-secondary-container/25');
+          card.classList.remove('border-outline-variant', 'bg-surface-container-lowest');
+        }
+      });
+    });
+  </script>
+</body></html>

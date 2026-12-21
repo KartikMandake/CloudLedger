@@ -11,6 +11,7 @@ import {
   TrendingUp,
   Wallet,
   Bell,
+  AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 import { apiRequest } from '../services/api.js';
@@ -23,6 +24,7 @@ const links = [
   ['/analytics', 'Cost explorer', ChartNoAxesCombined],
   ['/forecast', 'Forecast', TrendingUp],
   ['/budgets', 'Budgets', Wallet],
+  ['/anomalies', 'Anomalies', AlertTriangle],
   ['/alerts', 'Alerts', Bell],
 ];
 export default function ControlRoomLayout() {

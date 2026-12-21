@@ -43,7 +43,7 @@ export function createAuthRoutes(config) {
     res.set('Cache-Control', 'no-store');
     next();
   });
-  router.use('/auth', limiter(100));
+  router.use('/auth', limiter(config.authGeneralRateLimitMax || 100));
   router.get('/auth/csrf', controller.csrf);
   router.post(
     '/auth/register',

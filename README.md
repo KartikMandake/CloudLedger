@@ -1,6 +1,6 @@
 # CloudLedger
 
-Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 5: budget management and intelligent alerts.** Secure authentication, workspace isolation, demo/CSV billing, cost analytics and forecasting remain available. Users can now define scoped monthly USD budgets, track actual vs. forecasted spend risk, preserve monthly historical snapshots, and receive deduplicated in-app threshold alerts. Anomaly detection and optimization remain later phases.
+Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 6: statistical cloud cost anomaly detection.** Secure authentication, workspace isolation, demo/CSV billing, cost analytics, forecasting, recurring budgets and in-app alerts remain available. Upward daily spend anomalies are detected using rolling 28-day median/MAD statistics with exact half-cent integer baselines, severity classification, evidence breakdowns, and investigation lifecycle tracking. Resource optimization and recommendations remain later phases.
 
 ## Prerequisites and local setup
 
@@ -177,3 +177,13 @@ See [analytics methodology, examples and measured performance](docs/ANALYTICS_ME
 6. Open **Alerts** (`/alerts`) to review unread count, filter by read/unread state or budget, mark individual alerts read, or **Mark all as read**. Read state is shared-workspace scoped (`readStateSemantics: "shared-workspace"`). No external email/Slack delivery is performed.
 
 See [budget methodology and worked examples](docs/BUDGET_METHODOLOGY.md), [API reference](docs/API.md), and Phase 5 Stitch exports in `docs/design/stitch-phase5/`. Run `npm run benchmark:budgets` to measure batched evaluation latency against isolated temporary MongoDB data.
+
+## Complete Phase 6 workflow
+
+1. Start the app (`npm run dev`), sign in, and initialize demo data or import CSV billing records on `/cloud-accounts`.
+2. Demo initialization automatically runs statistical anomaly detection over the latest 30 complete UTC days using up to 28 earlier days per baseline, naturally flagging built-in synthetic spikes without hardcoded anomaly rows.
+3. Open **Anomalies** (`/anomalies`) to view open anomalies, high/critical count, estimated statistical excess (deviation estimate, not guaranteed savings), filters (date range, provider, severity, status, service search), and **Evaluate now**.
+4. Click **Investigate** (`/anomalies/:id`) to inspect the actual-vs-median line chart (missing dates stay as gaps), exact statistical explanation, coverage caveats, observed regional/project/team/environment contribution tables, and investigation suggestions.
+5. **Acknowledge**, **Resolve**, **Dismiss**, or **Reopen** with an optional note, or click **Open in Cost Explorer** with pre-filled scope and date filters.
+
+See [anomaly methodology and worked examples](docs/ANOMALY_METHODOLOGY.md), [API reference](docs/API.md), and Phase 6 Stitch exports in `docs/design/stitch-phase6/`. Run `npm run benchmark:anomalies` to measure isolated detection latency.

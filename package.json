@@ -22,6 +22,7 @@
     "test:integration": "node --test --test-concurrency=1 server/tests/*.integration.js",
     "benchmark:analytics": "node scripts/benchmark-analytics.mjs",
     "benchmark:budgets": "node scripts/benchmark-budgets.mjs",
+    "benchmark:anomalies": "node scripts/benchmark-anomalies.mjs",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

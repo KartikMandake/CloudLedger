@@ -7,6 +7,7 @@ import { createAuthRoutes } from './routes/auth.routes.js';
 import { createBillingRoutes } from './routes/billing.routes.js';
 import { createAnalyticsRoutes } from './routes/analytics.routes.js';
 import { createBudgetRoutes } from './routes/budget.routes.js';
+import { createAnomalyRoutes } from './routes/anomaly.routes.js';
 import { apiRouter } from './routes/index.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 
@@ -42,6 +43,14 @@ export function createApp({
     /^\/(budgets|budget-alerts)(\/|$)/.test(req.path)
       ? budgets(req, res, next)
       : next(),
+  );
+  const anomalies = createAnomalyRoutes({
+    ...authConfig,
+    clientOrigin,
+    nodeEnv,
+  });
+  app.use('/api', (req, res, next) =>
+    /^\/anomalies(\/|$)/.test(req.path) ? anomalies(req, res, next) : next(),
   );
   app.use(notFound);
   app.use(errorHandler);

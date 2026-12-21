@@ -1,5 +1,52 @@
 # Development log
 
+## Phase 6 — 2026-12-21
+
+### Scope and repository inspection
+
+Started from clean committed Phase 5 `3fcb9fa`. Verified all 57/57 Phase 5 integration tests passed before modifying code. Inspected `demo.adapter.js` (confirming built-in repeatable `3.8x` and `2.6x` spikes exist naturally across AWS/Azure/GCP), `synchronization.service.js`, `demo-sync.job.js`, auth/CSRF/rate-limit middleware, Phase 4/5 analytics and budget services, and Stitch tooling. Implemented only Phase 6 (Statistical Cloud Cost Anomaly Detection); no Phase 7 recommendations, LLM advisor, or external notification integrations were started. All 120 prior Phase 1–5 tests remain preserved.
+
+### Actual Stitch design generation
+
+Reused project `12773561631562897055` and shared design system `assets/950d252d87484f0cb78b9589625be800` via `scripts/stitch.mjs` against the official Google Stitch remote MCP endpoint using the local environment-backed `STITCH_API_KEY` (never printed or committed). Generated and exported three responsive screens under `docs/design/stitch-phase6/`:
+
+- Anomaly Detection Workspace (`e1574d0079884e7391afdb1e54cf8dfa`)
+- Anomaly Investigation and Evidence (`765f9c577c2c4a15a773bb486b937906`)
+- Anomaly Review and Resolution (`f321ae2572784fa1a35e6ef0b91e7da7`)
+
+### Implemented work
+
+- Added `Anomaly` Mongoose model (`server/src/models/anomaly.model.js`) initialized in `server/src/server.js`, with unique canonical identity `{ workspaceId, cloudAccountId, service, evaluatedDate }` and list/summary indexes.
+- Added exact half-cent integer median/MAD engine `server/src/utils/anomaly.js` (`rolling-median-mad-v1`): 28-day lookback, 14 minimum observations, modified z-score threshold `3.5`, minimum `$10.00` excess, minimum `50%` relative increase when baseline > 0, deterministic zero-MAD fallback, null relative increase on zero baseline, monotonic monetary severity matrix (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), and non-causal explanations.
+- Implemented `anomaly-detection.service.js` and `anomaly.service.js`: single bounded MongoDB aggregation per scan (excluding incomplete current UTC day and future dates), regional/project/team/environment contribution analysis computed only for anomalies, atomic upsert deduplication preserving `originalEvidence` and user lifecycle status (`OPEN`, `ACKNOWLEDGED`, `RESOLVED`, `DISMISSED`), invalidation tracking (`latestDetectionValid`, `latestOutcome`) without auto-reopening resolved records, and single-flight workspace lock (`409 EVALUATION_BUSY`).
+- Integrated non-fatal post-commit anomaly detection in `synchronization.service.js` (bounded automatic scan of affected completed dates, up to 30 days) and previous-UTC-day rollover detection in `demo-sync.job.js` (using `ObjectId` map so aggregations match accurately).
+- Added 6 authenticated, workspace-scoped, `no-store` REST endpoints under `/api/anomalies` with strict Zod validation, CSRF/Origin/JSON protection on mutations, and `10/min/user` manual evaluation limit.
+- Built lazy-loaded React pages (`AnomaliesPage`, `AnomalyDetailPage`), reusable badges (`AnomalyUI.jsx`), and sidebar link in `ControlRoomLayout.jsx`. Investigation page includes Recharts actual-vs-median chart with explicit gaps for missing dates, contribution tables labeled as observed associations, lifecycle actions with notes, and URL-synced Cost Explorer deep links.
+- Added `docs/ANOMALY_METHODOLOGY.md`, isolated benchmark `scripts/benchmark-anomalies.mjs` (`npm run benchmark:anomalies`), and updated `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/CODE0_USAGE.md`, and `docs/design/STITCH_USAGE.md`.
+
+### Executed validation and measurements
+
+| Check                                           | Actual outcome                                                                                                                                                            |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit/HTTP `npm test`                            | **50/50 passed** (41 existing + 9 new anomaly unit/math/severity/boundary tests)                                                                                          |
+| Integration `npm run test:integration`          | **61/61 passed** (57 existing + 4 new anomaly detection, demo spike, backfill, and security tests); `auth.integration.js` also re-verified after `env.js` edit            |
+| Chromium `npm run test:e2e`                     | **23/23 passed** (22 existing + 1 new anomaly investigation/acknowledge/resolve/filter/Cost Explorer/mobile workflow)                                                     |
+| Total automated tests                           | **134 passing tests** (120 preserved Phase 1–5 + 14 new Phase 6)                                                                                                          |
+| Local benchmark (`npm run benchmark:anomalies`) | 2,520 records / 3 accounts / 14 series / 6 anomalies: 174.87 ms median (20.92 ms agg), 219.56 ms p95; 25,200 / 30 / 140 / 60 anomalies: 1671.72 ms median, 1709.59 ms p95 |
+| `npm run lint` / `format:check` / `build`       | Passed cleanly (0 ESLint warnings, no Vite chunk-size warnings)                                                                                                           |
+| `npm audit`                                     | `found 0 vulnerabilities`                                                                                                                                                 |
+
+### Issues found and resolved
+
+- Caught string vs `ObjectId` casting in `demo-sync.job.js` (switched `touchedWorkspaces` from `Set<string>` to `Map<string, ObjectId>`) and in `anomaly.service.js` `buildFilter` (`cloudAccountId` cast to `ObjectId` for `Anomaly.aggregate`).
+- Deduplicated a repeated Phase 5 block in `docs/API.md`.
+- The expanded 23-test Playwright suite hit the shared `/auth` 100-request/15-min IP rate limit on test #18. Added a test-only `TEST_AUTH_RATE_LIMIT_MAX` option honored **strictly** when `NODE_ENV === 'test'` in `server/src/config/env.js` and set it to `500` in `server/tests/fixtures/start-server.js`; production and development limits remain unchanged at `100` general / `20` credentials.
+- Updated `scripts/export-stitch.mjs` to map Phase 6 Stitch titles.
+
+### Boundaries and Code0 disclosure
+
+No Code0 VS Code Extension session was invoked during Phase 6; pending Code0 review tasks are documented honestly in `docs/CODE0_USAGE.md`. No LLM integrations, resource optimization recommendations, external email/Slack alerts, or validated precision/recall claims were added.
+
 ## Phase 5 — 2026-12-21
 
 ### Scope and repository inspection

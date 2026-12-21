@@ -14,6 +14,8 @@ const BudgetsPage = lazy(() => import('./pages/BudgetsPage.jsx'));
 const BudgetFormPage = lazy(() => import('./pages/BudgetFormPage.jsx'));
 const BudgetDetailPage = lazy(() => import('./pages/BudgetDetailPage.jsx'));
 const BudgetAlertsPage = lazy(() => import('./pages/BudgetAlertsPage.jsx'));
+const AnomaliesPage = lazy(() => import('./pages/AnomaliesPage.jsx'));
+const AnomalyDetailPage = lazy(() => import('./pages/AnomalyDetailPage.jsx'));
 const AddCloudAccountPage = lazy(
   () => import('./pages/AddCloudAccountPage.jsx'),
 );
@@ -46,6 +48,8 @@ export default function App() {
             <Route path="/budgets/:id" element={<BudgetDetailPage />} />
             <Route path="/budgets/:id/edit" element={<BudgetFormPage edit />} />
             <Route path="/alerts" element={<BudgetAlertsPage />} />
+            <Route path="/anomalies" element={<AnomaliesPage />} />
+            <Route path="/anomalies/:id" element={<AnomalyDetailPage />} />
             <Route path="/cloud-accounts" element={<CloudAccountsPage />} />
             <Route
               path="/cloud-accounts/new"

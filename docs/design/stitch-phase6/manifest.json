@@ -1,0 +1,35 @@
+{
+  "projectId": "12773561631562897055",
+  "screens": [
+    {
+      "label": "anomaly-investigation",
+      "name": "projects/12773561631562897055/screens/765f9c577c2c4a15a773bb486b937906",
+      "title": "CloudLedger — Anomaly Investigation and Evidence",
+      "id": "765f9c577c2c4a15a773bb486b937906",
+      "html": "projects/12773561631562897055/files/e429e6dabe6545ba91da43b27db53c5b",
+      "screenshot": "projects/12773561631562897055/files/dd0551879f1f42588bf920cded52d4ff",
+      "width": "2560",
+      "height": "2678"
+    },
+    {
+      "label": "anomalies-workspace",
+      "name": "projects/12773561631562897055/screens/e1574d0079884e7391afdb1e54cf8dfa",
+      "title": "CloudLedger — Anomaly Detection Workspace",
+      "id": "e1574d0079884e7391afdb1e54cf8dfa",
+      "html": "projects/12773561631562897055/files/6949df56ae6f42ba8c47a9a63b7e244b",
+      "screenshot": "projects/12773561631562897055/files/0bc6ac9a32944fcb97a89dc406e54185",
+      "width": "2560",
+      "height": "2048"
+    },
+    {
+      "label": "anomaly-review",
+      "name": "projects/12773561631562897055/screens/f321ae2572784fa1a35e6ef0b91e7da7",
+      "title": "CloudLedger — Anomaly Review and Resolution",
+      "id": "f321ae2572784fa1a35e6ef0b91e7da7",
+      "html": "projects/12773561631562897055/files/e84a1ca453d54b19b4ed7e00d850ba13",
+      "screenshot": "projects/12773561631562897055/files/a9788743d590461b84c1b78587f4ba08",
+      "width": "2560",
+      "height": "2048"
+    }
+  ]
+}

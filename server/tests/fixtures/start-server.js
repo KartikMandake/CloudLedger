@@ -36,6 +36,7 @@ export default async function setup() {
           CSRF_SECRET: randomBytes(32).toString('hex'),
           DEMO_SYNC_ENABLED: 'false',
           DEMO_SYNC_CRON: '0 2 * * *',
+          TEST_AUTH_RATE_LIMIT_MAX: '500',
         },
       },
     );
