@@ -1,6 +1,9 @@
 node_modules
 dist
 coverage
+.cache/
+test-results/
 package-lock.json
 docs/design/stitch/
 docs/design/stitch-phase3/
+docs/design/stitch-phase4/

@@ -1,5 +1,49 @@
 # Development log
 
+## Phase 4 — 2026-12-21
+
+### Scope and repository inspection
+
+Started from clean committed Phase 3 `38eb1a0`. Inspected the existing monorepo scripts/dependencies, authentication/CSRF/session middleware, owner workspace model, CostRecord/CloudAccount indexes and normalized billing identity, provider adapters, API/error conventions, abortable frontend query hook, Control Room components/tokens, Stitch exports and existing unit/integration/Chromium tests. Implemented only cloud cost analytics and deterministic forecasting; Phase 5 was not started. Existing test files were preserved.
+
+### Implemented work
+
+- Dedicated analytics controller/router/strict validator, UTC range and integer financial utilities, aggregation/calculation/forecast/export services. Existing CostRecord remains the only financial source; no new collection or index migration.
+- Eight authenticated GET endpoints: summary, trends, breakdown, comparison, forecast, heatmap, export and consolidated explorer. Queries scope the server-resolved workspace and authorized accounts, validate all filters, retain archived history by default, limit cardinality/date/page/export sizes and apply per-user rate limiting/no-store responses.
+- Equal-duration adjacent comparisons, observed-day averages, peak days, contributing dimensions and MTD; dense daily coverage, UTC daily/Monday-weekly/monthly provider/service series and observed cumulative totals; seven dimensions, Unallocated, Top-N/Other, exact reconciliation and sorted/paginated ledger; provider/service variance bridges and increases/decreases.
+- Coverage-gated versioned seven-day run-rate forecasting with correct month/leap-year arithmetic, explicit partial-today policy, missing-data reasons, rational final-cent rounding, method/window/generatedAt and limitations. No LLM financial arithmetic, fabricated intervals or accuracy claims.
+- Bounded filtered CSV breakdown/detail exports, integer/decimal USD columns, existing formula-injection protection, no unnecessary internal IDs and standardized JSON export failures.
+- Actual Stitch-generated Cost Explorer, Investigation and Forecast screens exported as original HTML/PNG with request/manifest provenance. React uses reusable controls/chart components, URL filters, abortable requests, drilldown, share/export, light/dark compatibility, loading/empty/error feedback and responsive navigation/layouts. All displayed amounts come from backend analytics.
+- README, architecture, API and Stitch usage updated; added ANALYTICS_METHODOLOGY with independent examples, assumptions, bounds and measured performance. Added an isolated benchmark script/root command. Integration files now execute sequentially to limit simultaneous temporary MongoDB storage.
+
+### Executed validation and measurements
+
+| Check                                                                                                     | Actual outcome                                                                                                                                                                                                                            |
+| --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit/HTTP `npm test`                                                                                      | 34 passed: original 24 plus 10 analytics tests                                                                                                                                                                                            |
+| Integration `node --test --test-concurrency=1 server/tests/*.integration.js` (root script now equivalent) | 53 passed: original 39 plus 14 analytics tests; real temporary MongoDB/replica sets                                                                                                                                                       |
+| Chromium `npm run test:e2e`                                                                               | 21 passed: original 19 plus 2 analytics workflows, actual server/Vite/MongoDB                                                                                                                                                             |
+| Local benchmark                                                                                           | 2520 records/3 accounts: 98.62 ms median, 111.29 ms nearest-rank p95; 63000 records/75 accounts: 2445.73 ms median, 2830.64 ms p95. One warmup plus five samples, all explorer facets/last90; full environment and samples in methodology |
+| Execution plans                                                                                           | Both used existing workspace/account/date IXSCANs; 2520/63000 documents examined and 3113/77849 keys examined; no speculative index added                                                                                                 |
+| Dependency audit                                                                                          | Final retry reported `found 0 vulnerabilities`; earlier attempts failed before TLS establishment and were not treated as clean audits                                                                                                     |
+
+`npm run lint`, `npm run format:check` and `npm run build` passed; the final build completed without a chunk-size warning. `npm ci --ignore-scripts --dry-run` and staged whitespace checks passed. Original Phase 1–3 test files remain unchanged. All 41 staged files were checked against configured authentication/Stitch secrets, a credential-bearing configured MongoDB URI, private-key/token patterns and non-template environment paths; no matches were found.
+
+The benchmark used isolated temporary generated data, not a user database, and wrote its actual report to ignored `.cache/analytics-benchmark.json`. Timing is local service latency including account lookup/calculation, not a production load test. Chromium screenshots of dark investigation, forecast and mobile analytics were inspected against actual Stitch PNGs. Both backend and frontend were started by the real browser fixture; no deployment or remote CI result is claimed.
+
+### Issues found and resolved
+
+- Integration checks caught attachment headers being set before a rejected export finished. Export generation now succeeds before CSV headers are assigned, preserving standard JSON errors on size/validation failures.
+- Initial browser selectors revealed ambiguous wrapped select labels. Analytics selects now have explicit accessible names. No failed assertion is swallowed and no existing test was weakened.
+- Parallel temporary MongoDB instances exhausted free space on the machine's system temporary drive and rejected index creation. Re-ran on an existing workspace-drive temporary directory with sequential integration files: all 53 passed. Root integration orchestration now bounds concurrent database use. No production disk checks were disabled and no user data was removed.
+- Dependency auditing initially encountered a TLS connection failure; a later normal-registry retry succeeded with zero reported vulnerabilities. TLS validation was not disabled.
+- Visual review improved dark-mode chart-axis/link contrast, pale treemap/heatmap text and explicit partial-day/coverage copy. All financial geometry remains driven by the response.
+- Generated temporary test-cache code is excluded from lint/format checks alongside other artifacts; application-source lint rules remain unchanged. Grouped React rows use category identities instead of display names so identically named accounts remain distinct.
+
+### Boundaries
+
+USD only, append-only source ledger, no billing-completeness watermark, no live provider data, no statistical forecast guarantees. Coverage is record presence and cannot certify an entire filtered account that has never produced matching observations. Missing data remains explicit. Query/export bounds require narrower filters for very large workspaces; aggregation latency scales with matching data. Rate limiting is process-local, and five benchmark samples do not establish a production SLO. No caching/preaggregation, budget/anomaly/optimization work or Code0 extension activity was added. The generated designs were accepted as implementation references under the delegated design task; no separate user visual approval is fabricated.
+
 ## Phase 1 — 2026-12-21
 
 ### Objective

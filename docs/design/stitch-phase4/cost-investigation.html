@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger FinOps Control Room — Cost Explorer Investigation</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#abeed0",
+            "surface": "#f9faf7",
+            "inverse-surface": "#2e312f",
+            "primary": "#006458",
+            "inverse-primary": "#78d7c5",
+            "on-background": "#191c1b",
+            "tertiary-fixed": "#cfe7ec",
+            "inverse-on-surface": "#f0f1ee",
+            "surface-variant": "#e2e3e0",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#00201b",
+            "on-tertiary-fixed": "#081f23",
+            "error": "#ba1a1a",
+            "outline-variant": "#bdc9c5",
+            "primary-container": "#087f70",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "on-primary-container": "#d5fff5",
+            "secondary": "#286952",
+            "primary-fixed-dim": "#78d7c5",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#006b5e",
+            "on-secondary-container": "#2d6e57",
+            "on-primary-fixed-variant": "#005046",
+            "surface-container-low": "#f3f4f1",
+            "error-container": "#ffdad6",
+            "background": "#f9faf7",
+            "tertiary": "#465c61",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#93d4b8",
+            "surface-container": "#edeeeb",
+            "on-secondary-fixed": "#002116",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "on-primary": "#ffffff",
+            "on-tertiary-container": "#e6faff",
+            "surface-container-highest": "#e2e3e0",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#aef0d3",
+            "tertiary-container": "#5f7579",
+            "primary-fixed": "#95f4e1",
+            "on-secondary-fixed-variant": "#06513c",
+            "on-surface": "#191c1b",
+            "surface-dim": "#d9dad8",
+            "surface-bright": "#f9faf7",
+            "outline": "#6e7a76",
+            "surface-container-high": "#e7e8e6",
+            "on-surface-variant": "#3e4946"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .material-symbols-outlined { font-size: 20px; line-height: 1; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md antialiased selection:bg-secondary-container selection:text-on-secondary-fixed">
+<div class="min-h-screen flex flex-col lg:flex-row">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-64 px-4 py-6 bg-on-primary-fixed dark:bg-inverse-surface border-r border-outline-variant dark:border-outline sticky top-0 shrink-0">
+<div>
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2 mb-8">
+<div aria-label="CloudLedger logo" class="w-8 h-8 rounded bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-primary-fixed">account_balance</span>
+</div>
+<div>
+<div class="text-title-lg font-title-lg text-on-primary dark:text-inverse-on-surface leading-none">CloudLedger</div>
+<div class="text-label-sm font-label-sm text-primary-fixed-dim tracking-widest mt-1">FINOPS</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="space-y-1">
+<a class="flex items-center gap-3 py-2.5 rounded-r text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="cloud_queue">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>Sync history</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2.5 rounded-r text-label-md font-label-md text-primary-fixed dark:text-primary-fixed font-semibold border-l-2 border-primary-fixed pl-3 bg-primary-container/15 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span>Cost explorer</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="trending_up">trending_up</span>
+<span>Forecast</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Sidebar Meta -->
+<div class="pt-4 border-t border-outline/30 px-2">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-primary-container/70">
+<span>LEDGER SYNC</span>
+<span class="inline-flex items-center gap-1.5 text-primary-fixed">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-fixed"></span>
+            UTC 04:12
+          </span>
+</div>
+</div>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar (Mobile / Tablet) -->
+<header class="flex justify-between items-center w-full px-4 md:px-8 h-16 lg:hidden bg-surface dark:bg-inverse-surface sticky top-0 z-30">
+<div class="flex items-center gap-3">
+<button aria-label="Open navigation menu" class="p-1.5 rounded text-on-surface hover:bg-surface-container" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CloudLedger</span>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="Notifications" class="p-2 rounded text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="px-3 py-1.5 rounded bg-primary-container text-on-primary text-label-md font-label-md hover:bg-primary transition-colors" type="button">
+            Add Account
+          </button>
+</div>
+</header>
+<!-- Mobile Drawer (Hidden by default) -->
+<div class="fixed inset-0 z-40 hidden lg:hidden" id="mobile-drawer">
+<div class="fixed inset-0 bg-on-primary-fixed/50" id="mobile-drawer-backdrop"></div>
+<div class="relative w-64 max-w-xs h-full bg-on-primary-fixed text-on-primary p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-6 px-2">
+<span class="text-title-lg font-title-lg font-bold">CloudLedger</span>
+<button aria-label="Close menu" class="p-1 text-on-primary-container" id="mobile-close-btn" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<nav class="space-y-1">
+<a class="flex items-center gap-3 py-2.5 px-3 rounded text-label-md font-label-md text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 px-3 rounded text-label-md font-label-md text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 px-3 rounded text-label-md font-label-md text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 px-3 rounded text-label-md font-label-md text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined">history</span>
+<span>Sync history</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 px-3 rounded text-label-md font-label-md text-primary-fixed font-semibold border-l-2 border-primary-fixed bg-primary-container/15" href="#">
+<span class="material-symbols-outlined">insights</span>
+<span>Cost explorer</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 px-3 rounded text-label-md font-label-md text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined">trending_up</span>
+<span>Forecast</span>
+</a>
+</nav>
+</div>
+</div>
+</div>
+<!-- Control Room Header & Global Shareable Filter Ribbon -->
+<div class="bg-surface-container-lowest border-b border-outline-variant px-4 md:px-8 py-4">
+<div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+<div>
+<h1 class="text-headline-sm font-headline-sm text-on-surface">Cost Explorer Investigation</h1>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">Granular spend attribution, period-over-period variance, and ledger slice analysis.</p>
+</div>
+<div class="flex items-center gap-2">
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface hover:bg-surface-container-low transition-colors" id="copy-link-btn" type="button">
+<span class="material-symbols-outlined text-on-surface-variant">link</span>
+<span>Share view</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-primary-container text-on-primary text-label-md font-label-md hover:bg-primary transition-colors" type="button">
+<span class="material-symbols-outlined">download</span>
+<span>Export CSV</span>
+</button>
+</div>
+</div>
+<!-- Global Filter Ribbon -->
+<div aria-label="Global Cost Filters" class="flex flex-wrap items-center gap-2" role="region">
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-low text-label-md font-label-md text-on-surface hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-on-surface-variant" style="font-size: 16px;">calendar_today</span>
+<span>Last 30 days</span>
+<span class="material-symbols-outlined text-on-surface-variant" style="font-size: 16px;">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-primary/40 bg-secondary-container/40 text-label-md font-label-md text-on-primary-fixed" type="button">
+<span class="text-on-surface-variant">Provider:</span>
+<span class="font-semibold">AWS</span>
+<span class="material-symbols-outlined text-on-surface-variant" style="font-size: 16px;">close</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-primary/40 bg-secondary-container/40 text-label-md font-label-md text-on-primary-fixed" type="button">
+<span class="text-on-surface-variant">Service:</span>
+<span class="font-semibold">EC2</span>
+<span class="material-symbols-outlined text-on-surface-variant" style="font-size: 16px;">close</span>
+</button>
+<button class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-primary/40 bg-secondary-container/40 text-label-md font-label-md text-on-primary-fixed" type="button">
+<span class="text-on-surface-variant">Region:</span>
+<span class="font-semibold">us-east-1</span>
+<span class="material-symbols-outlined text-on-surface-variant" style="font-size: 16px;">close</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low" type="button">
+<span>Account</span>
+<span class="material-symbols-outlined" style="font-size: 16px;">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low" type="button">
+<span>Project</span>
+<span class="material-symbols-outlined" style="font-size: 16px;">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low" type="button">
+<span>Team</span>
+<span class="material-symbols-outlined" style="font-size: 16px;">expand_more</span>
+</button>
+<button class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface-variant hover:bg-surface-container-low" type="button">
+<span>Environment</span>
+<span class="material-symbols-outlined" style="font-size: 16px;">expand_more</span>
+</button>
+<label class="inline-flex items-center gap-2 ml-auto pl-2 cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container" type="checkbox"/>
+<span class="text-label-md font-label-md text-on-surface-variant">Exclude archived</span>
+</label>
+</div>
+</div>
+<!-- Drilldown Breadcrumb Bar -->
+<div class="bg-surface-container-low border-b border-outline-variant px-4 md:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+<div class="flex flex-wrap items-center gap-2 text-label-md font-label-md">
+<nav aria-label="Drilldown Breadcrumb" class="flex items-center flex-wrap gap-1.5">
+<a class="text-primary hover:underline" href="#">All</a>
+<span class="text-outline">&gt;</span>
+<a class="text-primary hover:underline" href="#">Provider: AWS</a>
+<span class="text-outline">&gt;</span>
+<a class="text-primary hover:underline" href="#">Service: EC2</a>
+<span class="text-outline">&gt;</span>
+<span class="font-semibold text-on-surface">Region: us-east-1</span>
+</nav>
+<button class="ml-2 px-2 py-0.5 rounded border border-outline-variant bg-surface-container-lowest text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" id="reset-drilldown-btn" type="button">
+            Reset drilldown
+          </button>
+</div>
+<div class="flex items-center gap-1.5 text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-outline" style="font-size: 16px;">info</span>
+<span>Observed associations only — changes indicate correlated usage/cost shifts, not root-cause claims.</span>
+</div>
+</div>
+<!-- Main Investigation Workspace -->
+<main class="flex-1 px-4 md:px-8 py-6 space-y-6 max-w-[1600px] w-full mx-auto">
+<!-- 1 & 2: Asymmetric Trend Chart + Contribution & Previous-Period Details -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+<!-- Focused Trend Chart (8 cols) -->
+<div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+<div>
+<h2 class="text-title-md font-title-md text-on-surface">Daily USD Spend — AWS &gt; EC2 &gt; us-east-1</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Observed daily ledger totals vs. prior equal-duration period (UTC)</p>
+</div>
+<div class="flex items-center gap-4 text-label-sm font-label-sm text-on-surface-variant">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-3 h-0.5 bg-primary-container inline-block"></span>
+                  Current (30d)
+                </span>
+<span class="inline-flex items-center gap-1.5">
+<span class="w-3 h-0.5 border-t-2 border-dashed border-outline inline-block"></span>
+                  Prior Period
+                </span>
+<span class="inline-flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full border border-error bg-error-container inline-block"></span>
+                  Missing UTC Day
+                </span>
+</div>
+</div>
+<!-- Accessible SVG Chart -->
+<div class="w-full overflow-x-auto">
+<svg aria-label="Daily USD spend line chart for AWS EC2 us-east-1 comparing current 30-day period against previous equal-duration period with gap markers for missing UTC days" class="w-full h-56 min-w-[540px]" role="img" viewbox="0 0 760 230">
+<!-- Horizontal Gridlines -->
+<line stroke="#e2e3e0" stroke-width="1" x1="48" x2="740" y1="20" y2="20"></line>
+<line stroke="#e2e3e0" stroke-width="1" x1="48" x2="740" y1="70" y2="70"></line>
+<line stroke="#e2e3e0" stroke-width="1" x1="48" x2="740" y1="120" y2="120"></line>
+<line stroke="#e2e3e0" stroke-width="1" x1="48" x2="740" y1="170" y2="170"></line>
+<line stroke="#bdc9c5" stroke-width="1" x1="48" x2="740" y1="195" y2="195"></line>
+<!-- Y-Axis Labels -->
+<text class="fill-on-surface-variant text-[10px] tabular-nums" text-anchor="end" x="40" y="24">$2,400</text>
+<text class="fill-on-surface-variant text-[10px] tabular-nums" text-anchor="end" x="40" y="74">$1,800</text>
+<text class="fill-on-surface-variant text-[10px] tabular-nums" text-anchor="end" x="40" y="124">$1,200</text>
+<text class="fill-on-surface-variant text-[10px] tabular-nums" text-anchor="end" x="40" y="174">$600</text>
+<!-- Prior Period Dashed Line -->
+<polyline fill="none" points="55,135 80,132 105,128 130,138 155,130 180,124 205,126 230,120 255,118 280,122 305,115 330,119 355,114 380,110 405,115 430,108 455,112 480,106 505,110 530,104 555,108 580,102 605,106 630,100 655,104 680,98 705,102 730,96" stroke="#6e7a76" stroke-dasharray="4 4" stroke-width="1.75"></polyline>
+<!-- Current Period Solid Line (Split around missing UTC day at x=430) -->
+<polyline fill="none" points="55,118 80,114 105,108 130,112 155,102 180,96 205,98 230,90 255,86 280,92 305,84 330,88 355,80 380,74 405,78" stroke="#087f70" stroke-width="2.25"></polyline>
+<!-- Gap Marker for Missing UTC Day (Day 16) -->
+<line stroke="#ffdad6" stroke-width="12" x1="430" x2="430" y1="20" y2="195"></line>
+<circle cx="430" cy="195" fill="#ffdad6" r="4" stroke="#ba1a1a" stroke-width="1.5"></circle>
+<text class="fill-error text-[9px] font-semibold" text-anchor="middle" x="430" y="34">GAP</text>
+<!-- Resumed Current Period Solid Line -->
+<polyline fill="none" points="455,72 480,68 505,74 530,64 555,66 580,58 605,62 630,54 655,58 680,50 705,54 730,48" stroke="#087f70" stroke-width="2.25"></polyline>
+<!-- X-Axis Date Labels -->
+<text class="fill-on-surface-variant text-[10px]" text-anchor="middle" x="55" y="212">May 01</text>
+<text class="fill-on-surface-variant text-[10px]" text-anchor="middle" x="205" y="212">May 07</text>
+<text class="fill-on-surface-variant text-[10px]" text-anchor="middle" x="355" y="212">May 13</text>
+<text class="fill-error text-[10px] font-medium" text-anchor="middle" x="430" y="212">May 16</text>
+<text class="fill-on-surface-variant text-[10px]" text-anchor="middle" x="555" y="212">May 21</text>
+<text class="fill-on-surface-variant text-[10px]" text-anchor="middle" x="720" y="212">May 28</text>
+</svg>
+</div>
+</div>
+<!-- Contribution & Previous-Period Details Panel (4 cols) -->
+<div class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between pb-3 border-b border-outline-variant">
+<span class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider">Slice Summary</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-primary-fixed text-label-sm font-label-sm tabular-nums">28 / 30 UTC Days</span>
+</div>
+<div class="mt-4">
+<div class="text-label-md font-label-md text-on-surface-variant">Selected slice total</div>
+<div class="text-headline-md font-headline-md text-on-surface tabular-nums mt-0.5">$48,920.10</div>
+</div>
+<dl class="mt-5 space-y-3 border-t border-outline-variant pt-4">
+<div class="flex items-center justify-between">
+<dt class="text-body-sm font-body-sm text-on-surface-variant">Share of filtered total</dt>
+<dd class="text-body-md font-body-md font-semibold text-on-surface tabular-nums">34.25%</dd>
+</div>
+<div class="flex items-center justify-between">
+<dt class="text-body-sm font-body-sm text-on-surface-variant">Previous period</dt>
+<dd class="text-body-md font-body-md text-on-surface tabular-nums">$42,110.00</dd>
+</div>
+<div class="flex items-center justify-between">
+<dt class="text-body-sm font-body-sm text-on-surface-variant">Observed delta</dt>
+<dd class="inline-flex items-center gap-1.5">
+<span class="text-body-md font-body-md font-semibold text-on-surface tabular-nums">+$6,810.10</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container text-on-primary-fixed text-label-sm font-label-sm tabular-nums">+16.17%</span>
+</dd>
+</div>
+<div class="flex items-center justify-between">
+<dt class="text-body-sm font-body-sm text-on-surface-variant">Daily average (observed)</dt>
+<dd class="text-body-md font-body-md font-semibold text-on-surface tabular-nums">$1,747.15</dd>
+</div>
+</dl>
+</div>
+<div class="mt-5 pt-3 border-t border-outline-variant text-label-sm font-label-sm text-on-surface-variant flex items-center justify-between">
+<span>1 missing UTC day excluded from avg</span>
+<span class="text-primary font-semibold">UTC-00:00</span>
+</div>
+</div>
+</section>
+<!-- 3: Click-to-Filter Analytical Breakdowns (3-column asymmetric grid) -->
+<section aria-label="Analytical Breakdowns" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Project Drilldown -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<h3 class="text-label-lg font-label-lg text-on-surface">Project Drilldown</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Click to filter</span>
+</div>
+<div class="divide-y divide-outline-variant">
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="project" data-filter-val="core-platform" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span>
+<span class="text-body-md font-body-md font-medium text-on-surface truncate">core-platform</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md font-semibold text-on-surface">$24,180.40</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">49.43%</span>
+</div>
+</button>
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="project" data-filter-val="data-pipeline" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span class="text-body-md font-body-md text-on-surface truncate">data-pipeline</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md text-on-surface">$15,620.00</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">31.93%</span>
+</div>
+</button>
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="project" data-filter-val="ml-inference" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-outline-variant shrink-0"></span>
+<span class="text-body-md font-body-md text-on-surface truncate">ml-inference</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md text-on-surface">$9,119.70</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">18.64%</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Team Drilldown -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<h3 class="text-label-lg font-label-lg text-on-surface">Team Drilldown</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Click to filter</span>
+</div>
+<div class="divide-y divide-outline-variant">
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="team" data-filter-val="Platform Eng" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span>
+<span class="text-body-md font-body-md font-medium text-on-surface truncate">Platform Eng</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md font-semibold text-on-surface">$24,180.40</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">49.43%</span>
+</div>
+</button>
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="team" data-filter-val="Data Eng" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span class="text-body-md font-body-md text-on-surface truncate">Data Eng</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md text-on-surface">$15,620.00</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">31.93%</span>
+</div>
+</button>
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="team" data-filter-val="Applied AI" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-outline-variant shrink-0"></span>
+<span class="text-body-md font-body-md text-on-surface truncate">Applied AI</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md text-on-surface">$9,119.70</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">18.64%</span>
+</div>
+</button>
+</div>
+</div>
+<!-- Environment Drilldown -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<h3 class="text-label-lg font-label-lg text-on-surface">Environment Drilldown</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Click to filter</span>
+</div>
+<div class="divide-y divide-outline-variant">
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="env" data-filter-val="production" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-primary-container shrink-0"></span>
+<span class="text-body-md font-body-md font-medium text-on-surface truncate">production</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md font-semibold text-on-surface">$39,410.50</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">80.56%</span>
+</div>
+</button>
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="env" data-filter-val="staging" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-outline shrink-0"></span>
+<span class="text-body-md font-body-md text-on-surface truncate">staging</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md text-on-surface">$6,840.20</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">13.98%</span>
+</div>
+</button>
+<button class="breakdown-row w-full px-4 py-2.5 flex items-center justify-between text-left hover:bg-surface-container-low transition-colors" data-filter-group="env" data-filter-val="sandbox" type="button">
+<div class="flex items-center gap-2 min-w-0">
+<span class="w-2 h-2 rounded-full bg-outline-variant shrink-0"></span>
+<span class="text-body-md font-body-md text-on-surface truncate">sandbox</span>
+</div>
+<div class="flex items-center gap-3 shrink-0 tabular-nums">
+<span class="text-body-md font-body-md text-on-surface">$2,669.40</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant w-12 text-right">5.46%</span>
+</div>
+</button>
+</div>
+</div>
+</section>
+<!-- 4: Account Table (Compact Technical Table) -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant flex items-center justify-between">
+<h3 class="text-label-lg font-label-lg text-on-surface">Account Attribution Ledger</h3>
+<span class="text-label-sm font-label-sm text-on-surface-variant">Sorted by Observed USD</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant text-label-sm font-label-sm text-on-surface-variant bg-surface-container-lowest">
+<th class="py-2.5 px-4 font-semibold">Account ID &amp; Name</th>
+<th class="py-2.5 px-4 font-semibold">Source</th>
+<th class="py-2.5 px-4 font-semibold text-right">Observed Days</th>
+<th class="py-2.5 px-4 font-semibold text-right">Observed USD</th>
+<th class="py-2.5 px-4 font-semibold text-right">Prior USD</th>
+<th class="py-2.5 px-4 font-semibold text-right">Delta USD</th>
+<th class="py-2.5 px-4 font-semibold text-right">% Share</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 px-4">
+<div class="font-medium text-on-surface">prod-core-us-east</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">104829104412</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-sm">DEMO</span>
+</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">28</td>
+<td class="py-2.5 px-4 text-right tabular-nums font-semibold text-on-surface">$24,180.40</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface-variant">$20,410.00</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">+$3,770.40</td>
+<td class="py-2.5 px-4 text-right tabular-nums font-medium text-on-surface">49.43%</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 px-4">
+<div class="font-medium text-on-surface">data-lake-prod</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">392018475610</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-sm">CSV</span>
+</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">28</td>
+<td class="py-2.5 px-4 text-right tabular-nums font-semibold text-on-surface">$15,620.00</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface-variant">$13,890.00</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">+$1,730.00</td>
+<td class="py-2.5 px-4 text-right tabular-nums font-medium text-on-surface">31.93%</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-2.5 px-4">
+<div class="font-medium text-on-surface">ml-inference-gpu</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant tabular-nums">884712093411</div>
+</td>
+<td class="py-2.5 px-4">
+<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-sm">DEMO</span>
+</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">27</td>
+<td class="py-2.5 px-4 text-right tabular-nums font-semibold text-on-surface">$9,119.70</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface-variant">$7,810.00</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">+$1,309.70</td>
+<td class="py-2.5 px-4 text-right tabular-nums font-medium text-on-surface">18.64%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="px-4 py-2.5 bg-surface-container-low border-t border-outline-variant text-label-sm font-label-sm text-on-surface-variant">
+            DEMO — Design reference figures only; runtime uses backend ledger data.
+          </div>
+</section>
+</main>
+</div>
+</div>
+<script>
+    // Mobile Drawer Toggle
+    const menuBtn = document.getElementById('mobile-menu-btn');
+    const closeBtn = document.getElementById('mobile-close-btn');
+    const drawer = document.getElementById('mobile-drawer');
+    const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+    function toggleDrawer(open) {
+      if (!drawer) return;
+      drawer.classList.toggle('hidden', !open);
+    }
+
+    if (menuBtn) menuBtn.addEventListener('click', () => toggleDrawer(true));
+    if (closeBtn) closeBtn.addEventListener('click', () => toggleDrawer(false));
+    if (backdrop) backdrop.addEventListener('click', () => toggleDrawer(false));
+
+    // Click-to-Filter Breakdowns
+    document.querySelectorAll('.breakdown-row').forEach(row => {
+      row.addEventListener('click', () => {
+        const isActive = row.classList.contains('bg-secondary-container/30');
+        row.classList.toggle('bg-secondary-container/30', !isActive);
+      });
+    });
+
+    // Reset Drilldown
+    const resetBtn = document.getElementById('reset-drilldown-btn');
+    if (resetBtn) {
+      resetBtn.addEventListener('click', () => {
+        document.querySelectorAll('.breakdown-row').forEach(row => {
+          row.classList.remove('bg-secondary-container/30');
+        });
+      });
+    }
+  </script>
+</body></html>

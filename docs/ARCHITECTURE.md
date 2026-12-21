@@ -2,7 +2,7 @@
 
 ## Implemented scope
 
-Phases 1?3 provide the MERN foundation, secure authentication, workspace isolation, multi-cloud demo/CSV accounts, an append-only USD billing ledger and synchronization. Real Stitch exports supply both authentication and billing-workspace designs. Advanced analytics, budgets, anomaly detection, recommendations, forecasting and live cloud connectors remain later work.
+Phases 1–4 provide the MERN foundation, secure authentication, workspace isolation, multi-cloud demo/CSV accounts, an append-only USD ledger, synchronization, cost analytics and transparent run-rate forecasting. Actual Stitch exports supply authentication, billing and analytics designs. Budgets, anomaly detection, recommendations and live cloud connectors remain later work.
 
 ```mermaid
 flowchart LR
@@ -117,7 +117,7 @@ The Phase 1 organization/membership proposal is refined to a single-owner Worksp
 | Alert          | workspaceId, recipientId, sourceType/sourceId, channel, status, delivery timestamps                 | Deduplicated delivery and retry policy                                    |
 | IngestionRun   | workspaceId, account, source, timeRange, cursor, status, counts, timestamps                         | Idempotent checkpoints and safe failure metadata                          |
 
-Proposed workflow: authorize account onboarding → validate provider read permissions → ingest/normalize/idempotently persist costs → aggregate with freshness → evaluate budgets/anomalies → deliver deduplicated alerts → produce reviewable resource recommendations and forecasts with uncertainty. Phase 3 implements only bounded demo/CSV ingestion and source synchronization; provider permissions, budgets, anomalies, alerts, recommendations and forecasts remain future work. Preserve UTC timestamps, source currency and any conversion rate/date; never sum incompatible currencies silently.
+Proposed overall workflow: authorize account onboarding → validate provider read permissions → ingest/normalize/idempotently persist costs → aggregate with freshness → evaluate budgets/anomalies → deliver deduplicated alerts → produce reviewable resource recommendations. Phases 3–4 implement bounded demo/CSV ingestion, synchronization, ledger analytics and deterministic run-rate forecasts; provider permissions, budgets, anomalies, alerts and recommendations remain future work. The proposed persistent Forecast entity is not needed for Phase 4's on-demand estimates. Preserve UTC timestamps and compatible currencies; never sum incompatible currencies silently.
 
 Proposed routes, all requiring workspace/resource authorization:
 
@@ -136,7 +136,7 @@ Later API work must decide versioning, bounded date ranges, cursor pagination, i
 
 Unit/HTTP tests need no MongoDB. Integration tests use a real temporary replica set and verify persistence, atomic duplicate handling, bcrypt, cookie policy, authentication expiry, revocation, ownership, CSRF and rate limits. Browser tests use the actual server entrypoint, Vite and Chromium, covering complete auth workflows plus unchanged Phase 1 shell tests. No external cloud or production database is used.
 
-Node 24 is the recommended LTS target and configured CI version. Local execution uses Node 26.4.0/npm 11.17.0; remote CI/deployment results are not claimed. GitHub Actions checks lint, formatting, fast tests, integration, build and browser behavior. Limitations: process-local rate limiting, single-owner workspaces, no email verification/reset/MFA, no session refresh, and no live provider connector or advanced analytics. Phase 4 remains unstarted.
+Node 24 is the recommended LTS target and configured CI version. Local execution uses Node 26.4.0/npm 11.17.0; remote CI/deployment results are not claimed. GitHub Actions checks lint, formatting, fast tests, integration, build and browser behavior. Limitations include process-local rate limiting, single-owner workspaces, no email verification/reset/MFA or session refresh, and no live provider connector. Analytics and forecasting limits are described below. Phase 5 has not started.
 
 ## Phase 3 billing and synchronization architecture
 
@@ -199,4 +199,31 @@ Required root `/api/cloud-accounts`, `/api/demo`, `/api/billing` routes are impl
 
 The Stitch-derived `ControlRoomLayout` provides responsive navigation; reusable table/badge/feedback/dialog primitives support account create/edit/archive, explicit demo initialization, source filters, activity and history. Account detail exposes archived history and a bounded daily billing series. CSV upload has genuine file reading, validation, preview, indeterminate progress and transactional completion states; no simulated upload controls are carried into runtime. A direct target-account lookup supports account links beyond the first 100 selector options. Account expenditure and ledger series come from backend aggregation; loading totals show a placeholder. Route-level lazy loading keeps the chart library out of initial authentication/public bundles.
 
-See [full API reference](API.md) and [Stitch provenance](design/STITCH_USAGE.md). The immutable-source/daily-aggregate/insert-only policy is deliberate; credit adjustments, cost corrections, currency conversion, streaming large-file uploads, live connectors, durable job queues, global scheduling coordination and advanced FinOps analytics remain outside Phase 3. Phase 4 has not started.
+See [full API reference](API.md) and [Stitch provenance](design/STITCH_USAGE.md). The immutable-source/daily-aggregate/insert-only policy is deliberate; credit adjustments, cost corrections, currency conversion, streaming large-file uploads, live connectors, durable job queues and global scheduling coordination remain outside the implemented scope.
+
+## Phase 4 analytics architecture
+
+`controllers/analytics.controller.js` validates requests, delegates calculations and formats JSON or CSV. `validators/analytics.validator.js` owns strict filter/group/date/pagination schemas. The dedicated `services/analytics/` module separates MongoDB scope/pipelines, pure response calculations, forecast methodology and export behavior. `utils/analytics-dates.js` owns UTC intervals and bucket boundaries; `utils/analytics-money.js` owns safe integer checks and BigInt rational rounding. Existing `CostRecord` is the single financial collection; no schema migration or speculative index was added.
+
+```mermaid
+flowchart LR
+  URL[Shareable URL filters] --> Query[Abortable API query]
+  Query --> Route[Auth and workspace middleware]
+  Route --> Validation[Strict analytics validation]
+  Validation --> Scope[Workspace-scoped account lookup]
+  Scope --> Facets[Scoped CostRecord aggregation facets]
+  Facets --> Calculations[Exact cents and coverage shaping]
+  Calculations --> Charts[React and Recharts]
+  Facets --> Forecast[Coverage-gated seven-day forecast]
+  Scope --> Export[Bounded escaped CSV export]
+```
+
+`GET /api/analytics/explorer` avoids repeated frontend requests by producing summary, trends, all seven breakdowns, comparison and heatmap in one pipeline; specialized routes select fewer facets. Every route reuses persisted-session authentication and server-owned workspace authorization, applies per-user request limits and returns `Cache-Control: no-store`. Analytics are read-only; existing CSRF-protected writes remain unchanged. Explicit foreign account IDs fail with 404 and unknown workspace query arguments fail validation.
+
+The accounts/date `$match` precedes all facets. Provider identity comes from the authorized account metadata and avoids a per-record lookup/N+1 pattern. Exact service/region/tag filters, source and archived inclusion apply across facets. Daily account observations preserve missing versus zero, while MongoDB `$dateTrunc` supplies UTC daily/weekly/monthly series. Seven dimensions, Top-N/Other and provider/service variance preserve integer-cent reconciliation. Unsafe totals, excessive category/bucket cardinality, invalid ranges and oversized exports fail with bounded errors.
+
+Forecasting is isolated behind `forecastFromObservations(result, scope)` so later methods can reuse normalized observations. Version 1 requires every expected account on seven recent completed days and all elapsed month days, excludes partial today from inputs, and estimates full today plus future days exactly once. Record presence is a proxy for coverage; no provider completeness, confidence interval or accuracy guarantee is claimed. The previous full calendar month is a separate observed reference.
+
+Frontend `AnalyticsPage` has workspace and investigation modes and `ForecastPage` renders actual/estimate data plus methodology. Reusable controls and chart primitives preserve existing Control Room tokens, scoped light/dark compatibility, accessible labels and narrow-screen sizing. Filters live in URL parameters; the existing query hook aborts obsolete requests. All financial values come from the API; charts perform only display geometry. Export uses authenticated fetch with explicit error feedback.
+
+The complete methodology, response semantics, query/export bounds, independent examples and actual execution-plan/latency results are in [ANALYTICS_METHODOLOGY.md](ANALYTICS_METHODOLOGY.md). Existing workspace/account/date indexes served both the 2,520-row demo and 63,000-row generated benchmark. No cache, materialized aggregation or production throughput claim is introduced.

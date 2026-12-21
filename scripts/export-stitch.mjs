@@ -17,15 +17,22 @@ for (const entry of data.outputComponents || []) {
   if (entry.text) console.log(entry.text);
   for (const screen of entry.design?.screens || []) {
     const title = screen.title.toLowerCase();
-    const label = title.includes('add cloud')
-      ? 'add-account'
-      : title.includes('billing import')
-        ? 'billing-import'
-        : title.includes('history')
-          ? 'sync-history'
-          : title.includes('cloud accounts')
-            ? 'cloud-accounts'
-            : null;
+    const label = title.includes('investigation')
+      ? 'cost-investigation'
+      : title.includes('forecast')
+        ? 'forecast'
+        : title.includes('cost explorer') ||
+            title.includes('analytics workspace')
+          ? 'cost-explorer'
+          : title.includes('add cloud')
+            ? 'add-account'
+            : title.includes('billing import')
+              ? 'billing-import'
+              : title.includes('history')
+                ? 'sync-history'
+                : title.includes('cloud accounts')
+                  ? 'cloud-accounts'
+                  : null;
     if (!label)
       throw new Error(
         'Unexpected additional screen; inspect before exporting.',

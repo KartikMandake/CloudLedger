@@ -1,6 +1,6 @@
 ﻿# CloudLedger
 
-Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 3: multi-cloud billing and synchronization.** Secure authentication, workspace isolation and the public health/overview remain available. Demo and CSV sources now feed an append-only USD billing ledger. Advanced cost dashboards, budgets, anomalies and optimization remain later work.
+Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 4: cloud cost analytics and forecasting.** Secure authentication, workspace isolation, demo/CSV billing and synchronization remain available. Cost Explorer now analyzes the USD ledger with shared filters, breakdowns, comparisons and explainable month-end forecasts. Budgets, anomaly detection and optimization remain later phases.
 
 ## Prerequisites and local setup
 
@@ -123,27 +123,27 @@ Tests use random secrets and isolated databases, not application or cloud creden
 
 ```text
 client/src/
-  components/     auth/shared components; billing tables, dialogs, badges and ledger
+  components/     auth/shared, billing primitives, analytics controls/charts
   context/        AuthProvider, context definition
   hooks/          useAuth, useHealth, cancellable useApiQuery
   layouts/        AppLayout, AuthLayout, ControlRoomLayout
-  pages/          auth/public/shell plus accounts, account detail, import and history
+  pages/          auth/public/shell, accounts/import/history, analytics/investigation/forecast
   services/       api, auth, health, billing
-  utils/          auth-validation, exact USD display and filter options
+  utils/          auth-validation, exact signed USD display and filter/theme options
   assets/
-client/tests/     auth.spec.js, billing.spec.js, unchanged shell.spec.js
+client/tests/     auth, billing, analytics and unchanged shell browser tests
 server/src/
   config/         environment, auth cookies, MongoDB
-  controllers/    auth, workspace, health, billing
+  controllers/    auth, workspace, health, billing, analytics
   models/         User, Workspace, AuthSession, CloudAccount, CostRecord, SyncLog
   middleware/     authentication, workspace authorization, CSRF, errors
-  routes/         public API, authentication, protected billing
-  services/       auth, accounts, billing, demo initialization, synchronization, providers/
+  routes/         public API, authentication, protected billing and analytics
+  services/       auth, accounts, billing, synchronization, providers/, analytics/
   validators/     strict request schemas
   utils/          API envelopes, errors, integer money/date/identity/CSV helpers
   jobs/           opt-in UTC demo scheduler
 server/tests/     unit/HTTP, database and authentication integration, browser fixture
-scripts/          setup-env.mjs, optional Stitch MCP and export tooling
+scripts/          setup-env, Stitch MCP/export tooling, isolated analytics benchmark
 .codex/           credential-free Stitch MCP configuration
 docs/             architecture, API, development log, Code0, design exports, CSV samples
 ```
@@ -152,4 +152,17 @@ See [architecture](docs/ARCHITECTURE.md), [development log](docs/DEVELOPMENT_LOG
 
 ## Limitations and next phase
 
-There is no email verification, password reset, MFA, workspace invitation/switching, or automatic session renewal. Session expiry requires a fresh login. Rate limits are process-local. A transaction-capable MongoDB deployment is required. Live cloud billing connectors, advanced cost dashboards, budgets, forecasts and optimization remain unimplemented. Billing currently supports demo and CSV sources only. Imports are bounded to 256 KiB / 1,000 rows, USD, and pre-aggregated daily records. Phase 4 has not started.
+There is no email verification, password reset, MFA, workspace invitation/switching, or automatic session renewal. Session expiry requires a fresh login. Rate limits are process-local. A transaction-capable MongoDB deployment is required. Live connectors, budgets, anomaly detection and optimization remain unimplemented. Billing supports demo and CSV sources only, bounded to 256 KiB / 1,000 rows, USD, and pre-aggregated daily records. Forecasts use record presence as a coverage proxy and carry no accuracy guarantee. Phase 5 has not started.
+
+## Complete Phase 4 workflow
+
+1. Run `npm ci`, `npm run setup:env`, configure a replica-set/Atlas `MONGODB_URI`, then `npm run dev`.
+2. Register or log in, visit `/cloud-accounts` and choose **Initialize demo**, or create a CSV account and import billing. Demo initialization creates 2,520 records across 3 providers for 90 UTC days on a fresh workspace.
+3. Visit `/analytics` (Cost explorer). Select a UTC period and combine provider/account/service/region/project/team/environment/source filters, then **Apply filters**. Archived history is included unless excluded. The current URL preserves the view.
+4. Change daily/weekly/monthly granularity, switch provider/service trend grouping or cumulative view, choose a breakdown dimension and Top-N, click a service/region/tag/account to investigate, and sort the grouped ledger. Missing observations appear as gaps or marked heatmap cells, never confirmed zero expenditure.
+5. Export the active filtered breakdown or up to 5,000 detailed records. Exceeding the record limit rejects the export with a useful message. Share view copies the URL; recipients must still authenticate into the authorized workspace.
+6. Visit `/forecast` and apply dimensions. Inspect actual MTD, partial today, completed-day MTD, the projected monthly estimate, input window and coverage. Insufficient covered history returns an unavailable state. Today is estimated once, without adding partial observed today again.
+
+See [analytics methodology, examples and measured performance](docs/ANALYTICS_METHODOLOGY.md) and [API reference](docs/API.md). Actual Phase 4 Stitch PNG/HTML sources and manifest are in `docs/design/stitch-phase4/`. Runtime screens preserve the established theme and provide light/dark controls; design-only example figures and unsupported claims are not used.
+
+`npm run benchmark:analytics` creates isolated temporary local MongoDB datasets (2,520 and 63,000 records), measures the full explorer and saves execution plans to ignored `.cache/analytics-benchmark.json`. It never connects to the application's configured database. `npm run test:integration` runs files sequentially to bound temporary database disk usage; tests remain isolated. On systems with a nearly full system temporary drive, set `TEMP` and `TMP` to an existing directory on a drive with sufficient space before running MongoDB-backed checks.

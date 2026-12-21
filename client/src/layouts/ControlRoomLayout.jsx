@@ -1,6 +1,15 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { Cloud, LayoutGrid, Upload, History, Menu, LogOut } from 'lucide-react';
+import {
+  Cloud,
+  LayoutGrid,
+  Upload,
+  History,
+  Menu,
+  LogOut,
+  ChartNoAxesCombined,
+  TrendingUp,
+} from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
 
 const links = [
@@ -8,6 +17,8 @@ const links = [
   ['/cloud-accounts', 'Cloud accounts', Cloud],
   ['/billing/import', 'Billing import', Upload],
   ['/sync-history', 'Sync history', History],
+  ['/analytics', 'Cost explorer', ChartNoAxesCombined],
+  ['/forecast', 'Forecast', TrendingUp],
 ];
 export default function ControlRoomLayout() {
   const { user, workspace, logout } = useAuth();

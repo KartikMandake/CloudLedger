@@ -1,0 +1,35 @@
+{
+  "projectId": "12773561631562897055",
+  "screens": [
+    {
+      "label": "cost-investigation",
+      "name": "projects/12773561631562897055/screens/11f6c29110c846ffbcd7748363aa0613",
+      "title": "CloudLedger — Cost Explorer Investigation",
+      "id": "11f6c29110c846ffbcd7748363aa0613",
+      "html": "projects/12773561631562897055/files/cb179cdadd234982bb4388dbd4d5fd3e",
+      "screenshot": "projects/12773561631562897055/files/6929d7b6c9e14828821e922f9f602724",
+      "width": "2560",
+      "height": "2248"
+    },
+    {
+      "label": "cost-explorer",
+      "name": "projects/12773561631562897055/screens/5d932672ff54476c874afdceff6ed60a",
+      "title": "CloudLedger — Cost Explorer Workspace",
+      "id": "5d932672ff54476c874afdceff6ed60a",
+      "html": "projects/12773561631562897055/files/66ce1eeffb84483b8967ebe92486f240",
+      "screenshot": "projects/12773561631562897055/files/4cf256bdddd346638279302c9e39bd72",
+      "width": "2560",
+      "height": "4140"
+    },
+    {
+      "label": "forecast",
+      "name": "projects/12773561631562897055/screens/d2e1a5e0da6544deae27192878a61d64",
+      "title": "CloudLedger — Forecasting",
+      "id": "d2e1a5e0da6544deae27192878a61d64",
+      "html": "projects/12773561631562897055/files/331582c78fcb4cd2bf4151e907b38a7f",
+      "screenshot": "projects/12773561631562897055/files/9c9fab20f0eb45e8b5677f507f7bed62",
+      "width": "2560",
+      "height": "2420"
+    }
+  ]
+}

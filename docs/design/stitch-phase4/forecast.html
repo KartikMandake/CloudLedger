@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger FinOps Control Room — Forecast</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "secondary-container": "#abeed0",
+            "surface": "#f9faf7",
+            "inverse-surface": "#2e312f",
+            "primary": "#006458",
+            "inverse-primary": "#78d7c5",
+            "on-background": "#191c1b",
+            "tertiary-fixed": "#cfe7ec",
+            "inverse-on-surface": "#f0f1ee",
+            "surface-variant": "#e2e3e0",
+            "on-secondary": "#ffffff",
+            "on-primary-fixed": "#00201b",
+            "on-tertiary-fixed": "#081f23",
+            "error": "#ba1a1a",
+            "outline-variant": "#bdc9c5",
+            "primary-container": "#087f70",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "on-primary-container": "#d5fff5",
+            "secondary": "#286952",
+            "primary-fixed-dim": "#78d7c5",
+            "surface-container-lowest": "#ffffff",
+            "surface-tint": "#006b5e",
+            "on-secondary-container": "#2d6e57",
+            "on-primary-fixed-variant": "#005046",
+            "surface-container-low": "#f3f4f1",
+            "error-container": "#ffdad6",
+            "background": "#f9faf7",
+            "tertiary": "#465c61",
+            "on-error-container": "#93000a",
+            "secondary-fixed-dim": "#93d4b8",
+            "surface-container": "#edeeeb",
+            "on-secondary-fixed": "#002116",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "on-primary": "#ffffff",
+            "on-tertiary-container": "#e6faff",
+            "surface-container-highest": "#e2e3e0",
+            "on-tertiary": "#ffffff",
+            "secondary-fixed": "#aef0d3",
+            "tertiary-container": "#5f7579",
+            "primary-fixed": "#95f4e1",
+            "on-secondary-fixed-variant": "#06513c",
+            "on-surface": "#191c1b",
+            "surface-dim": "#d9dad8",
+            "surface-bright": "#f9faf7",
+            "outline": "#6e7a76",
+            "surface-container-high": "#e7e8e6",
+            "on-surface-variant": "#3e4946"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"]
+          },
+          "fontSize": {
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased selection:bg-secondary-container selection:text-on-secondary-container">
+<div class="min-h-screen flex flex-col lg:flex-row">
+<!-- Desktop SideNavBar -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-64 px-4 py-6 bg-on-primary-fixed dark:bg-inverse-surface border-r border-outline-variant dark:border-outline sticky top-0 shrink-0">
+<div>
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-3 mb-8">
+<div class="w-8 h-8 rounded bg-primary-container flex items-center justify-center text-on-primary font-title-lg text-title-lg">
+            C
+          </div>
+<div>
+<div class="text-title-lg font-title-lg text-on-primary dark:text-inverse-on-surface leading-none">CloudLedger</div>
+<div class="text-label-sm font-label-sm text-primary-fixed-dim tracking-widest mt-1">FINOPS</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="space-y-1">
+<a class="flex items-center gap-3 py-2.5 rounded text-label-lg font-label-lg text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded text-label-lg font-label-lg text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded text-label-lg font-label-lg text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded text-label-lg font-label-lg text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Sync history</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded text-label-lg font-label-lg text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">insights</span>
+<span>Cost explorer</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2.5 rounded-r text-label-lg font-label-lg text-primary-fixed dark:text-primary-fixed font-semibold border-l-2 border-primary-fixed pl-3 bg-primary-container/20 active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+<span>Forecast</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="pt-4 border-t border-outline/30 px-3">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-full bg-primary-container/40 text-primary-fixed flex items-center justify-center text-label-sm font-label-sm">
+            FL
+          </div>
+<div class="min-w-0">
+<p class="text-label-md font-label-md text-on-primary truncate">FinOps Lead</p>
+<p class="text-label-sm font-label-sm text-on-primary-container/60 truncate">Ledger Read-Only</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Mobile / Tablet TopNavBar -->
+<header class="flex justify-between items-center w-full px-4 md:px-8 h-16 lg:hidden bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline sticky top-0 z-30">
+<div class="flex items-center gap-3">
+<button aria-label="Toggle navigation" class="p-1.5 rounded text-on-surface hover:bg-surface-container" id="mobile-menu-btn" type="button">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<span class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CloudLedger</span>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="notifications" class="p-2 rounded text-on-surface-variant hover:bg-surface-container" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md hover:bg-primary transition-colors" type="button">
+          Add Account
+        </button>
+</div>
+</header>
+<!-- Mobile Drawer -->
+<div class="fixed inset-0 z-40 hidden lg:hidden" id="mobile-drawer">
+<div class="fixed inset-0 bg-on-primary-fixed/50" id="mobile-drawer-backdrop"></div>
+<div class="relative w-64 max-w-xs h-full bg-on-primary-fixed text-on-primary p-4 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between mb-6 px-2">
+<span class="text-title-lg font-title-lg">CloudLedger</span>
+<button class="p-1 text-on-primary-container/70 hover:text-on-primary" id="mobile-drawer-close" type="button">
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+<nav class="space-y-1">
+<a class="flex items-center gap-3 py-2.5 pl-3 text-label-lg font-label-lg text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pl-3 text-label-lg font-label-lg text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined text-[20px]">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pl-3 text-label-lg font-label-lg text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pl-3 text-label-lg font-label-lg text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Sync history</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pl-3 text-label-lg font-label-lg text-on-primary-container/70" href="#">
+<span class="material-symbols-outlined text-[20px]">insights</span>
+<span>Cost explorer</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2.5 pl-3 text-label-lg font-label-lg text-primary-fixed font-semibold border-l-2 border-primary-fixed bg-primary-container/20" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+<span>Forecast</span>
+</a>
+</nav>
+</div>
+</div>
+</div>
+<!-- Main Workbench Canvas -->
+<main class="flex-1 min-w-0 px-4 md:px-8 py-6 max-w-[1440px]">
+<!-- Header & Filter Bar -->
+<header class="pb-5 border-b border-outline-variant">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+<div class="flex items-center gap-3">
+<h1 class="text-headline-sm font-headline-sm text-on-surface tracking-tight">Forecast</h1>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container text-label-sm font-label-sm tracking-wider">
+              DEMO
+            </span>
+</div>
+<div class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant tabular-nums">
+<span class="material-symbols-outlined text-[16px] text-outline">schedule</span>
+<span>Generated: 2025-02-24 14:30:00 UTC</span>
+</div>
+</div>
+<!-- Shareable Filter Ribbon -->
+<div class="flex flex-wrap items-center gap-2">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface">
+<span class="text-outline">Provider:</span>
+<span class="font-semibold">All (AWS, GCP, Azure)</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface">
+<span class="text-outline">Account:</span>
+<span class="font-semibold">All (6 active)</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface">
+<span class="text-outline">Service:</span>
+<span class="font-semibold">All</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface">
+<span class="text-outline">Region:</span>
+<span class="font-semibold">All</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface">
+<span class="text-outline">Project:</span>
+<span class="font-semibold">All</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface">
+<span class="text-outline">Team:</span>
+<span class="font-semibold">All</span>
+</div>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface">
+<span class="text-outline">Environment:</span>
+<span class="font-semibold">Prod + Staging</span>
+</div>
+<label class="inline-flex items-center gap-2 px-2.5 py-1 rounded border border-outline-variant bg-surface-container-lowest text-label-md font-label-md text-on-surface cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded border-outline-variant text-primary-container focus:ring-primary-container/20" type="checkbox"/>
+<span>Exclude archived</span>
+</label>
+</div>
+</header>
+<!-- Compact Typographic Financial Summary Strip (NOT cards) -->
+<section aria-label="Financial Summary" class="py-5 border-b border-outline-variant">
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-y-4 gap-x-8">
+<!-- Metric 1 -->
+<div class="xl:border-r xl:border-outline-variant xl:pr-6">
+<div class="text-label-sm font-label-sm text-outline uppercase tracking-wider">Observed Current MTD (incl. partial today)</div>
+<div class="mt-1 flex items-baseline gap-2.5">
+<span class="text-headline-sm font-headline-sm text-on-surface tabular-nums">$118,420.80</span>
+</div>
+<div class="mt-0.5 text-body-sm font-body-sm text-on-surface-variant tabular-nums">
+              Partial current UTC day (Feb 24): <span class="font-medium text-on-surface">$1,840.20</span>
+</div>
+</div>
+<!-- Metric 2 -->
+<div class="xl:border-r xl:border-outline-variant xl:pr-6">
+<div class="text-label-sm font-label-sm text-outline uppercase tracking-wider">Complete-Day MTD (used by forecast)</div>
+<div class="mt-1 flex items-baseline gap-2.5">
+<span class="text-headline-sm font-headline-sm text-on-surface tabular-nums">$116,580.60</span>
+</div>
+<div class="mt-0.5 text-body-sm font-body-sm text-on-surface-variant">
+              23 complete UTC days (Feb 01 – Feb 23)
+            </div>
+</div>
+<!-- Metric 3 -->
+<div class="xl:border-r xl:border-outline-variant xl:pr-6">
+<div class="text-label-sm font-label-sm text-outline uppercase tracking-wider">Projected End-of-Month Estimate</div>
+<div class="mt-1 flex items-baseline gap-2.5">
+<span class="text-headline-sm font-headline-sm text-primary tabular-nums">$148,960.00</span>
+</div>
+<div class="mt-0.5 text-body-sm font-body-sm text-on-surface-variant tabular-nums">
+              +$32,379.40 projected (Feb 24 – Feb 28)
+            </div>
+</div>
+<!-- Metric 4 -->
+<div>
+<div class="text-label-sm font-label-sm text-outline uppercase tracking-wider">Previous Full Calendar Month</div>
+<div class="mt-1 flex items-baseline gap-2.5">
+<span class="text-headline-sm font-headline-sm text-on-surface tabular-nums">$141,200.40</span>
+<span class="inline-flex items-center px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant text-label-sm font-label-sm tabular-nums">
+                +5.5% EOM
+              </span>
+</div>
+<div class="mt-0.5 text-body-sm font-body-sm text-on-surface-variant">
+              Jan 2025 full-month total (not MTD %)
+            </div>
+</div>
+</div>
+</section>
+<!-- Main Asymmetric Layout: Chart (8 cols) + Methodology & Coverage Panel (4 cols) -->
+<section class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- 1. Dominant Actual vs Projected Cumulative Line Chart -->
+<div class="lg:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-lg p-5">
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+<div>
+<h2 class="text-title-md font-title-md text-on-surface">Cumulative Spend Trajectory — February 2025 (UTC)</h2>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Observed complete-day ledger vs. 7-day run-rate projection (no double counting of partial today)</p>
+</div>
+<div class="flex flex-wrap items-center gap-4 text-label-md font-label-md text-on-surface-variant">
+<span class="inline-flex items-center gap-1.5">
+<span class="w-4 h-0.5 bg-primary-container inline-block"></span>
+                Observed MTD
+              </span>
+<span class="inline-flex items-center gap-1.5">
+<span class="w-4 h-0 border-t-2 border-dashed border-on-primary-fixed inline-block"></span>
+                Projected EOM
+              </span>
+<span class="inline-flex items-center gap-1.5">
+<span class="w-4 h-0 border-t border-dotted border-outline inline-block"></span>
+                Prior Month ($141.2k)
+              </span>
+</div>
+</div>
+<!-- Accessible SVG Chart -->
+<div class="w-full overflow-x-auto">
+<svg aria-label="Cumulative spend line chart for February 2025. Observed complete-day MTD spend rises from $5,068 on Feb 1 to $116,580.60 on Feb 23. Dashed projection continues from Feb 23 through Feb 28 to $148,960.00. A horizontal reference line marks the previous full calendar month at $141,200.40." class="w-full h-auto min-w-[560px]" role="img" viewbox="0 0 760 300">
+<!-- Horizontal Gridlines & Y-Axis Labels -->
+<g class="text-outline" font-family="Inter, sans-serif" font-size="11">
+<line stroke="#bdc9c5" stroke-width="1" x1="64" x2="736" y1="260" y2="260"></line>
+<text fill="#6e7a76" text-anchor="end" x="56" y="264">$0</text>
+<line stroke="#edeeeb" stroke-width="1" x1="64" x2="736" y1="205" y2="205"></line>
+<text fill="#6e7a76" text-anchor="end" x="56" y="209">$40k</text>
+<line stroke="#edeeeb" stroke-width="1" x1="64" x2="736" y1="150" y2="150"></line>
+<text fill="#6e7a76" text-anchor="end" x="56" y="154">$80k</text>
+<line stroke="#edeeeb" stroke-width="1" x1="64" x2="736" y1="95" y2="95"></line>
+<text fill="#6e7a76" text-anchor="end" x="56" y="99">$120k</text>
+<line stroke="#edeeeb" stroke-width="1" x1="64" x2="736" y1="40" y2="40"></line>
+<text fill="#6e7a76" text-anchor="end" x="56" y="44">$160k</text>
+</g>
+<!-- Previous Full Calendar Month Reference Line ($141,200.40 -> y = 260 - (141200.4/160000)*220 = 65.85) -->
+<line stroke="#6e7a76" stroke-dasharray="3 3" stroke-width="1.25" x1="64" x2="736" y1="65.85" y2="65.85"></line>
+<text fill="#3e4946" font-family="Inter, sans-serif" font-size="11" font-weight="500" x="70" y="59">
+                Prior Full Month: $141,200.40
+              </text>
+<!-- Vertical Divider for Today (Feb 24, x = 616) -->
+<line stroke="#bdc9c5" stroke-dasharray="2 2" stroke-width="1" x1="616" x2="616" y1="40" y2="260"></line>
+<text fill="#3e4946" font-family="Inter, sans-serif" font-size="10" font-weight="600" text-anchor="middle" x="616" y="32">
+                TODAY (FEB 24)
+              </text>
+<!-- Observed Complete-Day MTD Line (Feb 1 to Feb 23: x=64 to x=592, ending at $116,580.60 -> y=99.7) -->
+<polyline fill="none" points="64,253 112,240 160,226 208,213 256,199 304,186 352,172 400,159 448,145 496,131 544,116 592,99.7" stroke="#087f70" stroke-linejoin="round" stroke-width="2.5"></polyline>
+<!-- Projected EOM Line (Feb 23 to Feb 28: x=592,y=99.7 to x=736,y=55.2 for $148,960.00) -->
+<polyline fill="none" points="592,99.7 616,90.8 640,81.9 664,73.0 688,64.1 712,55.2" stroke="#12282c" stroke-dasharray="6 4" stroke-linejoin="round" stroke-width="2.25"></polyline>
+<!-- Key Data Points -->
+<circle cx="592" cy="99.7" fill="#087f70" r="4" stroke="#ffffff" stroke-width="1.5"></circle>
+<circle cx="712" cy="55.2" fill="#12282c" r="4" stroke="#ffffff" stroke-width="1.5"></circle>
+<!-- Point Labels -->
+<text fill="#006458" font-family="Inter, sans-serif" font-size="11" font-weight="600" text-anchor="end" x="584" y="92">
+                $116,580.60
+              </text>
+<text fill="#12282c" font-family="Inter, sans-serif" font-size="11" font-weight="600" text-anchor="end" x="712" y="47">
+                $148,960.00
+              </text>
+<!-- X-Axis Labels -->
+<g fill="#6e7a76" font-family="Inter, sans-serif" font-size="11">
+<text text-anchor="middle" x="64" y="280">Feb 01</text>
+<text text-anchor="middle" x="184" y="280">Feb 06</text>
+<text text-anchor="middle" x="304" y="280">Feb 11</text>
+<text text-anchor="middle" x="424" y="280">Feb 16</text>
+<text text-anchor="middle" x="544" y="280">Feb 21</text>
+<text fill="#191c1b" font-weight="600" text-anchor="middle" x="616" y="280">Feb 24</text>
+<text text-anchor="middle" x="712" y="280">Feb 28</text>
+</g>
+</svg>
+</div>
+</div>
+<!-- 2. Transparent Methodology & Coverage Panel -->
+<aside class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-lg p-5 space-y-4">
+<div class="flex items-center justify-between border-b border-outline-variant pb-3">
+<h2 class="text-title-md font-title-md text-on-surface">Methodology &amp; Coverage</h2>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container text-on-secondary-container text-label-sm font-label-sm">
+              ELIGIBLE
+            </span>
+</div>
+<dl class="space-y-3 text-body-sm font-body-sm">
+<div>
+<dt class="text-label-sm font-label-sm text-outline uppercase tracking-wider">Input Window</dt>
+<dd class="mt-0.5 text-on-surface">
+                Latest 7 consecutive complete UTC calendar days (<span class="font-medium tabular-nums">2025-02-17</span> to <span class="font-medium tabular-nums">2025-02-23</span>) observed for every selected account.
+              </dd>
+</div>
+<div>
+<dt class="text-label-sm font-label-sm text-outline uppercase tracking-wider">Available Coverage</dt>
+<dd class="mt-0.5 text-on-surface">
+                Complete elapsed-month coverage (<span class="font-medium tabular-nums">23/23</span> complete UTC days; Today <span class="font-medium tabular-nums">2025-02-24</span> excluded from model, estimated as full day + future days, no double counting).
+              </dd>
+</div>
+<div>
+<dt class="text-label-sm font-label-sm text-outline uppercase tracking-wider">Run-Rate Formula</dt>
+<dd class="mt-0.5 text-on-surface-variant tabular-nums">
+                Complete-Day MTD ($116,580.60) + (7-Day Daily Avg × 5 remaining days)
+              </dd>
+</div>
+</dl>
+<div class="pt-3 border-t border-outline-variant">
+<p class="text-body-sm font-body-sm text-on-surface-variant">
+              No confidence intervals or accuracy guarantees. Based solely on observed ledger entries.
+            </p>
+</div>
+</aside>
+</section>
+<!-- 3. Account & Service Forecast Breakdown Table -->
+<section class="mt-6 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-5 py-3.5 border-b border-outline-variant flex items-center justify-between">
+<h2 class="text-title-md font-title-md text-on-surface">Account &amp; Service Forecast Breakdown</h2>
+<span class="text-label-md font-label-md text-on-surface-variant tabular-nums">6 accounts · USD</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low text-label-sm font-label-sm text-outline uppercase tracking-wider">
+<th class="py-2.5 px-4">Account / Service</th>
+<th class="py-2.5 px-4 text-right">7-Day Daily Avg</th>
+<th class="py-2.5 px-4 text-right">Complete-Day MTD</th>
+<th class="py-2.5 px-4 text-right">Partial Today</th>
+<th class="py-2.5 px-4 text-right">Projected EOM</th>
+<th class="py-2.5 px-4 text-right">Prior Full Month</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm tabular-nums">
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                  AWS Prod Core <span class="text-outline font-normal">· EC2, RDS, EKS</span>
+</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$2,640.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$48,120.40</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$760.10</td>
+<td class="py-2.5 px-4 text-right font-semibold text-primary">$61,320.40</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$58,410.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                  GCP Data Platform <span class="text-outline font-normal">· BigQuery, GCS</span>
+</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$1,520.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$28,940.20</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$440.50</td>
+<td class="py-2.5 px-4 text-right font-semibold text-primary">$36,540.20</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$34,120.80</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                  Azure Enterprise Apps <span class="text-outline font-normal">· AKS, SQL</span>
+</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$1,080.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$19,420.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$310.00</td>
+<td class="py-2.5 px-4 text-right font-semibold text-primary">$24,820.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$23,980.60</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                  AWS ML Training <span class="text-outline font-normal">· SageMaker, S3</span>
+</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$760.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$12,180.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$215.40</td>
+<td class="py-2.5 px-4 text-right font-semibold text-primary">$15,980.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$14,890.00</td>
+</tr>
+<tr class="hover:bg-surface-container-low/60">
+<td class="py-2.5 px-4 font-medium text-on-surface">
+                  GCP Staging &amp; QA <span class="text-outline font-normal">· GKE, Cloud Run</span>
+</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$475.88</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$7,920.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$114.20</td>
+<td class="py-2.5 px-4 text-right font-semibold text-primary">$10,299.40</td>
+<td class="py-2.5 px-4 text-right text-on-surface-variant">$9,799.00</td>
+</tr>
+</tbody>
+<tfoot>
+<tr class="border-t-2 border-outline-variant bg-surface-container-low font-semibold text-body-sm font-body-sm tabular-nums">
+<td class="py-2.5 px-4 text-on-surface">Total Selected Scope</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$6,475.88</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$116,580.60</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$1,840.20</td>
+<td class="py-2.5 px-4 text-right text-primary">$148,960.00</td>
+<td class="py-2.5 px-4 text-right text-on-surface">$141,200.40</td>
+</tr>
+</tfoot>
+</table>
+</div>
+</section>
+<!-- 4. Insufficient Coverage / Unavailable State Reference Panel -->
+<section class="mt-6 border border-outline-variant rounded-lg bg-surface-container-low p-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-[20px] text-outline mt-0.5">info</span>
+<div>
+<div class="flex items-center gap-2">
+<h3 class="text-label-lg font-label-lg text-on-surface">Unavailable State Reference</h3>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-highest text-on-surface-variant text-label-sm font-label-sm">
+                  INSUFFICIENT COVERAGE
+                </span>
+</div>
+<p class="mt-1 text-body-sm font-body-sm text-on-surface-variant">
+                Forecast unavailable: requires 7 consecutive complete UTC days across all selected accounts and complete elapsed-month coverage
+              </p>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<script>
+    (function () {
+      const menuBtn = document.getElementById('mobile-menu-btn');
+      const drawer = document.getElementById('mobile-drawer');
+      const backdrop = document.getElementById('mobile-drawer-backdrop');
+      const closeBtn = document.getElementById('mobile-drawer-close');
+
+      function openDrawer() {
+        if (drawer) drawer.classList.remove('hidden');
+      }
+      function closeDrawer() {
+        if (drawer) drawer.classList.add('hidden');
+      }
+
+      if (menuBtn) menuBtn.addEventListener('click', openDrawer);
+      if (backdrop) backdrop.addEventListener('click', closeDrawer);
+      if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    })();
+  </script>
+</body></html>

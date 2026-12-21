@@ -8,6 +8,8 @@ import DashboardPage from './pages/DashboardPage.jsx';
 import { GuestRoute, ProtectedRoute } from './components/SessionBoundary.jsx';
 import ControlRoomLayout from './layouts/ControlRoomLayout.jsx';
 const CloudAccountsPage = lazy(() => import('./pages/CloudAccountsPage.jsx'));
+const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'));
+const ForecastPage = lazy(() => import('./pages/ForecastPage.jsx'));
 const AddCloudAccountPage = lazy(
   () => import('./pages/AddCloudAccountPage.jsx'),
 );
@@ -29,6 +31,12 @@ export default function App() {
       <Routes>
         <Route element={<ProtectedRoute />}>
           <Route element={<ControlRoomLayout />}>
+            <Route path="/analytics" element={<AnalyticsPage />} />
+            <Route
+              path="/analytics/investigate"
+              element={<AnalyticsPage investigation />}
+            />
+            <Route path="/forecast" element={<ForecastPage />} />
             <Route path="/cloud-accounts" element={<CloudAccountsPage />} />
             <Route
               path="/cloud-accounts/new"

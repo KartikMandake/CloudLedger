@@ -1,6 +1,6 @@
 # API reference
 
-Phase 3 preserves the Phase 1/2 API and adds the endpoints below. All Phase 3 routes require the existing HTTP-only session cookie, a live AuthSession and authorized Workspace. Every query/write is scoped by the server-resolved workspace. A foreign account ID returns 404. Account IDs must be 24-character hex ObjectIds.
+Phases 3–4 preserve the Phase 1/2 API and add the billing and analytics endpoints below. All billing/analytics routes require the existing HTTP-only session cookie, a live AuthSession and authorized Workspace. Every query/write is scoped by the server-resolved workspace. A foreign account ID returns 404. Account IDs must be 24-character hex ObjectIds.
 
 Success envelope: `{ "success": true, "message": "...", "data": ... }`. Errors retain `{ "success": false, "message": "...", "data": null, "error": { "code": "...", "fields": {} } }`; fields appear only where relevant. Financial values are safe integer USD cents. Authentication cookies and CSRF behavior are described in README.
 
@@ -94,3 +94,59 @@ Pagination defaults to page 1 / limit 25. Limit is 1–100; page is 1–1,000. A
 | 422 IMPORT_INVALID / AMOUNT_OVERFLOW                                    | Whole import rejected or aggregate exceeds safe range                     |
 | 429 RATE_LIMITED                                                        | Wait for Retry-After                                                      |
 | 503 SYNC_FAILED                                                         | Sanitized synchronization failure; review history and retry appropriately |
+
+## Analytics — Phase 4
+
+All endpoints below are authenticated, workspace-scoped, no-store GETs. They share strict query validation and a separate per-user limit of 120 requests/minute per application process. No CSRF token is required for these read-only operations; existing mutation protection remains unchanged.
+
+| GET endpoint                | `data` fields / behavior                                                                                                                                                                                                                    |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/api/analytics/summary`    | `meta`, `summary`: selected/prior totals, absolute change, basis-point change, observed daily average, peak day, service/provider/account counts, records, observed/missing/incomplete-account days and current-calendar MTD                |
+| `/api/analytics/trends`     | `meta`, `trends`: chronological bucket points, stable series IDs/labels, integer cents, cumulative observed amount and daily coverage                                                                                                       |
+| `/api/analytics/breakdown`  | `meta`, `breakdowns[groupBy]`: ranked Top-N/Other, exact total, observed flag, contribution basis points and sorted/paginated full group table                                                                                              |
+| `/api/analytics/comparison` | `meta`, `comparison.provider`, `comparison.service`: categorized deltas, largest increases/decreases, exact waterfall, reconciliation and availability                                                                                      |
+| `/api/analytics/forecast`   | `meta`, `forecast`: current UTC month, observed/complete-day MTD, partial today, prior full-calendar-month observed total, seven-day window, run rate, remaining estimate, monthly forecast, cumulative points, coverage/method/limitations |
+| `/api/analytics/heatmap`    | `meta`, `heatmap.days`: dense UTC dates, nullable observed cents, expected/observed account counts, current-day indicator                                                                                                                   |
+| `/api/analytics/explorer`   | Consolidated summary, trends, all seven breakdowns, provider/service comparison and heatmap from one aggregation; no redundant frontend calls for those panels                                                                              |
+| `/api/analytics/export`     | CSV attachment on success; standard JSON error on failure. `kind=breakdown` exports all bounded groups; `kind=records` exports up to 5000 filtered records, without database identifiers                                                    |
+
+### Shared query contract
+
+| Argument                                              | Accepted values / semantics                                                                                     |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `preset`                                              | `last7`, `last30` (default), `last90`, `currentMonth`, `previousMonth`, `custom`                                |
+| `from`, `to`                                          | Both required only for `preset=custom`; strict inclusive `YYYY-MM-DD`, 2000-01-01 through UTC today, 1–366 days |
+| `provider`                                            | `AWS`, `AZURE`, `GCP`                                                                                           |
+| `cloudAccountId`                                      | Authorized account ObjectId; foreign/missing ID returns 404                                                     |
+| `service`, `region`                                   | Trimmed exact text, case-sensitive; maximum 120/64 characters                                                   |
+| `project`, `team`, `environment`                      | Trimmed exact tag text, maximum 80 characters                                                                   |
+| `projectMissing`, `teamMissing`, `environmentMissing` | `true` selects empty/missing tags (Unallocated); cannot combine with that tag's value                           |
+| `sourceType`                                          | `DEMO`, `CSV`                                                                                                   |
+| `excludeArchived`                                     | `false` (default) or `true`; archived history is retained by default                                            |
+| `granularity`                                         | `daily` (default), `weekly` (Monday UTC), `monthly`; boundary buckets use selected dates only                   |
+| `trendGroupBy`                                        | `provider` (default), `service`                                                                                 |
+| `groupBy`                                             | `provider`, `service` (default), `region`, `account`, `project`, `team`, `environment`                          |
+| `topN`                                                | Integer 1–20; default 8; remaining categories reconcile into Other                                              |
+| `sortBy`, `order`                                     | Table sorting: `amount` (default) or `name`; `desc` (default) or `asc`                                          |
+| `page`, `limit`                                       | Table page 1–100 (default 1), size 1–100 (default 25)                                                           |
+| `kind`                                                | Export `breakdown` (default) or `records`                                                                       |
+
+Unknown fields, object/array values and invalid enum/range combinations fail with 400. In particular, no `workspaceId` argument is accepted. Text filters use equality, not executable regular expressions. Source and archive filters apply consistently to all financial facets. A filtered account selector can legitimately return no observations when its provider/source combination has no match.
+
+Examples:
+
+```text
+GET /api/analytics/explorer?preset=last30&provider=AWS&granularity=weekly&groupBy=service&topN=5
+GET /api/analytics/summary?preset=custom&from=2024-02-10&to=2024-02-12&region=us-east-1
+GET /api/analytics/breakdown?preset=currentMonth&groupBy=team&projectMissing=true
+GET /api/analytics/export?preset=last90&provider=GCP&kind=records
+GET /api/analytics/forecast?provider=AWS&excludeArchived=true
+```
+
+The forecast horizon is **always the current UTC calendar month**, irrespective of selected-period presets. Provider/account/service/region/tag/source/archive filters still apply. Forecast-specific `month` and `window` fields are authoritative; shared `meta.range` describes the validated selection. The frontend requests `preset=currentMonth` and labels this distinction.
+
+Metadata includes USD/UTC, inclusive selected and previous equal-duration intervals, generation time, potential partial today, coverage caveat, authorized account labels and whether matching scope contains demo sources. Amounts are nullable safe-integer cents; percentage values are integer basis points (10000 = 100%). An empty/zero prior total has no percentage change. `trends.points[].series0` etc. use safe stable IDs with separately returned labels; user-supplied labels never become dynamic object property names.
+
+Missing dates have null amounts. Observed zero records retain zero. The observed daily average divides by observed billing days, not the selected-day count. Forecasts return `available=false`, `status=INSUFFICIENT_COVERAGE` and null projections unless seven recent completed UTC days and every elapsed month day have observations for expected filtered accounts. Actual MTD includes separately identified partial today; the model uses completed-day MTD and estimates full today once. No confidence intervals are returned.
+
+Additional limits: 1000 selected accounts, 1000 groups per dimension, 5000 trend bucket/category cells, 20000 daily account cells per facet, 15-second aggregation budget. Exceeding complexity/record export bounds returns 422 `ANALYTICS_LIMIT` / `EXPORT_LIMIT`; unsafe financial totals return 422 `AMOUNT_OVERFLOW`; aggregation timeout returns 503 `ANALYTICS_TIMEOUT`. Exports retain Phase 3 CSV formula protection and explicit USD columns. See [complete methodology and measured performance](ANALYTICS_METHODOLOGY.md).
