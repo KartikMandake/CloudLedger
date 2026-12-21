@@ -36,15 +36,7 @@ Browser screenshots of the implemented desktop login and mobile registration are
 
 ## MCP configuration
 
-The repository's `.codex/config.toml` contains only:
-
-```toml
-[mcp_servers.stitch]
-url = "https://stitch.googleapis.com/mcp"
-env_http_headers = { "X-Goog-Api-Key" = "STITCH_API_KEY" }
-```
-
-This machine also has the same entry in its local user-level Codex configuration. `codex mcp get stitch` confirmed it is enabled with streamable HTTP and an environment-backed API-key header. The key value is stored only in the local Windows user environment, not in source, application configuration, the lockfile, or these documents. Restart Codex/its host after changing the user environment to load the native connection. Because a credential was pasted into chat during setup, rotation was recommended; no rotation is claimed.
+The local user-level MCP configuration references the Google Stitch remote endpoint (`https://stitch.googleapis.com/mcp`) with the `X-Goog-Api-Key` header read from the local `STITCH_API_KEY` environment variable. (A repository-local `.codex/config.toml` file was removed during release cleanup; it was an OpenAI Codex Stitch MCP config, unrelated to Code0.)
 
 For future use, create or rotate the key in Stitch Settings → API Keys and set `STITCH_API_KEY` locally. Never paste keys into project files or commit them. The optional `scripts/stitch.mjs` helper reads only the process environment and supports MCP tool discovery/calls; it is not a runtime app dependency. In a fresh PowerShell, load an existing user value without printing it:
 

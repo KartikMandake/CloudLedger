@@ -1,5 +1,0 @@
-# Google Stitch remote MCP. Credentials are read from your local environment.
-# Set STITCH_API_KEY outside this repository, then restart Codex to connect.
-[mcp_servers.stitch]
-url = "https://stitch.googleapis.com/mcp"
-env_http_headers = { "X-Goog-Api-Key" = "STITCH_API_KEY" }
