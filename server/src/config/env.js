@@ -1,5 +1,6 @@
 import dotenv from 'dotenv';
 import { fileURLToPath } from 'node:url';
+import cron from 'node-cron';
 
 dotenv.config({
   path: fileURLToPath(new URL('../../.env', import.meta.url)),
@@ -61,6 +62,15 @@ export function loadConfig(source = process.env) {
   if (nodeEnv === 'production' && origin.protocol !== 'https:') {
     throw new Error('Production CLIENT_ORIGIN must use HTTPS.');
   }
+  const demoSyncEnabled = source.DEMO_SYNC_ENABLED || 'false';
+  const demoSyncCron = source.DEMO_SYNC_CRON || '0 2 * * *';
+  if (
+    !['true', 'false'].includes(demoSyncEnabled) ||
+    !cron.validate(demoSyncCron)
+  )
+    throw new Error(
+      'Use DEMO_SYNC_ENABLED=true/false and a valid DEMO_SYNC_CRON expression.',
+    );
   return Object.freeze({
     port,
     nodeEnv,
@@ -69,5 +79,7 @@ export function loadConfig(source = process.env) {
     jwtSecret: source.JWT_SECRET,
     csrfSecret: source.CSRF_SECRET,
     authTtlSeconds,
+    demoSyncEnabled: demoSyncEnabled === 'true',
+    demoSyncCron,
   });
 }

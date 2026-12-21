@@ -55,3 +55,22 @@ codex mcp get stitch
 ```
 
 Connection and export behavior follows [Google's Stitch MCP setup](https://stitch.withgoogle.com/docs/mcp/setup) and [official Stitch skills setup](https://github.com/google-labs-code/stitch-skills). No extra plugin was installed; directory discovery found no matching Stitch plugin, so the official remote MCP protocol was used directly.
+
+## Phase 3 — actual design generation and export
+
+On 2026-12-21 the existing authentication PNG/HTML exports, theme tokens and shared design-system asset were inspected. The configured Google Stitch remote MCP was used with the locally stored environment-backed credential. No key was printed or added to the repository. One successful `generate_screen_from_text` call reused project `12773561631562897055` and design system `assets/950d252d87484f0cb78b9589625be800`, requesting four complete desktop screens with responsive behavior.
+
+| Screen                  | Actual screen ID                   | Archived files                              |
+| ----------------------- | ---------------------------------- | ------------------------------------------- |
+| Cloud Accounts          | `b5e28e08b87f4cc8b9ae0145330d5314` | `stitch-phase3/cloud-accounts.html`, `.png` |
+| Add Cloud Account       | `99b7b5e07aa14647b7f8b88096c5a652` | `stitch-phase3/add-account.html`, `.png`    |
+| Billing Import          | `b6ca2945800440138a96ae39fdecbee6` | `stitch-phase3/billing-import.html`, `.png` |
+| Synchronization History | `fdc8812bd6ee43bf8c4e1a879f9916f5` | `stitch-phase3/sync-history.html`, `.png`   |
+
+The generation returned all four completed designs, extending the prior Inter/slate/teal system with a dark navigation rail, analytical tables, asymmetric source/activity layout, provider badges, upload schema panel, validation ledger and history filters. Each actual HTML and PNG was downloaded through MCP `download_file`. `stitch-phase3/request.json` preserves the exact nonsecret request and `manifest.json` preserves screen/file identifiers and dimensions. The existing Phase 2 design-system export remains the shared theme source. Raw exports are excluded from formatting to preserve provenance.
+
+The generator returned screens in a different order than the prompt. Export filenames were corrected against actual screen titles; the reusable exporter now maps titles rather than relying on array position. No design was regenerated to hide that ordering issue. Source PNGs and implemented desktop/mobile screenshots were inspected locally. This records acceptance as the implementation reference under the user's delegated design task, not a separate user visual approval or pixel-perfect assertion.
+
+Runtime React follows those source layouts and tokens using `ControlRoomLayout`, billing UI primitives, account/add/import/history pages and the account-detail ledger. Differences are functional adaptations: the existing cloud wordmark/Lucide icons are retained; real user/workspace/source names replace sample identities; no fake production environment or cloud credentials are shown; all cost values come from backend data; design-only Live/Loading/Empty/Error toggles and Simulate clean file controls are omitted. CSV status is upload-only and synthetic rows remain labeled DEMO. The daily cost series and current-month source comparison use actual normalized records, not design example figures.
+
+Automated Chromium workflows capture implemented `cloud-accounts.png`, `billing-import.png` and `billing-mobile.png` under ignored `test-results/`. Desktop and mobile layouts were reviewed against the exports; mobile overflow, form workflows, import validation and authoritative totals were exercised. The generator's textual use of the word published describes its design output; no website deployment or change to private project visibility is claimed. No Code0 usage occurred.

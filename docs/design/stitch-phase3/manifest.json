@@ -1,0 +1,45 @@
+{
+  "projectId": "12773561631562897055",
+  "screens": [
+    {
+      "label": "cloud-accounts",
+      "name": "projects/12773561631562897055/screens/b5e28e08b87f4cc8b9ae0145330d5314",
+      "title": "CloudLedger — Cloud Accounts",
+      "id": "b5e28e08b87f4cc8b9ae0145330d5314",
+      "html": "projects/12773561631562897055/files/f9cfe675b53f430b810e8ab526587097",
+      "screenshot": "projects/12773561631562897055/files/e699c4e1d09d4e9db85962b03703397b",
+      "width": "2560",
+      "height": "2048"
+    },
+    {
+      "label": "billing-import",
+      "name": "projects/12773561631562897055/screens/b6ca2945800440138a96ae39fdecbee6",
+      "title": "CloudLedger — Billing Import",
+      "id": "b6ca2945800440138a96ae39fdecbee6",
+      "html": "projects/12773561631562897055/files/98bd0fe44f2340b9a3f27770faa8d29b",
+      "screenshot": "projects/12773561631562897055/files/f500540cddbe46628a61324a8c3b1bc4",
+      "width": "2560",
+      "height": "2190"
+    },
+    {
+      "label": "add-account",
+      "name": "projects/12773561631562897055/screens/99b7b5e07aa14647b7f8b88096c5a652",
+      "title": "CloudLedger — Add Cloud Account",
+      "id": "99b7b5e07aa14647b7f8b88096c5a652",
+      "html": "projects/12773561631562897055/files/2f7d4f467fa241f097cfe223a5849cf6",
+      "screenshot": "projects/12773561631562897055/files/199f2f66727448b19474f772a036a45d",
+      "width": "2560",
+      "height": "2134"
+    },
+    {
+      "label": "sync-history",
+      "name": "projects/12773561631562897055/screens/fdc8812bd6ee43bf8c4e1a879f9916f5",
+      "title": "CloudLedger — Synchronization History",
+      "id": "fdc8812bd6ee43bf8c4e1a879f9916f5",
+      "html": "projects/12773561631562897055/files/7d71dd5e45454f89b4566641e01424da",
+      "screenshot": "projects/12773561631562897055/files/dfd8e419391047ad9058e96b80ee1ea7",
+      "width": "2560",
+      "height": "2048"
+    }
+  ]
+}

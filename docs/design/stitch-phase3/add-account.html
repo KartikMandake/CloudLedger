@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger — Add cloud account</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#00201b",
+            "on-secondary-container": "#2d6e57",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#087f70",
+            "background": "#f9faf7",
+            "primary-fixed-dim": "#78d7c5",
+            "surface-container-high": "#e7e8e6",
+            "surface-bright": "#f9faf7",
+            "on-surface": "#191c1b",
+            "surface-variant": "#e2e3e0",
+            "inverse-surface": "#2e312f",
+            "secondary-fixed": "#aef0d3",
+            "outline-variant": "#bdc9c5",
+            "secondary-container": "#abeed0",
+            "secondary-fixed-dim": "#93d4b8",
+            "inverse-on-surface": "#f0f1ee",
+            "outline": "#6e7a76",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "secondary": "#286952",
+            "surface": "#f9faf7",
+            "tertiary-fixed": "#cfe7ec",
+            "surface-tint": "#006b5e",
+            "inverse-primary": "#78d7c5",
+            "on-background": "#191c1b",
+            "tertiary": "#465c61",
+            "on-primary-fixed-variant": "#005046",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "primary": "#006458",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3e0",
+            "surface-container": "#edeeeb",
+            "primary-fixed": "#95f4e1",
+            "on-surface-variant": "#3e4946",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#e6faff",
+            "on-secondary-fixed-variant": "#06513c",
+            "on-tertiary-fixed": "#081f23",
+            "surface-container-low": "#f3f4f1",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#d5fff5",
+            "surface-dim": "#d9dad8",
+            "on-secondary-fixed": "#002116",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#5f7579"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- Desktop SideNavBar -->
+<aside aria-label="Primary Navigation" class="hidden lg:flex flex-col justify-between h-screen w-64 px-4 py-6 bg-on-primary-fixed dark:bg-inverse-surface border-r border-outline-variant dark:border-outline sticky top-0 shrink-0">
+<div class="space-y-8">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div aria-label="CloudLedger logo" class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div>
+<div class="text-title-lg font-title-lg text-on-primary dark:text-inverse-on-surface leading-none">CloudLedger</div>
+<div class="text-label-sm font-label-sm text-primary-fixed-dim mt-1">FINOPS</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="space-y-1.5">
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2.5 rounded-lg text-label-md font-label-md text-primary-fixed dark:text-primary-fixed font-semibold border-l-2 border-primary-fixed pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Sync history</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Sidebar Environment Indicator -->
+<div class="px-3 pt-4 border-t border-outline-variant/20">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-primary-container/70">
+<span>LEDGER CURRENCY</span>
+<span class="text-primary-fixed tabular-nums">USD</span>
+</div>
+</div>
+</aside>
+<!-- Mobile & Tablet TopNavBar -->
+<header class="flex justify-between items-center w-full px-4 md:px-8 h-16 lg:hidden bg-surface dark:bg-inverse-surface sticky top-0 z-30">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</div>
+<span class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CloudLedger</span>
+</div>
+<div class="flex items-center gap-3">
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<a class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md" href="#">Add Account</a>
+<div aria-label="FinOps Lead Avatar" class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-label-md font-label-md text-on-surface" title="FinOps Lead Avatar">
+        FL
+      </div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 min-w-0 px-4 md:px-8 lg:px-12 py-8 max-w-6xl">
+<!-- Breadcrumb & Page Heading -->
+<div class="mb-8">
+<nav aria-label="Breadcrumb" class="flex items-center gap-2 text-label-md font-label-md text-on-surface-variant mb-2">
+<a class="hover:text-on-surface transition-colors" href="#">Cloud accounts</a>
+<span class="text-outline">/</span>
+<span aria-current="page" class="text-on-surface">Add account</span>
+</nav>
+<h1 class="text-headline-md font-headline-md text-on-surface">Add cloud account</h1>
+</div>
+<!-- Asymmetric 2-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Main Form Column (8 cols) -->
+<div class="lg:col-span-8 space-y-6">
+<!-- Inline Validation / Success Feedback Banner -->
+<div aria-live="polite" class="rounded-lg border border-outline-variant bg-secondary-container/40 px-4 py-3 flex items-start gap-3" id="feedback-banner" role="status">
+<span class="material-symbols-outlined text-[20px] text-primary mt-0.5" id="feedback-icon">info</span>
+<div class="text-body-sm font-body-sm text-on-surface">
+<span class="font-semibold" id="feedback-title">Ready for configuration.</span>
+<span class="text-on-surface-variant" id="feedback-message"> Select a provider, enter a descriptive account name, and choose a data ingestion source.</span>
+</div>
+</div>
+<form class="bg-surface-container-lowest border border-outline-variant rounded-lg p-6 md:p-8 space-y-8" id="add-account-form" novalidate="">
+<!-- 1) Provider Selection Cards/Radios -->
+<fieldset class="space-y-3">
+<legend class="text-title-md font-title-md text-on-surface">1. Cloud provider</legend>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Select the infrastructure provider for this billing ledger.</p>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+<!-- AWS -->
+<label class="provider-card relative flex flex-col justify-between p-4 rounded-lg border border-primary-container bg-surface-container-lowest cursor-pointer transition-colors hover:bg-surface-container-low">
+<input checked="" class="sr-only" name="provider" type="radio" value="AWS"/>
+<div class="flex items-center justify-between mb-3">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-error-container text-on-error-container">AWS</span>
+<span class="provider-check material-symbols-outlined text-[18px] text-primary-container">check_circle</span>
+</div>
+<div>
+<div class="text-label-lg font-label-lg text-on-surface">Amazon Web Services</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">CUR &amp; Cost Explorer</div>
+</div>
+</label>
+<!-- Azure -->
+<label class="provider-card relative flex flex-col justify-between p-4 rounded-lg border border-outline-variant bg-surface-container-lowest cursor-pointer transition-colors hover:bg-surface-container-low">
+<input class="sr-only" name="provider" type="radio" value="Azure"/>
+<div class="flex items-center justify-between mb-3">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-tertiary-fixed text-on-tertiary-fixed">Azure</span>
+<span class="provider-check material-symbols-outlined text-[18px] text-outline-variant">radio_button_unchecked</span>
+</div>
+<div>
+<div class="text-label-lg font-label-lg text-on-surface">Microsoft Azure</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">EA &amp; MCA Exports</div>
+</div>
+</label>
+<!-- GCP -->
+<label class="provider-card relative flex flex-col justify-between p-4 rounded-lg border border-outline-variant bg-surface-container-lowest cursor-pointer transition-colors hover:bg-surface-container-low">
+<input class="sr-only" name="provider" type="radio" value="GCP"/>
+<div class="flex items-center justify-between mb-3">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed">GCP</span>
+<span class="provider-check material-symbols-outlined text-[18px] text-outline-variant">radio_button_unchecked</span>
+</div>
+<div>
+<div class="text-label-lg font-label-lg text-on-surface">Google Cloud</div>
+<div class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">BigQuery Billing Export</div>
+</div>
+</label>
+</div>
+</fieldset>
+<hr class="border-outline-variant"/>
+<!-- 2) Account Name Text Input -->
+<div class="space-y-2">
+<label class="block text-title-md font-title-md text-on-surface" for="account-name">
+              2. Account name
+            </label>
+<input aria-describedby="account-name-hint" class="w-full rounded-lg border border-outline-variant bg-surface px-3.5 py-2.5 text-body-md font-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:border-primary-container focus:outline-none focus:ring-2 focus:ring-primary-container/20 transition-colors" id="account-name" name="account_name" placeholder="e.g. prod-core-infrastructure" required="" type="text"/>
+<p class="text-body-sm font-body-sm text-on-surface-variant" id="account-name-hint">
+              Use a recognizable environment or cost-center identifier (3–64 characters).
+            </p>
+</div>
+<hr class="border-outline-variant"/>
+<!-- 3) Source Selection Radio Group -->
+<fieldset class="space-y-3">
+<legend class="text-title-md font-title-md text-on-surface">3. Billing data source</legend>
+<p class="text-body-sm font-body-sm text-on-surface-variant">Choose how billing line items are populated for this account.</p>
+<div class="space-y-3 pt-1">
+<!-- Demo Option -->
+<label class="source-card flex items-start gap-3.5 p-4 rounded-lg border border-primary-container bg-surface-container-low/50 cursor-pointer transition-colors hover:bg-surface-container-low">
+<input checked="" class="mt-1 h-4 w-4 text-primary-container border-outline-variant focus:ring-primary-container" name="source" type="radio" value="Demo"/>
+<div class="flex-1">
+<div class="flex items-center gap-2">
+<span class="text-label-lg font-label-lg text-on-surface">Demo</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed">Synthetic</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Generates deterministic 90-day USD billing history for evaluation
+                  </p>
+</div>
+</label>
+<!-- CSV Import Option -->
+<label class="source-card flex items-start gap-3.5 p-4 rounded-lg border border-outline-variant bg-surface-container-lowest cursor-pointer transition-colors hover:bg-surface-container-low">
+<input class="mt-1 h-4 w-4 text-primary-container border-outline-variant focus:ring-primary-container" name="source" type="radio" value="CSV Import"/>
+<div class="flex-1">
+<div class="flex items-center gap-2">
+<span class="text-label-lg font-label-lg text-on-surface">CSV Import</span>
+<span class="px-2 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface-variant">Manual</span>
+</div>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+                    Data updates only via manual CSV uploads; no live cloud credentials requested
+                  </p>
+</div>
+</label>
+</div>
+</fieldset>
+<!-- Form Actions -->
+<div class="pt-4 border-t border-outline-variant flex items-center gap-4">
+<button class="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-colors focus:outline-none focus:ring-2 focus:ring-primary-container/30" type="submit">
+              Create account
+            </button>
+<a class="px-3 py-2 text-label-lg font-label-lg text-on-surface-variant hover:text-on-surface transition-colors" href="#">
+              Cancel
+            </a>
+</div>
+</form>
+</div>
+<!-- Right-hand Narrow Summary / Constraints Column (4 cols) -->
+<aside aria-label="Account configuration constraints" class="lg:col-span-4 space-y-4">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 space-y-4">
+<div class="flex items-center gap-2 text-title-md font-title-md text-on-surface">
+<span class="material-symbols-outlined text-[20px] text-primary">verified_user</span>
+<span>Scope &amp; Constraints</span>
+</div>
+<div class="space-y-4 text-body-sm font-body-sm text-on-surface-variant">
+<div class="pb-3 border-b border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface mb-1">Read-only ledger scope</div>
+<p>CloudLedger operates strictly as a read-only financial ledger. No IAM roles, API keys, or write permissions are requested or stored during account creation.</p>
+</div>
+<div class="pb-3 border-b border-outline-variant">
+<div class="text-label-md font-label-md text-on-surface mb-1">USD-only normalization</div>
+<p>All synthetic Demo datasets and uploaded CSV billing exports are labeled and normalized in <span class="font-semibold text-on-surface tabular-nums">USD</span>.</p>
+</div>
+<div>
+<div class="text-label-md font-label-md text-on-surface mb-1">Data provenance labeling</div>
+<p>Accounts are tagged as either <span class="font-medium text-on-surface">Synthetic</span> or <span class="font-medium text-on-surface">CSV</span> in Sync history and Overview reports.</p>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+    (function () {
+      const providerCards = document.querySelectorAll('.provider-card');
+      const sourceCards = document.querySelectorAll('.source-card');
+      const form = document.getElementById('add-account-form');
+      const accountNameInput = document.getElementById('account-name');
+      const feedbackBanner = document.getElementById('feedback-banner');
+      const feedbackIcon = document.getElementById('feedback-icon');
+      const feedbackTitle = document.getElementById('feedback-title');
+      const feedbackMessage = document.getElementById('feedback-message');
+
+      function updateProviderSelection() {
+        providerCards.forEach((card) => {
+          const radio = card.querySelector('input[type="radio"]');
+          const checkIcon = card.querySelector('.provider-check');
+          if (radio.checked) {
+            card.classList.remove('border-outline-variant');
+            card.classList.add('border-primary-container');
+            checkIcon.textContent = 'check_circle';
+            checkIcon.classList.remove('text-outline-variant');
+            checkIcon.classList.add('text-primary-container');
+          } else {
+            card.classList.remove('border-primary-container');
+            card.classList.add('border-outline-variant');
+            checkIcon.textContent = 'radio_button_unchecked';
+            checkIcon.classList.remove('text-primary-container');
+            checkIcon.classList.add('text-outline-variant');
+          }
+        });
+      }
+
+      function updateSourceSelection() {
+        sourceCards.forEach((card) => {
+          const radio = card.querySelector('input[type="radio"]');
+          if (radio.checked) {
+            card.classList.remove('border-outline-variant', 'bg-surface-container-lowest');
+            card.classList.add('border-primary-container', 'bg-surface-container-low/50');
+          } else {
+            card.classList.remove('border-primary-container', 'bg-surface-container-low/50');
+            card.classList.add('border-outline-variant', 'bg-surface-container-lowest');
+          }
+        });
+      }
+
+      providerCards.forEach((card) => {
+        card.addEventListener('change', updateProviderSelection);
+      });
+
+      sourceCards.forEach((card) => {
+        card.addEventListener('change', updateSourceSelection);
+      });
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        const nameVal = accountNameInput.value.trim();
+        const selectedProvider = form.querySelector('input[name="provider"]:checked').value;
+        const selectedSource = form.querySelector('input[name="source"]:checked').value;
+
+        if (nameVal.length < 3) {
+          accountNameInput.classList.remove('border-outline-variant');
+          accountNameInput.classList.add('border-error');
+          feedbackBanner.className = 'rounded-lg border border-error bg-error-container px-4 py-3 flex items-start gap-3';
+          feedbackIcon.textContent = 'error';
+          feedbackIcon.className = 'material-symbols-outlined text-[20px] text-error mt-0.5';
+          feedbackTitle.textContent = 'Validation error:';
+          feedbackMessage.textContent = ' Please enter an account name of at least 3 characters.';
+          accountNameInput.focus();
+          return;
+        }
+
+        accountNameInput.classList.remove('border-error');
+        accountNameInput.classList.add('border-outline-variant');
+        feedbackBanner.className = 'rounded-lg border border-primary-container bg-secondary-container px-4 py-3 flex items-start gap-3';
+        feedbackIcon.textContent = 'check_circle';
+        feedbackIcon.className = 'material-symbols-outlined text-[20px] text-primary mt-0.5';
+        feedbackTitle.textContent = 'Account created:';
+        feedbackMessage.textContent = ` "${nameVal}" (${selectedProvider}) configured with ${selectedSource} in USD.`;
+      });
+    })();
+  </script>
+</body></html>

@@ -1,28 +1,62 @@
 import { Route, Routes } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
 import AppLayout from './layouts/AppLayout.jsx';
 import OverviewPage from './pages/OverviewPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
 import DashboardPage from './pages/DashboardPage.jsx';
 import { GuestRoute, ProtectedRoute } from './components/SessionBoundary.jsx';
+import ControlRoomLayout from './layouts/ControlRoomLayout.jsx';
+const CloudAccountsPage = lazy(() => import('./pages/CloudAccountsPage.jsx'));
+const AddCloudAccountPage = lazy(
+  () => import('./pages/AddCloudAccountPage.jsx'),
+);
+const BillingImportPage = lazy(() => import('./pages/BillingImportPage.jsx'));
+const SyncHistoryPage = lazy(() => import('./pages/SyncHistoryPage.jsx'));
+const CloudAccountDetailPage = lazy(
+  () => import('./pages/CloudAccountDetailPage.jsx'),
+);
 
 export default function App() {
   return (
-    <Routes>
-      <Route element={<GuestRoute />}>
-        <Route path="/login" element={<AuthPage key="login" />} />
-        <Route
-          path="/register"
-          element={<AuthPage key="register" registration />}
-        />
-      </Route>
-      <Route element={<AppLayout />}>
-        <Route index element={<OverviewPage />} />
+    <Suspense
+      fallback={
+        <p role="status" className="p-8 text-sm text-muted">
+          Loading workspace…
+        </p>
+      }
+    >
+      <Routes>
         <Route element={<ProtectedRoute />}>
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route element={<ControlRoomLayout />}>
+            <Route path="/cloud-accounts" element={<CloudAccountsPage />} />
+            <Route
+              path="/cloud-accounts/new"
+              element={<AddCloudAccountPage />}
+            />
+            <Route
+              path="/cloud-accounts/:id"
+              element={<CloudAccountDetailPage />}
+            />
+            <Route path="/billing/import" element={<BillingImportPage />} />
+            <Route path="/sync-history" element={<SyncHistoryPage />} />
+          </Route>
         </Route>
-        <Route path="*" element={<NotFoundPage />} />
-      </Route>
-    </Routes>
+        <Route element={<GuestRoute />}>
+          <Route path="/login" element={<AuthPage key="login" />} />
+          <Route
+            path="/register"
+            element={<AuthPage key="register" registration />}
+          />
+        </Route>
+        <Route element={<AppLayout />}>
+          <Route index element={<OverviewPage />} />
+          <Route element={<ProtectedRoute />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
+          </Route>
+          <Route path="*" element={<NotFoundPage />} />
+        </Route>
+      </Routes>
+    </Suspense>
   );
 }

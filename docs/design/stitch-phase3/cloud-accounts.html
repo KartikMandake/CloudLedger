@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger — Cloud accounts</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#00201b",
+            "on-secondary-container": "#2d6e57",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#087f70",
+            "background": "#f9faf7",
+            "primary-fixed-dim": "#78d7c5",
+            "surface-container-high": "#e7e8e6",
+            "surface-bright": "#f9faf7",
+            "on-surface": "#191c1b",
+            "surface-variant": "#e2e3e0",
+            "inverse-surface": "#2e312f",
+            "secondary-fixed": "#aef0d3",
+            "outline-variant": "#bdc9c5",
+            "secondary-container": "#abeed0",
+            "secondary-fixed-dim": "#93d4b8",
+            "inverse-on-surface": "#f0f1ee",
+            "outline": "#6e7a76",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "secondary": "#286952",
+            "surface": "#f9faf7",
+            "tertiary-fixed": "#cfe7ec",
+            "surface-tint": "#006b5e",
+            "inverse-primary": "#78d7c5",
+            "on-background": "#191c1b",
+            "tertiary": "#465c61",
+            "on-primary-fixed-variant": "#005046",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "primary": "#006458",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3e0",
+            "surface-container": "#edeeeb",
+            "primary-fixed": "#95f4e1",
+            "on-surface-variant": "#3e4946",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#e6faff",
+            "on-secondary-fixed-variant": "#06513c",
+            "on-tertiary-fixed": "#081f23",
+            "surface-container-low": "#f3f4f1",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#d5fff5",
+            "surface-dim": "#d9dad8",
+            "on-secondary-fixed": "#002116",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#5f7579"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- Desktop Left Sidebar (SideNavBar) -->
+<aside class="bg-on-primary-fixed dark:bg-inverse-surface border-r border-outline-variant dark:border-outline hidden lg:flex flex-col justify-between h-screen w-64 px-4 py-6 sticky top-0 shrink-0">
+<div>
+<!-- Brand Header -->
+<div class="flex items-center justify-between px-3 mb-8">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</div>
+<span class="text-title-lg font-title-lg text-on-primary dark:text-inverse-on-surface tracking-tight">CloudLedger</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-primary-container/30 text-primary-fixed text-label-sm font-label-sm">FINOPS</span>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary" class="space-y-1">
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2.5 rounded-r-lg text-label-md font-label-md text-primary-fixed dark:text-primary-fixed font-semibold border-l-2 border-primary-fixed pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Sync history</span>
+</a>
+</nav>
+</div>
+<!-- Sidebar Footer -->
+<div class="pt-4 border-t border-outline-variant/20 px-3">
+<div class="flex items-center justify-between text-on-primary-container/70 text-label-sm font-label-sm">
+<span>LEDGER ENV</span>
+<span class="text-primary-fixed">PROD-US-EAST</span>
+</div>
+</div>
+</aside>
+<!-- Mobile & Tablet Top Navigation Bar (TopNavBar) -->
+<header class="bg-surface dark:bg-inverse-surface shadow-sm flex justify-between items-center w-full px-4 md:px-8 h-16 lg:hidden sticky top-0 z-30">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</div>
+<span class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CloudLedger</span>
+<span class="px-1.5 py-0.5 rounded bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">FINOPS</span>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md hover:bg-primary transition-colors" type="button">
+        Add Account
+      </button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 min-w-0 px-4 md:px-8 py-6 lg:py-8 max-w-[1440px]">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+<div>
+<h1 class="text-headline-sm font-headline-sm text-on-surface">Cloud accounts</h1>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-0.5">
+          Connected cloud billing sources, ingestion credentials, and current-month ledger totals.
+        </p>
+</div>
+<div class="flex items-center gap-2.5 shrink-0">
+<button class="px-4 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-label-lg font-label-lg hover:bg-surface-container-low transition-colors" id="btn-init-demo" type="button">
+          Initialize demo
+        </button>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-colors flex items-center gap-1.5" id="btn-add-account" type="button">
+<span class="material-symbols-outlined text-[18px]">add</span>
+<span>Add account</span>
+</button>
+</div>
+</div>
+<!-- Filter Bar -->
+<section aria-label="Account filters" class="bg-surface-container-lowest border border-outline-variant rounded-lg p-3 mb-6">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+<!-- Search Input -->
+<div class="lg:col-span-5 relative">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none">search</span>
+<input aria-label="Search accounts" class="w-full pl-9 pr-3 py-2 rounded-lg border border-outline-variant bg-surface text-body-sm font-body-sm text-on-surface placeholder:text-outline focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 focus:outline-none" id="filter-search" placeholder="Search account name or ID..." type="search"/>
+</div>
+<!-- Provider Dropdown -->
+<div class="lg:col-span-2">
+<select aria-label="Filter by provider" class="w-full py-2 px-3 rounded-lg border border-outline-variant bg-surface text-body-sm font-body-sm text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 focus:outline-none" id="filter-provider">
+<option value="ALL">Provider: All</option>
+<option value="AWS">AWS</option>
+<option value="Azure">Azure</option>
+<option value="GCP">GCP</option>
+<option value="CSV">CSV</option>
+</select>
+</div>
+<!-- Source Dropdown -->
+<div class="lg:col-span-2">
+<select aria-label="Filter by source" class="w-full py-2 px-3 rounded-lg border border-outline-variant bg-surface text-body-sm font-body-sm text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 focus:outline-none" id="filter-source">
+<option value="ALL">Source: All</option>
+<option value="DEMO">DEMO</option>
+<option value="CSV Import">CSV Import</option>
+</select>
+</div>
+<!-- Status Dropdown -->
+<div class="lg:col-span-3 flex items-center gap-2">
+<select aria-label="Filter by status" class="w-full py-2 px-3 rounded-lg border border-outline-variant bg-surface text-body-sm font-body-sm text-on-surface focus:border-primary-container focus:ring-2 focus:ring-primary-container/15 focus:outline-none" id="filter-status">
+<option value="ALL">Status: All</option>
+<option value="Ready">Ready</option>
+<option value="Syncing">Syncing</option>
+<option value="Error">Error</option>
+</select>
+</div>
+</div>
+</section>
+<!-- Asymmetric 2-Column Body (70% Left / 30% Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+<!-- Left Main Area (~70% -> 8 cols) -->
+<section aria-label="Connected cloud sources" class="lg:col-span-8 flex flex-col gap-3">
+<!-- Subtle State Switcher for Accessible Empty / Error / Loading Verification -->
+<div class="flex flex-wrap items-center justify-between gap-2 px-1">
+<div class="flex items-center gap-2 text-label-sm font-label-sm text-on-surface-variant">
+<span>CONNECTED SOURCES</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface tabular-nums" id="source-count">4</span>
+</div>
+<div aria-label="Table state preview" class="flex items-center gap-1.5" role="group">
+<span class="text-label-sm font-label-sm text-outline mr-1">State:</span>
+<button class="state-btn px-2 py-0.5 rounded text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed" data-state-btn="ready" type="button">Live</button>
+<button class="state-btn px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface-variant hover:bg-surface-container-high" data-state-btn="loading" type="button">Loading</button>
+<button class="state-btn px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface-variant hover:bg-surface-container-high" data-state-btn="empty" type="button">Empty</button>
+<button class="state-btn px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface-variant hover:bg-surface-container-high" data-state-btn="error" type="button">Error</button>
+</div>
+</div>
+<!-- Table Container -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<!-- Loading State -->
+<div aria-live="polite" class="hidden p-6 space-y-3" id="state-loading" role="status">
+<div class="flex items-center gap-2 text-body-sm font-body-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] animate-spin text-primary-container">progress_activity</span>
+<span>Fetching cloud account ledger balances...</span>
+</div>
+<div class="h-10 bg-surface-container-low rounded animate-pulse"></div>
+<div class="h-10 bg-surface-container-low rounded animate-pulse"></div>
+<div class="h-10 bg-surface-container-low rounded animate-pulse"></div>
+</div>
+<!-- Error State -->
+<div class="hidden p-6" id="state-error" role="alert">
+<div class="flex items-start gap-3 p-4 rounded-lg bg-error-container/50 border border-error/30">
+<span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5">error</span>
+<div class="flex-1">
+<p class="text-label-lg font-label-lg text-on-error-container">Unable to load cloud account telemetry</p>
+<p class="text-body-sm font-body-sm text-on-error-container/80 mt-0.5">
+                  The billing ingestion API returned HTTP 503. Cached ledger totals remain intact.
+                </p>
+</div>
+<button class="px-3 py-1.5 rounded-lg border border-error/40 text-error text-label-md font-label-md hover:bg-error-container" onclick="setTableState('ready')" type="button">
+                Retry
+              </button>
+</div>
+</div>
+<!-- Empty State -->
+<div class="hidden p-10 text-center" id="state-empty" role="status">
+<div class="w-10 h-10 rounded-lg bg-surface-container mx-auto flex items-center justify-center text-outline mb-3">
+<span class="material-symbols-outlined text-[22px]">cloud_off</span>
+</div>
+<p class="text-title-md font-title-md text-on-surface">No matching cloud accounts</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1 max-w-sm mx-auto">
+              Adjust your search or filter criteria, or initialize demo data to inspect sample FinOps ledgers.
+            </p>
+</div>
+<!-- Compact Technical Table -->
+<div class="overflow-x-auto" id="table-wrapper">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low text-label-sm font-label-sm text-on-surface-variant">
+<th class="py-2.5 px-4 font-semibold">ACCOUNT / PROVIDER</th>
+<th class="py-2.5 px-3 font-semibold">SOURCE</th>
+<th class="py-2.5 px-3 font-semibold">STATUS</th>
+<th class="py-2.5 px-3 font-semibold">LAST UTC SYNC</th>
+<th class="py-2.5 px-3 font-semibold text-right">MTD EXPENSE (USD)</th>
+<th class="py-2.5 px-4 font-semibold text-right">ACTIONS</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm" id="accounts-tbody">
+<!-- Row 1: AWS Sandbox -->
+<tr class="account-row hover:bg-surface-container-low/60 transition-colors" data-name="aws sandbox" data-provider="AWS" data-source="DEMO" data-status="Ready">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-[#ff9900]/15 text-[#b45309] border border-[#ff9900]/30 text-label-sm font-label-sm tracking-wide">AWS</span>
+<div>
+<div class="font-medium text-on-surface">AWS Sandbox</div>
+<div class="text-label-sm font-label-sm text-outline tabular-nums">acct-9482-0119</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">DEMO</span>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                      Ready
+                    </span>
+</td>
+<td class="py-3 px-3 text-on-surface-variant tabular-nums whitespace-nowrap">2025-05-14 08:42 UTC</td>
+<td class="py-3 px-3 text-right font-semibold text-on-surface tabular-nums whitespace-nowrap">$14,820.40</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="sync-row-btn px-2 py-1 rounded text-label-sm font-label-sm text-primary-container hover:bg-primary-container/10 transition-colors" type="button">Sync</button>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-on-surface-variant hover:bg-surface-container transition-colors" type="button">Edit</button>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-outline hover:bg-surface-container transition-colors" type="button">Archive</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Azure Engineering -->
+<tr class="account-row hover:bg-surface-container-low/60 transition-colors" data-name="azure engineering" data-provider="Azure" data-source="DEMO" data-status="Ready">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-[#0078d4]/15 text-[#005a9e] border border-[#0078d4]/30 text-label-sm font-label-sm tracking-wide">Azure</span>
+<div>
+<div class="font-medium text-on-surface">Azure Engineering</div>
+<div class="text-label-sm font-label-sm text-outline tabular-nums">sub-4401-eng</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">DEMO</span>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                      Ready
+                    </span>
+</td>
+<td class="py-3 px-3 text-on-surface-variant tabular-nums whitespace-nowrap">2025-05-14 08:39 UTC</td>
+<td class="py-3 px-3 text-right font-semibold text-on-surface tabular-nums whitespace-nowrap">$9,340.15</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="sync-row-btn px-2 py-1 rounded text-label-sm font-label-sm text-primary-container hover:bg-primary-container/10 transition-colors" type="button">Sync</button>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-on-surface-variant hover:bg-surface-container transition-colors" type="button">Edit</button>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-outline hover:bg-surface-container transition-colors" type="button">Archive</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: GCP Research -->
+<tr class="account-row hover:bg-surface-container-low/60 transition-colors" data-name="gcp research" data-provider="GCP" data-source="DEMO" data-status="Ready">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-sm font-label-sm tracking-wide">
+<span class="text-[#4285F4]">G</span><span class="text-[#EA4335]">C</span><span class="text-[#34A853]">P</span>
+</span>
+<div>
+<div class="font-medium text-on-surface">GCP Research</div>
+<div class="text-label-sm font-label-sm text-outline tabular-nums">proj-ml-core-07</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">DEMO</span>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                      Ready
+                    </span>
+</td>
+<td class="py-3 px-3 text-on-surface-variant tabular-nums whitespace-nowrap">2025-05-14 08:30 UTC</td>
+<td class="py-3 px-3 text-right font-semibold text-on-surface tabular-nums whitespace-nowrap">$6,112.88</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="sync-row-btn px-2 py-1 rounded text-label-sm font-label-sm text-primary-container hover:bg-primary-container/10 transition-colors" type="button">Sync</button>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-on-surface-variant hover:bg-surface-container transition-colors" type="button">Edit</button>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-outline hover:bg-surface-container transition-colors" type="button">Archive</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Production CSV -->
+<tr class="account-row hover:bg-surface-container-low/60 transition-colors" data-name="production csv" data-provider="CSV" data-source="CSV Import" data-status="Ready">
+<td class="py-3 px-4">
+<div class="flex items-center gap-2.5">
+<span class="inline-flex items-center justify-center px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed border border-tertiary-fixed-dim text-label-sm font-label-sm tracking-wide">CSV</span>
+<div>
+<div class="font-medium text-on-surface">Production CSV</div>
+<div class="text-label-sm font-label-sm text-outline tabular-nums">cur-2025-05.csv</div>
+</div>
+</div>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">CSV Import</span>
+</td>
+<td class="py-3 px-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                      Ready
+                    </span>
+</td>
+<td class="py-3 px-3 text-on-surface-variant tabular-nums whitespace-nowrap">2025-05-14 07:15 UTC</td>
+<td class="py-3 px-3 text-right font-semibold text-on-surface tabular-nums whitespace-nowrap">$42,905.00</td>
+<td class="py-3 px-4 text-right whitespace-nowrap">
+<div class="inline-flex items-center gap-1">
+<button class="sync-row-btn px-2 py-1 rounded text-label-sm font-label-sm text-primary-container hover:bg-primary-container/10 transition-colors" type="button">Sync</button>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-on-surface-variant hover:bg-surface-container transition-colors" type="button">Edit</button>
+<button class="px-2 py-1 rounded text-label-sm font-label-sm text-outline hover:bg-surface-container transition-colors" type="button">Archive</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Subtle Demo Note -->
+<p class="text-label-md font-label-md text-outline px-1">
+          Monthly amounts are design examples only (DEMO); production implementation uses API results.
+        </p>
+</section>
+<!-- Right-Hand Asymmetric Panel (~30% -> 4 cols): Synchronization Activity -->
+<aside aria-label="Synchronization activity" class="lg:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-4 py-3 border-b border-outline-variant bg-surface-container-low flex items-center justify-between">
+<h2 class="text-title-md font-title-md text-on-surface">Synchronization activity</h2>
+<span class="text-label-sm font-label-sm text-outline">UTC LOG</span>
+</div>
+<ul class="divide-y divide-outline-variant">
+<!-- Run 1: RUNNING -->
+<li class="px-4 py-3 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center justify-between gap-2">
+<span class="text-body-sm font-body-sm font-medium text-on-surface">AWS Sandbox</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary-fixed/40 text-on-primary-fixed-variant text-label-sm font-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+                RUNNING
+              </span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline mt-1.5 tabular-nums">
+<span>1,240 records processed</span>
+<span>08:44 UTC</span>
+</div>
+</li>
+<!-- Run 2: SUCCEEDED -->
+<li class="px-4 py-3 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center justify-between gap-2">
+<span class="text-body-sm font-body-sm font-medium text-on-surface">Azure Engineering</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+                SUCCEEDED
+              </span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline mt-1.5 tabular-nums">
+<span>8,412 records processed</span>
+<span>08:39 UTC</span>
+</div>
+</li>
+<!-- Run 3: SUCCEEDED -->
+<li class="px-4 py-3 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center justify-between gap-2">
+<span class="text-body-sm font-body-sm font-medium text-on-surface">GCP Research</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+                SUCCEEDED
+              </span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline mt-1.5 tabular-nums">
+<span>3,190 records processed</span>
+<span>08:30 UTC</span>
+</div>
+</li>
+<!-- Run 4: FAILED -->
+<li class="px-4 py-3 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center justify-between gap-2">
+<span class="text-body-sm font-body-sm font-medium text-on-surface">Production CSV</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-error-container text-on-error-container text-label-sm font-label-sm">
+                FAILED
+              </span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline mt-1.5 tabular-nums">
+<span>0 records (schema mismatch)</span>
+<span>06:50 UTC</span>
+</div>
+</li>
+<!-- Run 5: SUCCEEDED -->
+<li class="px-4 py-3 hover:bg-surface-container-low/50 transition-colors">
+<div class="flex items-center justify-between gap-2">
+<span class="text-body-sm font-body-sm font-medium text-on-surface">Production CSV</span>
+<span class="inline-flex items-center px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed text-label-sm font-label-sm">
+                SUCCEEDED
+              </span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-outline mt-1.5 tabular-nums">
+<span>24,680 records processed</span>
+<span>07:15 UTC</span>
+</div>
+</li>
+</ul>
+<div class="px-4 py-2.5 border-t border-outline-variant bg-surface-container-low/50 text-right">
+<a class="text-label-md font-label-md text-primary-container hover:underline" href="#">View full sync history</a>
+</div>
+</aside>
+</div>
+</main>
+<script>
+    const searchInput = document.getElementById('filter-search');
+    const providerSelect = document.getElementById('filter-provider');
+    const sourceSelect = document.getElementById('filter-source');
+    const statusSelect = document.getElementById('filter-status');
+    const rows = document.querySelectorAll('.account-row');
+    const sourceCount = document.getElementById('source-count');
+
+    const tableWrapper = document.getElementById('table-wrapper');
+    const stateLoading = document.getElementById('state-loading');
+    const stateEmpty = document.getElementById('state-empty');
+    const stateError = document.getElementById('state-error');
+    const stateBtns = document.querySelectorAll('.state-btn');
+
+    function setTableState(state) {
+      tableWrapper.classList.add('hidden');
+      stateLoading.classList.add('hidden');
+      stateEmpty.classList.add('hidden');
+      stateError.classList.add('hidden');
+
+      stateBtns.forEach(btn => {
+        if (btn.dataset.stateBtn === state) {
+          btn.className = 'state-btn px-2 py-0.5 rounded text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed';
+        } else {
+          btn.className = 'state-btn px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface-variant hover:bg-surface-container-high';
+        }
+      });
+
+      if (state === 'ready') tableWrapper.classList.remove('hidden');
+      if (state === 'loading') stateLoading.classList.remove('hidden');
+      if (state === 'empty') stateEmpty.classList.remove('hidden');
+      if (state === 'error') stateError.classList.remove('hidden');
+    }
+
+    stateBtns.forEach(btn => {
+      btn.addEventListener('click', () => setTableState(btn.dataset.stateBtn));
+    });
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const prov = providerSelect.value;
+      const src = sourceSelect.value;
+      const st = statusSelect.value;
+
+      let visible = 0;
+      rows.forEach(row => {
+        const matchSearch = !q || row.dataset.name.includes(q);
+        const matchProv = prov === 'ALL' || row.dataset.provider === prov;
+        const matchSrc = src === 'ALL' || row.dataset.source === src;
+        const matchSt = st === 'ALL' || row.dataset.status === st;
+
+        if (matchSearch && matchProv && matchSrc && matchSt) {
+          row.classList.remove('hidden');
+          visible++;
+        } else {
+          row.classList.add('hidden');
+        }
+      });
+
+      sourceCount.textContent = visible;
+      setTableState(visible === 0 ? 'empty' : 'ready');
+    }
+
+    [searchInput, providerSelect, sourceSelect, statusSelect].forEach(el => {
+      el.addEventListener('input', applyFilters);
+      el.addEventListener('change', applyFilters);
+    });
+
+    document.querySelectorAll('.sync-row-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const original = btn.textContent;
+        btn.textContent = 'Syncing...';
+        btn.disabled = true;
+        setTimeout(() => {
+          btn.textContent = original;
+          btn.disabled = false;
+        }, 900);
+      });
+    });
+  </script>
+</body></html>

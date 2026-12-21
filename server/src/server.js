@@ -4,12 +4,23 @@ import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { User } from './models/user.model.js';
 import { Workspace } from './models/workspace.model.js';
 import { AuthSession } from './models/auth-session.model.js';
+import { CloudAccount } from './models/cloud-account.model.js';
+import { CostRecord } from './models/cost-record.model.js';
+import { SyncLog } from './models/sync-log.model.js';
+import { startDemoScheduler } from './jobs/demo-sync.job.js';
 
 async function start() {
   const config = loadConfig();
   await connectDatabase(config.mongoUri);
   try {
-    await Promise.all([User.init(), Workspace.init(), AuthSession.init()]);
+    await Promise.all([
+      User.init(),
+      Workspace.init(),
+      AuthSession.init(),
+      CloudAccount.init(),
+      CostRecord.init(),
+      SyncLog.init(),
+    ]);
   } catch {
     throw new Error(
       'MongoDB model initialization failed. Check database indexes and permissions.',
@@ -19,10 +30,12 @@ async function start() {
   const server = app.listen(config.port, () => {
     console.info(`CloudLedger API listening on port ${config.port}`);
   });
+  const scheduler = startDemoScheduler(config);
   let stopping = false;
   const shutdown = () => {
     if (stopping) return;
     stopping = true;
+    scheduler?.destroy();
     const timeout = setTimeout(() => process.exit(1), 10000);
     timeout.unref();
     server.close(async () => {
@@ -37,6 +50,7 @@ async function start() {
     });
   };
   server.on('error', async () => {
+    scheduler?.destroy();
     console.error('HTTP server failed to start. Check PORT availability.');
     try {
       await disconnectDatabase();

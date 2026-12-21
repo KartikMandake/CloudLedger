@@ -118,3 +118,77 @@ No Phase 3 work, deployment, GitHub push or remote CI result is claimed. No Code
 ### Git
 
 Changes are prepared for the meaningful commit `feat: add secure workspace authentication and Stitch auth screens`. Environment files, temporary responses, binary caches and browser artifacts are excluded. The commit hash and final working-tree status are reported in the completion message. No remote is configured.
+
+## Phase 3 — 2026-12-21
+
+### Scope and repository inspection
+
+Started from the clean Phase 2 commit `9e9e9bb`. Inspected README, architecture, dependency/workspace configuration, Mongoose models, API envelopes, cookie/CSRF/workspace middleware, test fixtures, existing auth pages and Stitch tokens/exports. Preserved all original Phase 1/2 test files; only the browser server fixture gained explicit disabled demo-scheduler settings. Phase 4 was not started.
+
+### Actual design work
+
+Used the configured Google Stitch remote MCP and existing project/design-system asset to generate four high-fidelity screens in one successful request: Cloud Accounts, Add Cloud Account, Billing Import and Synchronization History. Downloaded actual HTML/PNG assets; the exact request and manifest are archived under `docs/design/stitch-phase3/`. Reviewed all four source screenshots and the implemented desktop account/mobile import screenshots. Reused the slate/teal/Inter identity, restrained tables and asymmetric activity layout. Runtime controls perform real API operations; source-only simulation/state toggles and fake live-provider claims were excluded. See `docs/design/STITCH_USAGE.md` for actual IDs and provenance. No Code0 extension was used.
+
+### Implemented
+
+- CloudAccount, CostRecord and SyncLog models, timestamp fields and workspace-scoped compound indexes. Default demo account keys are uniquely indexed; custom source accounts remain independent.
+- Account creation/list/detail/rename/archive and source validation. Archival retains account, expenditure and synchronization history, and blocks new writes.
+- Integer-minor-unit USD normalization with exact decimal parsing, date validation, overflow checks and fixed-length source identities from canonical daily tuples.
+- Provider-aware demo/CSV adapter interfaces, separate parsing/generation, account orchestration and synchronization services.
+- Deterministic 90-day demo data with all required provider services, two regions/provider, stable resource IDs, project/environment/team tags, weekend patterns, regional differences, absolute-date growth, bounded seeded jitter and predefined substantial cost spikes.
+- Explicit three-provider demo initialization with per-provider outcomes, repeat safety and no restoration of archived sources.
+- Bounded JSON-transport CSV uploads parsed by maintained csv-parse: header/content/type/size/row/date/provider/currency/amount checks, preview, all row errors, identical-row skipping and conflicting-row rejection. Confirmation reparses/revalidates and rechecks duplicates transactionally.
+- Fenced five-minute database synchronization leases, immediate overlap rejection, transactional financial writes and final success state, safe failure history, structured logs and expiry/takeover protection.
+- Opt-in node-cron UTC demo scheduling with noOverlap, eligible-account cursor, shared manual/scheduled service and no scheduler initialization in tests.
+- Every requested API endpoint plus workspace-wide `GET /api/sync-logs`, bounded pagination/search/provider/source/status/date filters, safe DTOs, existing auth/CSRF controls and per-user mutation limits.
+- Stitch-based responsive control-room pages, provider badges, account actions, confirmations, activity/history filters, direct account detail and stored-record explorer, drag/drop CSV import, authenticated template/sample downloads, actual progress/error/empty/completion states, backend-sourced expenditure and daily graph.
+- Route-level lazy loading keeps Recharts out of initial auth/public bundles. Local templates, static CSV examples, README, architecture, full API documentation, development and design logs updated.
+
+### Demo generation statistics verified
+
+| Provider | Services                                                            | Regions                   | Records/day | Initial 90-day records |
+| -------- | ------------------------------------------------------------------- | ------------------------- | ----------- | ---------------------- |
+| AWS      | EC2, S3, RDS, Lambda, EBS, CloudFront                               | us-east-1, eu-west-1      | 12          | 1,080                  |
+| Azure    | Virtual Machines, Blob Storage, Azure SQL Database, Azure Functions | eastus, westeurope        | 8           | 720                    |
+| GCP      | Compute Engine, Cloud Storage, BigQuery, Cloud Run                  | us-central1, europe-west1 | 8           | 720                    |
+| Total    | 14 services                                                         | 2/provider                | 28          | 2,520                  |
+
+The inclusive window ends on the current UTC date. Seeded unit checks reproduce values exactly, including across shifted rolling windows. Integration and browser runs verify 2,520 initial rows, zero same-day re-inserts, and exact account totals from persisted billing. Daily additions retain older history. No live cloud expenditure or provider connectivity is claimed.
+
+### Verification executed
+
+Windows, Node 26.4.0, npm 11.17.0; Node 24 remains the documented LTS/CI target. Tests use temporary MongoDB/replica-set processes, random test-only auth secrets and Chromium against the actual server entrypoint and Vite. No production MongoDB or cloud subscription was used.
+
+| Command/check                       | Actual result                                                                                                                                                                                                                                                                                |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                          | 24/24 passed: 13 new billing normalization/generator/CSV/scheduler checks plus all 11 existing unit/HTTP tests.                                                                                                                                                                              |
+| `npm run test:integration`          | 39/39 passed; final run 16.2 seconds. Includes 21 new billing/lease/persistence/isolation cases plus all 18 original integration cases.                                                                                                                                                      |
+| `npm run test:e2e`                  | 19/19 passed; final run 54.1 seconds and exited successfully with test services cleaned up. Includes 6 new billing workflows plus all 13 original browser tests.                                                                                                                             |
+| Total                               | 82 passing tests; all original 42 regressions retained unchanged.                                                                                                                                                                                                                            |
+| `npm run lint`                      | Passed with zero warnings.                                                                                                                                                                                                                                                                   |
+| `npm run format:check`              | Passed; raw Stitch exports intentionally excluded.                                                                                                                                                                                                                                           |
+| `npm run build`                     | Passed, including bundled fonts and lazy chart/page chunks; no oversized-chunk warning in the final build.                                                                                                                                                                                   |
+| `npm audit`                         | Zero reported vulnerabilities across dependencies/dev dependencies.                                                                                                                                                                                                                          |
+| `npm ci --ignore-scripts --dry-run` | Passed; manifests and lockfile consistent.                                                                                                                                                                                                                                                   |
+| `npm ls --depth=0`                  | Passed; csv-parse 7.0.3 and node-cron 4.6.0 installed alongside the existing stack.                                                                                                                                                                                                          |
+| Source regression review            | Git diff confirms original health, auth, database and browser test files unchanged.                                                                                                                                                                                                          |
+| Security review                     | Scoped IDs/queries, strict inputs, exact cents, CSV byte/record limits, CSRF, mutation limits, escaped searches/exports, no-cost-overwrite transactions and lease fencing reviewed; environment/cache/build/test artifacts remain ignored. Staged local-secret scan performed before commit. |
+
+Coverage exercises cross-workspace account/import/record/log denial, no unauthenticated downloads, correct totals/precision, valid and malformed CSV, in-file/database duplicates and conflicts, changed files after preview, races between preview/confirmation, oversized uploads, safe errors, failure cleanup, concurrent lease rejection, stale-worker takeover fencing, archive retention, repeated initialization, scheduled source eligibility and persistence across reconnect. Browser tests additionally exercise account create/edit/archive, actual demo totals, CSV preview/confirmation/repeat skipping, row errors, downloads/network retry and mobile navigation/overflow.
+
+### Issues found and resolved
+
+- Explicit control-character validation replaced regexes flagged by ESLint; no lint rule was globally weakened. Shared filter constants moved out of the component module for Fast Refresh compatibility.
+- Corrected export labels after Stitch returned screens in a different order; exporter now maps the actual titles.
+- Initial browser failures were selector mismatches: the form label includes its step number and multiple independent status regions are valid. Selectors now use the actual accessible name and scoped feedback text. Runtime validation/protection was retained.
+- Recharts initially enlarged the initial bundle beyond Vite's advisory threshold. Lazy route splitting resolved the warning while preserving actual billing visualization.
+- Security review found that long escaped valid dimensions could exceed a raw JSON identity's schema bound. Switched source keys to fixed-length standard-library digests and added a long-dimension regression test.
+- Loading totals now show a placeholder until an authoritative response exists. Provider-specific samples use corresponding provider regions. Direct target-account lookup supports links beyond the first selector page.
+
+### Boundaries and limitations
+
+USD only; no conversion or credits. CSV rows must already be daily aggregates, with 256 KiB / 1,000-row / 50-preview-row bounds. Dedupe is within an account; importing a report into a second account represents a separate source and must be avoided if it duplicates real billing. Existing differing costs require a later explicit correction workflow rather than overwrite. No live cloud credentials/connectors are implemented.
+
+Scheduling is in-process and opt-in. Prefer one designated scheduler process; per-account database leases protect writes across instances but do not elect a global cron leader. Jobs exceeding five minutes fail the lease fence. A crash can leave stale RUNNING status until a later operation reclaims the expired lease. There is no durable queue, heartbeat or historical backfill beyond the rolling 90-day generator. Normal startup/imports require the existing replica-set/Atlas deployment. Existing single-owner workspaces and process-local rate stores remain limitations.
+
+Phase 3 has not been deployed or pushed as part of this implementation. No remote CI or Code0 usage is claimed. The configured GitHub remote from the prior push remains available. Changes are committed locally with a meaningful Phase 3 message; the actual commit hash and clean-tree status are reported in the completion response.

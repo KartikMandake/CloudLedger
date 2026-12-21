@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger — Billing import</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#00201b",
+            "on-secondary-container": "#2d6e57",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#087f70",
+            "background": "#f9faf7",
+            "primary-fixed-dim": "#78d7c5",
+            "surface-container-high": "#e7e8e6",
+            "surface-bright": "#f9faf7",
+            "on-surface": "#191c1b",
+            "surface-variant": "#e2e3e0",
+            "inverse-surface": "#2e312f",
+            "secondary-fixed": "#aef0d3",
+            "outline-variant": "#bdc9c5",
+            "secondary-container": "#abeed0",
+            "secondary-fixed-dim": "#93d4b8",
+            "inverse-on-surface": "#f0f1ee",
+            "outline": "#6e7a76",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "secondary": "#286952",
+            "surface": "#f9faf7",
+            "tertiary-fixed": "#cfe7ec",
+            "surface-tint": "#006b5e",
+            "inverse-primary": "#78d7c5",
+            "on-background": "#191c1b",
+            "tertiary": "#465c61",
+            "on-primary-fixed-variant": "#005046",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "primary": "#006458",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3e0",
+            "surface-container": "#edeeeb",
+            "primary-fixed": "#95f4e1",
+            "on-surface-variant": "#3e4946",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#e6faff",
+            "on-secondary-fixed-variant": "#06513c",
+            "on-tertiary-fixed": "#081f23",
+            "surface-container-low": "#f3f4f1",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#d5fff5",
+            "surface-dim": "#d9dad8",
+            "on-secondary-fixed": "#002116",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#5f7579"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+      font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- Desktop SideNavBar -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-64 px-4 py-6 bg-on-primary-fixed dark:bg-inverse-surface border-r border-outline-variant dark:border-outline sticky top-0 left-0 shrink-0">
+<div class="space-y-8">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+</div>
+<div>
+<div class="text-title-lg font-title-lg text-on-primary dark:text-inverse-on-surface leading-none">CloudLedger</div>
+<div class="text-label-sm font-label-sm text-primary-fixed-dim mt-1">FINOPS</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Main Navigation" class="space-y-1.5">
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-label-lg font-label-lg text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-label-lg font-label-lg text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="cloud_queue">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-label-lg font-label-lg text-primary-fixed dark:text-primary-fixed font-semibold border-l-2 border-primary-fixed pl-3 bg-primary-container/20 active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="upload_file" style="font-variation-settings: 'FILL' 1;">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 pr-3 rounded-lg text-label-lg font-label-lg text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]" data-icon="history">history</span>
+<span>Sync history</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Workspace Status -->
+<div class="pt-4 border-t border-on-primary-fixed-variant/40 px-2">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-primary-container/40 border border-primary-fixed/30 flex items-center justify-center text-primary-fixed text-label-md font-label-md">
+          FL
+        </div>
+<div class="min-w-0">
+<p class="text-label-md font-label-md text-on-primary truncate">FinOps Lead</p>
+<p class="text-label-sm font-label-sm text-on-primary-container/60 truncate">Org: Acme Cloud</p>
+</div>
+</div>
+</div>
+</aside>
+<!-- Mobile TopNavBar -->
+<header class="flex justify-between items-center w-full px-4 md:px-8 h-16 lg:hidden bg-surface dark:bg-inverse-surface sticky top-0 z-30 shadow-sm">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</div>
+<span class="text-title-lg font-title-lg font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">CloudLedger</span>
+</div>
+<div class="flex items-center gap-2">
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
+</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary-container text-on-primary text-label-md font-label-md hover:bg-primary transition-colors" type="button">
+        Add Account
+      </button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 min-w-0 flex flex-col">
+<div class="max-w-7xl w-full mx-auto px-4 md:px-8 py-6 lg:py-8 space-y-6 flex-1">
+<!-- Page Header & Stepper -->
+<div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-outline-variant">
+<div>
+<h1 class="text-headline-md font-headline-md text-on-surface">Billing import</h1>
+<p class="text-body-md font-body-md text-on-surface-variant mt-1">Validate and ingest standardized cloud cost CSVs into your immutable FinOps ledger.</p>
+</div>
+<!-- 3-Step Horizontal Stepper -->
+<nav aria-label="Import progress" class="flex items-center gap-2 sm:gap-3 bg-surface-container-lowest border border-outline-variant rounded-lg px-4 py-2.5 self-start lg:self-auto">
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-secondary-container text-on-secondary-fixed flex items-center justify-center text-label-sm font-label-sm">
+<span class="material-symbols-outlined text-[14px]">check</span>
+</span>
+<span class="text-label-md font-label-md text-on-surface-variant">1. Upload</span>
+</div>
+<span class="text-outline-variant">/</span>
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-label-sm font-label-sm">2</span>
+<span class="text-label-md font-label-md text-primary font-semibold">2. Preview</span>
+</div>
+<span class="text-outline-variant">/</span>
+<div class="flex items-center gap-2">
+<span class="w-5 h-5 rounded-full bg-surface-container text-on-surface-variant flex items-center justify-center text-label-sm font-label-sm">3</span>
+<span class="text-label-md font-label-md text-on-surface-variant">3. Confirm</span>
+</div>
+</nav>
+</div>
+<!-- Top Controls Bar -->
+<section class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<label class="text-label-md font-label-md text-on-surface-variant whitespace-nowrap" for="csv-account">Target account</label>
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest border border-outline-variant rounded-lg pl-3.5 pr-9 py-2 text-body-md font-body-md text-on-surface focus:outline-none focus:border-primary-container focus:ring-2 focus:ring-primary-container/15" id="csv-account">
+<option selected="">Production CSV</option>
+<option>Staging &amp; Sandbox CSV</option>
+<option>Shared Services Ledger</option>
+</select>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2">expand_more</span>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-2.5">
+<button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-label-lg font-label-lg hover:bg-surface-container-low transition-colors" id="btn-download-template" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">download</span>
+<span>Download template</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface text-label-lg font-label-lg hover:bg-surface-container-low transition-colors" id="btn-download-sample" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">description</span>
+<span>Download sample</span>
+</button>
+</div>
+</section>
+<!-- Upload Zone & Schema Specification -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+<!-- Drag-and-drop .csv upload zone -->
+<div class="lg:col-span-7 bg-surface-container-lowest border border-dashed border-outline rounded-lg p-6 flex flex-col items-center justify-center text-center hover:border-primary-container hover:bg-surface-container-low/50 transition-colors">
+<div class="w-11 h-11 rounded-lg bg-secondary-container/60 text-primary flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[24px]">upload_file</span>
+</div>
+<p class="text-title-md font-title-md text-on-surface">Drop your billing .csv file here</p>
+<p class="text-body-sm font-body-sm text-on-surface-variant mt-1">
+            Currently loaded: <span class="font-medium text-on-surface">aws-cur-2025-02-export.csv</span> (142 rows)
+          </p>
+<div class="mt-4 flex items-center gap-3">
+<input accept=".csv" class="hidden" id="csv-file-input" type="file"/>
+<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg hover:bg-primary transition-colors" onclick="document.getElementById('csv-file-input').click()" type="button">
+              Select file
+            </button>
+<button class="px-3.5 py-2 rounded-lg border border-outline-variant text-on-surface-variant text-label-md font-label-md hover:bg-surface-container-low transition-colors" id="btn-toggle-clean" type="button">
+              Simulate clean file
+            </button>
+</div>
+</div>
+<!-- Schema Specification -->
+<div class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between space-y-4">
+<div>
+<div class="flex items-center justify-between mb-3">
+<h2 class="text-title-md font-title-md text-on-surface">CSV Schema Specification</h2>
+<span class="px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant text-label-sm font-label-sm">UTF-8</span>
+</div>
+<div class="space-y-3">
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider mb-1.5">Required Columns</p>
+<div class="flex flex-wrap gap-1.5">
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface">date</code>
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface">provider</code>
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface">service</code>
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface">region</code>
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface">cost</code>
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface">currency</code>
+</div>
+</div>
+<div>
+<p class="text-label-sm font-label-sm text-on-surface-variant uppercase tracking-wider mb-1.5">Optional Columns</p>
+<div class="flex flex-wrap gap-1.5">
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface-variant">resourceId</code>
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface-variant">project</code>
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface-variant">environment</code>
+<code class="px-2 py-0.5 rounded bg-surface-container-low border border-outline-variant text-label-md font-label-md text-on-surface-variant">team</code>
+</div>
+</div>
+</div>
+</div>
+<div class="pt-3 border-t border-outline-variant flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<span>Date format: <strong class="text-on-surface font-medium">YYYY-MM-DD</strong></span>
+<span>Currency: <strong class="text-on-surface font-medium">USD only</strong></span>
+</div>
+</div>
+</section>
+<!-- Preview Section -->
+<section class="space-y-4">
+<!-- Policy Banner -->
+<div class="flex items-start gap-3 p-4 rounded-lg bg-error-container/50 border border-error/30 text-on-error-container" id="policy-banner">
+<span class="material-symbols-outlined text-[20px] text-error shrink-0 mt-0.5">gpp_maybe</span>
+<div class="text-body-md font-body-md">
+<span class="font-semibold">Strict ledger policy:</span> Entire import is rejected if any row is invalid or conflicting; existing costs are never silently overwritten.
+          </div>
+</div>
+<!-- Summary Bar -->
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+<p class="text-label-sm font-label-sm text-on-surface-variant">NEW ROWS</p>
+<p class="text-headline-sm font-headline-sm text-on-surface tabular-nums mt-1" id="count-new">128</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+<p class="text-label-sm font-label-sm text-on-surface-variant">UNCHANGED</p>
+<p class="text-headline-sm font-headline-sm text-on-surface-variant tabular-nums mt-1" id="count-unchanged">11</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+<p class="text-label-sm font-label-sm text-on-surface-variant">CONFLICTING</p>
+<p class="text-headline-sm font-headline-sm text-error tabular-nums mt-1" id="count-conflicting">1</p>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4">
+<p class="text-label-sm font-label-sm text-on-surface-variant">INVALID</p>
+<p class="text-headline-sm font-headline-sm text-error tabular-nums mt-1" id="count-invalid">2</p>
+</div>
+</div>
+<!-- Compact Preview Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="px-4 py-3 border-b border-outline-variant flex items-center justify-between bg-surface-container-low/60">
+<h3 class="text-title-md font-title-md text-on-surface">Row Validation Preview</h3>
+<span class="text-label-md font-label-md text-on-surface-variant">Showing 6 of 142 rows</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant text-label-sm font-label-sm text-on-surface-variant bg-surface-container-low/30">
+<th class="py-2.5 px-4 w-16">ROW</th>
+<th class="py-2.5 px-4">DATE</th>
+<th class="py-2.5 px-4">SERVICE</th>
+<th class="py-2.5 px-4 text-right">AMOUNT (USD)</th>
+<th class="py-2.5 px-4">STATUS</th>
+<th class="py-2.5 px-4">VALIDATION REPORT</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant text-body-sm font-body-sm" id="preview-tbody">
+<tr class="hover:bg-surface-container-low/40">
+<td class="py-2.5 px-4 tabular-nums text-on-surface-variant">1</td>
+<td class="py-2.5 px-4 tabular-nums text-on-surface">2025-02-14</td>
+<td class="py-2.5 px-4 text-on-surface font-medium">Amazon EC2</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">$1,482.40</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed">Valid</span>
+</td>
+<td class="py-2.5 px-4 text-on-surface-variant">—</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40">
+<td class="py-2.5 px-4 tabular-nums text-on-surface-variant">2</td>
+<td class="py-2.5 px-4 tabular-nums text-on-surface">2025-02-14</td>
+<td class="py-2.5 px-4 text-on-surface font-medium">Amazon RDS</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">$612.15</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed">Valid</span>
+</td>
+<td class="py-2.5 px-4 text-on-surface-variant">—</td>
+</tr>
+<tr class="hover:bg-surface-container-low/40">
+<td class="py-2.5 px-4 tabular-nums text-on-surface-variant">3</td>
+<td class="py-2.5 px-4 tabular-nums text-on-surface">2025-02-13</td>
+<td class="py-2.5 px-4 text-on-surface font-medium">Amazon S3</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">$194.80</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-surface-container text-on-surface-variant">Duplicate</span>
+</td>
+<td class="py-2.5 px-4 text-on-surface-variant">Matches existing ledger entry (will be skipped)</td>
+</tr>
+<tr class="bg-error-container/25 hover:bg-error-container/35">
+<td class="py-2.5 px-4 tabular-nums text-error font-medium">18</td>
+<td class="py-2.5 px-4 tabular-nums text-error">02/14/2025</td>
+<td class="py-2.5 px-4 text-on-surface font-medium">AWS Lambda</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">$42.10</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-error-container text-on-error-container">Invalid</span>
+</td>
+<td class="py-2.5 px-4 text-error">Date must strictly match YYYY-MM-DD</td>
+</tr>
+<tr class="bg-error-container/25 hover:bg-error-container/35">
+<td class="py-2.5 px-4 tabular-nums text-error font-medium">44</td>
+<td class="py-2.5 px-4 tabular-nums text-on-surface">2025-02-12</td>
+<td class="py-2.5 px-4 text-on-surface font-medium">CloudFront</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-error">€88.50</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-error-container text-on-error-container">Invalid</span>
+</td>
+<td class="py-2.5 px-4 text-error">Currency EUR rejected; USD only</td>
+</tr>
+<tr class="bg-error-container/25 hover:bg-error-container/35">
+<td class="py-2.5 px-4 tabular-nums text-error font-medium">91</td>
+<td class="py-2.5 px-4 tabular-nums text-on-surface">2025-02-11</td>
+<td class="py-2.5 px-4 text-on-surface font-medium">Amazon EKS</td>
+<td class="py-2.5 px-4 text-right tabular-nums text-on-surface">$920.00</td>
+<td class="py-2.5 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-error-container text-on-error-container">Invalid</span>
+</td>
+<td class="py-2.5 px-4 text-error">Conflicting cost for existing 2025-02-11 EKS record ($910.00)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+<!-- Bottom Confirmation / Completion Bar -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+<div class="flex items-center gap-6 text-body-md font-body-md">
+<div>
+<span class="text-on-surface-variant">Records to insert:</span>
+<span class="font-semibold text-on-surface tabular-nums ml-1" id="summary-insert">128</span>
+</div>
+<div>
+<span class="text-on-surface-variant">Records skipped:</span>
+<span class="font-semibold text-on-surface-variant tabular-nums ml-1" id="summary-skip">11</span>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-label-md font-label-md text-error" id="confirm-status">Resolve 3 blocked rows to enable import</span>
+<button class="px-5 py-2.5 rounded-lg bg-primary-container text-on-primary text-label-lg font-label-lg disabled:opacity-45 disabled:cursor-not-allowed hover:bg-primary transition-colors" disabled="" id="btn-confirm-import" type="button">
+            Confirm import
+          </button>
+</div>
+</section>
+</div>
+</main>
+<script>
+    (function () {
+      const btnToggleClean = document.getElementById('btn-toggle-clean');
+      const btnConfirm = document.getElementById('btn-confirm-import');
+      const confirmStatus = document.getElementById('confirm-status');
+      const countConflicting = document.getElementById('count-conflicting');
+      const countInvalid = document.getElementById('count-invalid');
+      const countNew = document.getElementById('count-new');
+      const summaryInsert = document.getElementById('summary-insert');
+      const tbody = document.getElementById('preview-tbody');
+
+      let isClean = false;
+
+      btnToggleClean.addEventListener('click', () => {
+        isClean = !isClean;
+        if (isClean) {
+          countConflicting.textContent = '0';
+          countConflicting.classList.replace('text-error', 'text-on-surface');
+          countInvalid.textContent = '0';
+          countInvalid.classList.replace('text-error', 'text-on-surface');
+          countNew.textContent = '131';
+          summaryInsert.textContent = '131';
+          btnConfirm.disabled = false;
+          confirmStatus.textContent = 'All validation checks passed';
+          confirmStatus.classList.replace('text-error', 'text-secondary');
+          btnToggleClean.textContent = 'Restore sample errors';
+          Array.from(tbody.querySelectorAll('tr.bg-error-container\\/25')).forEach(tr => tr.classList.add('hidden'));
+        } else {
+          countConflicting.textContent = '1';
+          countConflicting.classList.replace('text-on-surface', 'text-error');
+          countInvalid.textContent = '2';
+          countInvalid.classList.replace('text-on-surface', 'text-error');
+          countNew.textContent = '128';
+          summaryInsert.textContent = '128';
+          btnConfirm.disabled = true;
+          confirmStatus.textContent = 'Resolve 3 blocked rows to enable import';
+          confirmStatus.classList.replace('text-secondary', 'text-error');
+          btnToggleClean.textContent = 'Simulate clean file';
+          Array.from(tbody.querySelectorAll('tr.bg-error-container\\/25')).forEach(tr => tr.classList.remove('hidden'));
+        }
+      });
+
+      btnConfirm.addEventListener('click', () => {
+        btnConfirm.textContent = 'Import completed';
+        btnConfirm.disabled = true;
+        confirmStatus.textContent = '131 records committed to ledger';
+      });
+    })();
+  </script>
+</body></html>

@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Cloud, LayoutGrid, Upload, History, Menu, LogOut } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth.js';
+
+const links = [
+  ['/dashboard', 'Overview', LayoutGrid],
+  ['/cloud-accounts', 'Cloud accounts', Cloud],
+  ['/billing/import', 'Billing import', Upload],
+  ['/sync-history', 'Sync history', History],
+];
+export default function ControlRoomLayout() {
+  const { user, workspace, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState('');
+  const [pending, setPending] = useState(false);
+  const navigate = useNavigate();
+  const signOut = async () => {
+    setPending(true);
+    try {
+      await logout();
+      navigate('/login');
+    } catch {
+      setError('Unable to sign out. Try again.');
+    } finally {
+      setPending(false);
+    }
+  };
+  return (
+    <div className="min-h-screen bg-canvas font-auth text-ink md:grid md:grid-cols-[224px_minmax(0,1fr)]">
+      <aside className="flex min-w-0 flex-col bg-ink text-white md:sticky md:top-0 md:h-screen">
+        <div className="flex items-center justify-between px-6 py-6">
+          <NavLink
+            to="/dashboard"
+            className="flex items-center gap-2 text-lg font-semibold"
+          >
+            <Cloud size={22} className="text-mint" /> CloudLedger
+          </NavLink>
+          <button
+            className="rounded p-1 md:hidden"
+            aria-label="Toggle navigation"
+            aria-expanded={open}
+            onClick={() => setOpen(!open)}
+          >
+            <Menu size={21} />
+          </button>
+        </div>
+        <p className="hidden px-6 text-[10px] font-semibold uppercase tracking-[0.2em] text-mint md:block">
+          FinOps Control Room
+        </p>
+        <nav
+          aria-label="Workspace navigation"
+          className={`${open ? 'block' : 'hidden'} my-6 space-y-1 px-3 md:block`}
+        >
+          {links.map(([path, label, Icon]) => (
+            <NavLink
+              key={path}
+              to={path}
+              onClick={() => setOpen(false)}
+              className={({ isActive }) =>
+                `flex items-center gap-3 rounded-md border-l-2 px-4 py-3 text-sm ${isActive ? 'border-mint bg-white/5 font-semibold text-mint' : 'border-transparent text-slate-300 hover:bg-white/5'}`
+              }
+            >
+              <Icon size={18} />
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+        <div
+          className={`${open ? 'block' : 'hidden'} mt-auto border-t border-white/10 px-6 py-5 md:block`}
+        >
+          <p className="truncate text-xs font-semibold">{user.displayName}</p>
+          <p className="mt-1 truncate text-[11px] text-slate-400">
+            {workspace.name}
+          </p>
+          <p className="mt-4 font-mono text-[10px] uppercase tracking-wider text-mint">
+            USD · UTC
+          </p>
+          <button
+            className="mt-4 inline-flex items-center gap-2 text-xs text-slate-300 disabled:opacity-50"
+            onClick={signOut}
+            disabled={pending}
+          >
+            <LogOut size={13} />
+            {pending ? 'Signing out…' : 'Sign out'}
+          </button>
+          {error && (
+            <p role="alert" className="mt-2 text-xs text-red-200">
+              {error}
+            </p>
+          )}
+        </div>
+      </aside>
+      <main className="min-w-0 px-4 py-7 sm:px-7 lg:px-9">
+        <Outlet />
+      </main>
+    </div>
+  );
+}

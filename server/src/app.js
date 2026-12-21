@@ -4,6 +4,7 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import cookieParser from 'cookie-parser';
 import { createAuthRoutes } from './routes/auth.routes.js';
+import { createBillingRoutes } from './routes/billing.routes.js';
 import { apiRouter } from './routes/index.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 
@@ -24,6 +25,12 @@ export function createApp({
   app.use(cookieParser());
   app.use('/api', apiRouter);
   app.use('/api', createAuthRoutes({ ...authConfig, clientOrigin, nodeEnv }));
+  const billing = createBillingRoutes({ ...authConfig, clientOrigin, nodeEnv });
+  app.use('/api', (req, res, next) =>
+    /^\/(cloud-accounts|sync-logs|demo|billing)(\/|$)/.test(req.path)
+      ? billing(req, res, next)
+      : next(),
+  );
   app.use(notFound);
   app.use(errorHandler);
   return app;

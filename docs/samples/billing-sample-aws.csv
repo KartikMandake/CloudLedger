@@ -1,0 +1,4 @@
+date,provider,service,region,resourceId,cost,currency,project,environment,team
+2026-12-21,AWS,EC2,us-east-1,sample-ec2-001,12.34,USD,atlas,production,platform
+2026-12-21,AWS,S3,eu-west-1,sample-s3-001,8.20,USD,orion,staging,data
+2026-12-21,AWS,Lambda,us-east-1,sample-lambda-001,0.10,USD,atlas,production,platform

@@ -1,6 +1,6 @@
 ﻿# CloudLedger
 
-Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 2: authentication and private workspaces.** Phase 1 health checks and the public overview remain available. Cloud billing, analytics, budgets and optimization features are reserved for later phases.
+Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 3: multi-cloud billing and synchronization.** Secure authentication, workspace isolation and the public health/overview remain available. Demo and CSV sources now feed an append-only USD billing ledger. Advanced cost dashboards, budgets, anomalies and optimization remain later work.
 
 ## Prerequisites and local setup
 
@@ -42,7 +42,29 @@ npm run dev
 | `VITE_API_BASE_URL` | client                       | Public API prefix; default `/api`. Never put secrets in `VITE_*`.     |
 | `STITCH_API_KEY`    | developer's user environment | Optional design tooling only; never used by the app                   |
 
-The backend loads `server/.env` relative to its module; process variables take priority. Vite variables are public build-time settings. Restart affected processes after changing configuration. Authentication secrets in the committed template are intentionally blank. Existing Phase 1 environments need `npm run setup:env` and a transaction-capable MongoDB URI before starting Phase 2.
+Demo scheduler settings: `DEMO_SYNC_ENABLED` (`true`/`false`, default false), and `DEMO_SYNC_CRON` (valid cron expression, default `0 2 * * *`), evaluated in UTC. See `server/.env.example`.
+
+The backend loads `server/.env` relative to its module; process variables take priority. Vite variables are public build-time settings. Restart affected processes after changing configuration. Authentication secrets in the committed template are intentionally blank. Existing Phase 1 environments need `npm run setup:env` and a transaction-capable MongoDB URI before using authentication and billing.
+
+## Complete Phase 3 workflow
+
+1. Configure a replica-set/Atlas MongoDB URI, run the local setup commands above, and start with `npm run dev`.
+2. Register at `/register`, then choose **Cloud accounts** from the workspace navigation.
+3. Choose **Initialize demo**, review its confirmation, and generate AWS/Azure/GCP sources. First initialization inserts **2,520 demo records** over 90 inclusive UTC days (1,080 AWS; 720 Azure; 720 GCP). Same-day repeat inserts zero.
+4. Inspect actual current-month totals and synchronization activity. Click an account name to browse its stored records, date range, search and daily series. Try Sync again and verify unchanged records are skipped.
+5. Add a new **CSV Import** account with the correct provider. Choose Import, then Download sample or use `docs/samples/billing-sample-aws.csv` for an AWS source.
+6. Select/drop a CSV file, preview it, inspect column/row validation and duplicates, and confirm. Costs are revalidated and committed atomically. Uploading the same file again skips identical rows; conflicting costs block the entire import.
+7. Try an invalid date, EUR currency, negative amount or mismatched provider and verify confirmation is blocked. No partial billing writes occur.
+8. Review **Sync history**, provider/source/status filters and processed/inserted/updated counts. Retry is offered for failed demo jobs; CSV failures return to import.
+9. Rename an account or archive it. Archival disables writes while keeping costs, account detail and history readable.
+
+CSV rows represent daily aggregates for date/service/region/resource/project/environment/team. USD decimal strings become integer cents without floating-point parsing. The unique identity and duplicate policy are detailed in [API documentation](docs/API.md) and [architecture](docs/ARCHITECTURE.md).
+
+## Scheduled demo synchronization
+
+`DEMO_SYNC_ENABLED=false` is the default. Set it to `true` in `server/.env` and configure `DEMO_SYNC_CRON=0 2 * * *` for 02:00 UTC. Restart the backend after changes. Only non-archived DEMO accounts are eligible. CSV accounts update only through imports; no live provider connection is implied. Scheduler initialization is always disabled for `NODE_ENV=test`.
+
+Each account uses a five-minute database lease and a transaction fence. Concurrent work is rejected; an expired worker cannot commit after lease takeover. A crashed lease can be reclaimed by another sync after expiry. Prefer one enabled scheduler instance to avoid redundant runs/history; leases protect accounts but do not elect a global scheduler leader. Jobs execute in-process without a durable queue, so the server must remain running. A scheduled run uses a 90-day generation window and retains older persisted history.
 
 ## Authentication API
 
@@ -77,6 +99,8 @@ For production, run `npm run build`, serve `client/dist` with SPA fallback, and 
 
 No approved designs existed at the start of Phase 2. The user delegated design creation and requested Stitch MCP setup. Actual Google Stitch generation produced login and registration designs plus a shared design system, exported under [docs/design/stitch](docs/design/stitch). React uses reusable layout/field/brand components, Tailwind tokens and a bundled Inter font, with mobile adaptations and real form behavior. Unsupported IAM/security claims present in the raw reference were replaced with accurate copy in the application.
 
+Phase 3 additionally generated and exported Cloud Accounts, Add Cloud Account, Billing Import and Synchronization History screens in `docs/design/stitch-phase3/`, reusing the existing design system. The runtime replaces design-only sample values and state/simulation controls with API-backed data and real asynchronous behavior.
+
 See [Stitch usage and connection details](docs/design/STITCH_USAGE.md). `.codex/config.toml` references `STITCH_API_KEY` from the local environment; no key is committed. The current machine also has the MCP registered in its user-level Codex configuration. Restart Codex after changing the environment to expose it as a native tool. Direct MCP initialization, generation and exports were verified during this implementation.
 
 ## Verification commands
@@ -99,33 +123,33 @@ Tests use random secrets and isolated databases, not application or cloud creden
 
 ```text
 client/src/
-  components/     AuthField, Brand, SessionBoundary, HealthStatus
+  components/     auth/shared components; billing tables, dialogs, badges and ledger
   context/        AuthProvider, context definition
-  hooks/          useAuth, useHealth
-  layouts/        AppLayout, AuthLayout
-  pages/          AuthPage, DashboardPage, OverviewPage, NotFoundPage
-  services/       api, auth, health
-  utils/          auth-validation
+  hooks/          useAuth, useHealth, cancellable useApiQuery
+  layouts/        AppLayout, AuthLayout, ControlRoomLayout
+  pages/          auth/public/shell plus accounts, account detail, import and history
+  services/       api, auth, health, billing
+  utils/          auth-validation, exact USD display and filter options
   assets/
-client/tests/     auth.spec.js, unchanged shell.spec.js
+client/tests/     auth.spec.js, billing.spec.js, unchanged shell.spec.js
 server/src/
   config/         environment, auth cookies, MongoDB
-  controllers/    auth, workspace, health
-  models/         User, Workspace, AuthSession
+  controllers/    auth, workspace, health, billing
+  models/         User, Workspace, AuthSession, CloudAccount, CostRecord, SyncLog
   middleware/     authentication, workspace authorization, CSRF, errors
-  routes/         public API and authentication routes
-  services/       authentication orchestration
+  routes/         public API, authentication, protected billing
+  services/       auth, accounts, billing, demo initialization, synchronization, providers/
   validators/     strict request schemas
-  utils/          API envelopes and application errors
-  jobs/
+  utils/          API envelopes, errors, integer money/date/identity/CSV helpers
+  jobs/           opt-in UTC demo scheduler
 server/tests/     unit/HTTP, database and authentication integration, browser fixture
-scripts/          setup-env.mjs, optional stitch.mjs
+scripts/          setup-env.mjs, optional Stitch MCP and export tooling
 .codex/           credential-free Stitch MCP configuration
-docs/             architecture, development log, Code0 disclosure, design exports
+docs/             architecture, API, development log, Code0, design exports, CSV samples
 ```
 
-See [architecture](docs/ARCHITECTURE.md), [development log](docs/DEVELOPMENT_LOG.md), and [Code0 disclosure](docs/CODE0_USAGE.md). No Code0 extension activity is claimed.
+See [architecture](docs/ARCHITECTURE.md), [development log](docs/DEVELOPMENT_LOG.md), and [Code0 disclosure](docs/CODE0_USAGE.md). No Code0 extension activity occurred in these phases. See [API reference](docs/API.md) for all implemented billing routes.
 
 ## Limitations and next phase
 
-There is no email verification, password reset, MFA, workspace invitation/switching, or automatic session renewal. Session expiry requires a fresh login. Rate limits are process-local. A transaction-capable MongoDB deployment is required. Cloud connections, cost dashboards, budgets, forecasts and optimization remain unimplemented. Phase 3 requires separate scope and authorization; it was not started.
+There is no email verification, password reset, MFA, workspace invitation/switching, or automatic session renewal. Session expiry requires a fresh login. Rate limits are process-local. A transaction-capable MongoDB deployment is required. Live cloud billing connectors, advanced cost dashboards, budgets, forecasts and optimization remain unimplemented. Billing currently supports demo and CSV sources only. Imports are bounded to 256 KiB / 1,000 rows, USD, and pre-aggregated daily records. Phase 4 has not started.

@@ -2,7 +2,7 @@
 
 ## Implemented scope
 
-Phases 1 and 2 provide the MERN foundation, public overview/health endpoint, authentication and a private dashboard shell. Authentication screens originate from real Stitch exports created after the user delegated design work. Billing ingestion, cost visualization, budgeting, anomaly detection, recommendations and forecasting remain proposals.
+Phases 1?3 provide the MERN foundation, secure authentication, workspace isolation, multi-cloud demo/CSV accounts, an append-only USD billing ledger and synchronization. Real Stitch exports supply both authentication and billing-workspace designs. Advanced analytics, budgets, anomaly detection, recommendations, forecasting and live cloud connectors remain later work.
 
 ```mermaid
 flowchart LR
@@ -31,12 +31,12 @@ npm workspaces share one lockfile and tooling. Client/server are independently s
 | models      | User, Workspace, AuthSession, indexes and constraints                             |
 | middleware  | Authentication, workspace authorization, CSRF and centralized errors              |
 | utils       | Response envelopes and known application errors                                   |
-| jobs        | Reserved for later ingestion/analysis scheduling                                  |
+| jobs        | Opt-in UTC demo synchronization; no initialization in tests                       |
 | tests       | Unit/HTTP contracts, real database integration and browser workflows              |
 
 Middleware order is Helmet → credentialed exact-origin CORS → path-only logging → bounded JSON → cookie parsing → public API → auth/workspace router → not-found → centralized errors. The auth router applies no-store headers, IP limits, CSRF checks and strict validation before credential services. Protected reads verify JWT/session and authorize the workspace before serializing data.
 
-## Implemented data model
+## Authentication data model
 
 | Entity      | Fields and indexes                                                                 | Invariants                                                                                            |
 | ----------- | ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
@@ -82,7 +82,7 @@ The fetch client includes cookies and uses a 10-second timeout. It obtains CSRF 
 
 Stitch source HTML, screenshots, request and design-system tokens are archived in `docs/design/stitch/`. Runtime components retain the split layout, palette, Inter font, hierarchy and infrastructure motif, replacing reference-only scripts with React behavior, Material icons with Lucide and CDN styling with compiled Tailwind 4. Unsupported IAM claims in the generated reference are not displayed. Mobile collapses the story to a compact brand header. See [design provenance](design/STITCH_USAGE.md).
 
-## Current workflows and routes
+## Authentication workflows and routes
 
 - Register: bootstrap CSRF → validate request → hash password → transactional User/Workspace/AuthSession creation → JWT cookie and rotated CSRF → dashboard.
 - Login: bootstrap CSRF → validate → generic credential check → owner/workspace check → persisted session/JWT cookie and rotated CSRF → dashboard.
@@ -106,20 +106,18 @@ All endpoints use `{ success, message, data }`; errors add `{ error: { code, fie
 
 The Phase 1 organization/membership proposal is refined to a single-owner Workspace in Phase 2. Collaboration and organization-wide roles remain undecided; do not infer invitations or multi-workspace access from the current model. Later tenant data must use workspaceId consistently.
 
-| Entity         | Proposed fields                                                                                               | Likely constraints/access patterns                                                         |
-| -------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| Membership     | workspaceId, userId, role                                                                                     | Unique workspace/user if collaboration is added                                            |
-| CloudAccount   | workspaceId, provider, externalAccountId, connectionStatus, secretReference                                   | Unique workspace/provider/external account; secrets referenced from a secret manager       |
-| CostRecord     | workspaceId, cloudAccountId, sourceRecordId, usage range, service, region, resourceId, amount, currency, tags | Idempotent source identity; tenant/account/date indexes; Decimal128 or integer minor units |
-| Resource       | workspaceId, cloudAccountId, externalResourceId, type, region, utilization, observedAt                        | Unique tenant/account/resource; consider separate time-series utilization                  |
-| Budget         | workspaceId, name, amount, currency, period, scope, thresholds                                                | Tenant/period index; comparable currencies and valid intervals                             |
-| Anomaly        | workspaceId, account, timeWindow, expected/actual cost, evidence, severity, status, detectorVersion           | Tenant/time/status index; explainable evidence                                             |
-| Recommendation | workspaceId, resourceId, type, explanation, estimatedSavings, currency, status                                | Reviewable assumptions; no automatic destructive cloud action                              |
-| Forecast       | workspaceId, scope, generatedAt, horizon, modelVersion, predictions, interval                                 | Input cutoff and uncertainty preserved                                                     |
-| Alert          | workspaceId, recipientId, sourceType/sourceId, channel, status, delivery timestamps                           | Deduplicated delivery and retry policy                                                     |
-| IngestionRun   | workspaceId, account, source, timeRange, cursor, status, counts, timestamps                                   | Idempotent checkpoints and safe failure metadata                                           |
+| Entity         | Proposed fields                                                                                     | Likely constraints/access patterns                                        |
+| -------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Membership     | workspaceId, userId, role                                                                           | Unique workspace/user if collaboration is added                           |
+| Resource       | workspaceId, cloudAccountId, externalResourceId, type, region, utilization, observedAt              | Unique tenant/account/resource; consider separate time-series utilization |
+| Budget         | workspaceId, name, amount, currency, period, scope, thresholds                                      | Tenant/period index; comparable currencies and valid intervals            |
+| Anomaly        | workspaceId, account, timeWindow, expected/actual cost, evidence, severity, status, detectorVersion | Tenant/time/status index; explainable evidence                            |
+| Recommendation | workspaceId, resourceId, type, explanation, estimatedSavings, currency, status                      | Reviewable assumptions; no automatic destructive cloud action             |
+| Forecast       | workspaceId, scope, generatedAt, horizon, modelVersion, predictions, interval                       | Input cutoff and uncertainty preserved                                    |
+| Alert          | workspaceId, recipientId, sourceType/sourceId, channel, status, delivery timestamps                 | Deduplicated delivery and retry policy                                    |
+| IngestionRun   | workspaceId, account, source, timeRange, cursor, status, counts, timestamps                         | Idempotent checkpoints and safe failure metadata                          |
 
-Proposed workflow: authorize account onboarding → validate provider read permissions → ingest/normalize/idempotently persist costs → aggregate with freshness → evaluate budgets/anomalies → deliver deduplicated alerts → produce reviewable resource recommendations and forecasts with uncertainty. No step beyond authentication/workspace establishment is implemented yet. Preserve UTC timestamps, source currency and any conversion rate/date; never sum incompatible currencies silently.
+Proposed workflow: authorize account onboarding → validate provider read permissions → ingest/normalize/idempotently persist costs → aggregate with freshness → evaluate budgets/anomalies → deliver deduplicated alerts → produce reviewable resource recommendations and forecasts with uncertainty. Phase 3 implements only bounded demo/CSV ingestion and source synchronization; provider permissions, budgets, anomalies, alerts, recommendations and forecasts remain future work. Preserve UTC timestamps, source currency and any conversion rate/date; never sum incompatible currencies silently.
 
 Proposed routes, all requiring workspace/resource authorization:
 
@@ -138,4 +136,67 @@ Later API work must decide versioning, bounded date ranges, cursor pagination, i
 
 Unit/HTTP tests need no MongoDB. Integration tests use a real temporary replica set and verify persistence, atomic duplicate handling, bcrypt, cookie policy, authentication expiry, revocation, ownership, CSRF and rate limits. Browser tests use the actual server entrypoint, Vite and Chromium, covering complete auth workflows plus unchanged Phase 1 shell tests. No external cloud or production database is used.
 
-Node 24 is the recommended LTS target and configured CI version. Local execution uses Node 26.4.0/npm 11.17.0; remote CI/deployment results are not claimed. GitHub Actions checks lint, formatting, fast tests, integration, build and browser behavior. Limitations: process-local rate limiting, single-owner workspaces, no email verification/reset/MFA, no session refresh, and no cloud/billing functionality. Phase 3 remains unstarted.
+Node 24 is the recommended LTS target and configured CI version. Local execution uses Node 26.4.0/npm 11.17.0; remote CI/deployment results are not claimed. GitHub Actions checks lint, formatting, fast tests, integration, build and browser behavior. Limitations: process-local rate limiting, single-owner workspaces, no email verification/reset/MFA, no session refresh, and no live provider connector or advanced analytics. Phase 4 remains unstarted.
+
+## Phase 3 billing and synchronization architecture
+
+### Models and granularity
+
+| Model        | Required data and constraints                                                                                                                                                                                                                                                                                                  |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| CloudAccount | workspaceId, accountName, immutable provider/sourceType, status, lastSyncAt, timestamps. Optional demoKey/seed support reproducible initialization. Private syncLock/lockExpiresAt support leased synchronization. Workspace/creation index and partial unique workspace/demoKey index prevent duplicate default demo sources. |
+| CostRecord   | workspaceId, cloudAccountId, UTC date, service, region, optional resourceId, integer costAmountMinor, USD currency, bounded project/environment/team tags, sourceType and timestamps. No API updates/deletes expenditure.                                                                                                      |
+| SyncLog      | Scoped account/provider/source/type, RUNNING/SUCCEEDED/FAILED, start/completion timestamps, processed/inserted/updated/skipped counters, safe errorSummary. Neither file contents nor credentials are stored in logs.                                                                                                          |
+
+One record is a **daily aggregate for one account/date/service/region/resource/project/environment/team tuple**. Optional dimensions normalize to empty strings and text is trimmed. Case remains significant. `sourceKey` is the fixed-length SHA-256 digest produced by Node's established hash API over the canonical JSON tuple. This avoids ambiguous delimiter concatenation and bounds index-key length even for escaped or Unicode labels. The unique index is `(workspaceId, cloudAccountId, sourceKey)`; provider/source are fixed on the account. Additional indexes cover workspace/account/date/id and workspace/date/service/region/resource. UTC dates use midnight Date values; timestamps represent actual execution time.
+
+Money enters as a plain USD decimal string. Parsing splits whole/fractional digits and uses BigInt to construct cents, rejecting negatives, exponents, separators and precision beyond two decimals. Stored amounts are safe integer Numbers with a per-row maximum of 999,999,999,999 cents. MongoDB sums are checked for safe-integer overflow before serialization. The client formats integer cents directly with BigInt; chart axes are display-only and financial totals come from the backend.
+
+### Adapter boundaries
+
+`services/providers/` exports DEMO and CSV adapters with `sourceType` and `loadRecords(account, options)`. Adapters are provider-aware and return normalized records, or CSV records plus totalRows/duplicates/errors. Orchestration does not mix HTTP concerns, source parsing or synthetic generation. Adding a live connector later requires an explicit new source/model policy and provider adapter; Phase 3 accepts no credentials and never marks an account as live-connected.
+
+The demo adapter defines provider-specific services, two regions per provider and stable resources/tags. A deterministic non-security seed mixer supplies bounded jitter, with integer factors for weekend traffic, regional differences, gradual absolute-date growth, and predefined compute/database spikes. Absolute-date factors ensure overlapping rolling windows reproduce identical past values. New default demo accounts use workspace/provider/v1 seeds; custom demo accounts persist their own seed. The generator returns 90 days ending on UTC today: 12 AWS records/day, 8 Azure/day and 8 GCP/day, totaling 2,520. Repeated generation on the same day inserts none; the next day can add 28 records. Previously stored days are retained. Changing the v1 formula later requires a deliberate migration/version policy; conflicting costs will not silently replace history.
+
+The CSV adapter uses maintained `csv-parse` with strict headers/column counts, UTF-8 BOM support and bounded records. Uploads are JSON text to preserve the established JSON-only CSRF middleware. File bytes are capped at 256 KiB, records at 1,000 and parser records at 8,192 characters. Browser decoding rejects invalid UTF-8, and server validation rejects malformed/binary/replacement/unpaired text, unsupported MIME/name metadata and invalid rows. Only the documented columns are accepted; daily amounts must already be aggregated by the import contract. Native provider-specific raw exports require an explicit normalization adapter in a future phase.
+
+### Preview, deduplication and atomic import
+
+Preview and confirmation invoke the same CSV adapter and identity/amount comparison function. Preview returns new/unchanged/conflicting/invalid counts, a first-50 normalized table, and all row-specific errors. Row numbers are logical CSV rows including header row 1; embedded control characters in dimension values are rejected. Identical identities and amounts within a file or database are skipped. Different amounts for an existing identity are conflicts. Any invalid/conflicting row rejects the complete import.
+
+No preview upload or reservation is stored server-side. Confirmation resubmits and revalidates the file, reacquires account scope and rechecks the database inside the write transaction. An intervening import therefore cannot change the meaning of a preview into an overwrite. Monetary records, successful account state/lastSyncAt, and completed log counters commit together. Failures roll back all financial changes and finalize a sanitized failed log outside the rolled-back transaction. The upload text is not retained after processing. Templates and samples use a CSV escaping helper that neutralizes spreadsheet formula prefixes.
+
+### Lease and execution lifecycle
+
+```mermaid
+flowchart TD
+  Request[Authenticated manual request or eligible cron account] --> Scope[Resolve account and source within workspace]
+  Scope --> Lease[Atomic acquire of five-minute database lease]
+  Lease --> Log[Create RUNNING SyncLog]
+  Log --> Adapter[Load and normalize demo or CSV records]
+  Adapter --> Tx[Transaction: verify current unexpired lease token]
+  Tx --> Compare[Compare stable identities and amounts]
+  Compare -->|valid| Insert[Insert missing records only]
+  Insert --> Commit[Commit records, READY state and SUCCEEDED log]
+  Compare -->|invalid or conflict| Rollback[Rollback all billing writes]
+  Adapter -->|error| Failure[Sanitized FAILED log; release owned lease]
+  Rollback --> Failure
+```
+
+A conditional account update grants one token-bearing lease. Other work receives 409 SYNC_BUSY. The transaction writes/fences the account using the exact token and unexpired lease, so a stale worker cannot commit after takeover. Metadata changes/archival reject an active lease. On success the transaction clears the lease; on failure cleanup only clears a matching owned token, preserving any successor's lease. A crash can leave a RUNNING event/lock until expiry; the next synchronization reclaims it and marks expired prior events failed. History may show a stale RUNNING event until that recovery occurs. No lease heartbeat or durable queue is implemented.
+
+Jobs run synchronously with bounded input, not as simulated background actions. Logs use JSON event names, IDs and counters; exception text/file contents are excluded. `recordsUpdated` is intentionally zero. Manual CSV sync is rejected: additional imports are its only update path. Archival is idempotent and never deletes cost/log history or silently restores a demo source. Explicit demo initialization reports per-provider outcomes rather than claiming an all-provider transaction.
+
+### Scheduling and multiple instances
+
+Only process bootstrap calls `startDemoScheduler`, after database/index initialization. `createApp` never starts jobs, and the scheduler returns null for NODE_ENV=test even if enabled. Defaults are disabled and `0 2 * * *`; cron uses UTC and node-cron's noOverlap option. Eligible accounts have source DEMO and are not archived. The cursor processes them sequentially, with the same leased service used for manual sync. CSV accounts are never fetched as if they were live providers.
+
+Database account leases protect writes across application instances, but there is no cluster-wide cron leader: multiple enabled schedulers may generate redundant sequential no-op runs and log entries. Enable scheduling on one designated process or coordinate externally. In-process jobs do not survive restarts or run while the server is stopped. The 90-day window repairs recent demo gaps; longer missing history requires a separately specified backfill. Clocks must be synchronized; an operation exceeding its five-minute lease fails safely. MongoDB replica-set/Atlas transactions remain required.
+
+### API and frontend integration
+
+Required root `/api/cloud-accounts`, `/api/demo`, `/api/billing` routes are implemented exactly as requested; `/api/sync-logs` is an additional aggregate history endpoint. All reads and writes authenticate, resolve the persisted workspace, and apply tenant/account filters. Mutations reuse signed CSRF/origin/JSON checks and a per-user 30/15-minute limiter. Strict body/query schemas bound pagination (limit 100, page 1,000), text filters and billing date ranges (366 days). Literal regex search is escaped. No raw database or parser error is returned.
+
+The Stitch-derived `ControlRoomLayout` provides responsive navigation; reusable table/badge/feedback/dialog primitives support account create/edit/archive, explicit demo initialization, source filters, activity and history. Account detail exposes archived history and a bounded daily billing series. CSV upload has genuine file reading, validation, preview, indeterminate progress and transactional completion states; no simulated upload controls are carried into runtime. A direct target-account lookup supports account links beyond the first 100 selector options. Account expenditure and ledger series come from backend aggregation; loading totals show a placeholder. Route-level lazy loading keeps the chart library out of initial authentication/public bundles.
+
+See [full API reference](API.md) and [Stitch provenance](design/STITCH_USAGE.md). The immutable-source/daily-aggregate/insert-only policy is deliberate; credit adjustments, cost corrections, currency conversion, streaming large-file uploads, live connectors, durable job queues, global scheduling coordination and advanced FinOps analytics remain outside Phase 3. Phase 4 has not started.

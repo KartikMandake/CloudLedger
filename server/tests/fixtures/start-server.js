@@ -34,6 +34,8 @@ export default async function setup() {
           MONGODB_URI: database.getUri('cloudledger_e2e'),
           JWT_SECRET: randomBytes(32).toString('hex'),
           CSRF_SECRET: randomBytes(32).toString('hex'),
+          DEMO_SYNC_ENABLED: 'false',
+          DEMO_SYNC_CRON: '0 2 * * *',
         },
       },
     );

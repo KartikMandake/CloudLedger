@@ -43,6 +43,14 @@ export default function AppLayout() {
           <p className="px-4 pt-5 text-xs leading-6 text-slate-500">
             Cloud FinOps &amp; Cost Optimization Platform
           </p>
+          {status === 'authenticated' && (
+            <NavLink
+              to="/cloud-accounts"
+              className="mt-4 flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-semibold text-teal-800"
+            >
+              <Cloud size={18} /> Cloud accounts
+            </NavLink>
+          )}
         </nav>
         <main id="main-content">
           <Outlet />

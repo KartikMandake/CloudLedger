@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Synchronization history — CloudLedger</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "error-container": "#ffdad6",
+            "error": "#ba1a1a",
+            "on-primary-fixed": "#00201b",
+            "on-secondary-container": "#2d6e57",
+            "on-tertiary": "#ffffff",
+            "primary-container": "#087f70",
+            "background": "#f9faf7",
+            "primary-fixed-dim": "#78d7c5",
+            "surface-container-high": "#e7e8e6",
+            "surface-bright": "#f9faf7",
+            "on-surface": "#191c1b",
+            "surface-variant": "#e2e3e0",
+            "inverse-surface": "#2e312f",
+            "secondary-fixed": "#aef0d3",
+            "outline-variant": "#bdc9c5",
+            "secondary-container": "#abeed0",
+            "secondary-fixed-dim": "#93d4b8",
+            "inverse-on-surface": "#f0f1ee",
+            "outline": "#6e7a76",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "secondary": "#286952",
+            "surface": "#f9faf7",
+            "tertiary-fixed": "#cfe7ec",
+            "surface-tint": "#006b5e",
+            "inverse-primary": "#78d7c5",
+            "on-background": "#191c1b",
+            "tertiary": "#465c61",
+            "on-primary-fixed-variant": "#005046",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "primary": "#006458",
+            "surface-container-lowest": "#ffffff",
+            "surface-container-highest": "#e2e3e0",
+            "surface-container": "#edeeeb",
+            "primary-fixed": "#95f4e1",
+            "on-surface-variant": "#3e4946",
+            "on-secondary": "#ffffff",
+            "on-tertiary-container": "#e6faff",
+            "on-secondary-fixed-variant": "#06513c",
+            "on-tertiary-fixed": "#081f23",
+            "surface-container-low": "#f3f4f1",
+            "on-error-container": "#93000a",
+            "on-primary-container": "#d5fff5",
+            "surface-dim": "#d9dad8",
+            "on-secondary-fixed": "#002116",
+            "on-primary": "#ffffff",
+            "tertiary-container": "#5f7579"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem"
+          },
+          "fontFamily": {
+            "label-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "title-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- Desktop Left Sidebar (SideNavBar) -->
+<aside aria-label="Primary Navigation" class="hidden lg:flex flex-col justify-between h-screen w-64 px-4 py-6 bg-on-primary-fixed dark:bg-inverse-surface border-r border-outline-variant dark:border-outline sticky top-0 shrink-0">
+<div class="flex flex-col gap-8">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div aria-label="CloudLedger logo" class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="text-title-lg font-title-lg text-on-primary dark:text-inverse-on-surface tracking-tight leading-none">CloudLedger</span>
+<span class="text-label-sm font-label-sm text-primary-fixed-dim mt-1">FINOPS</span>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav class="flex flex-col gap-1.5">
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#overview">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#cloud-accounts">
+<span class="material-symbols-outlined text-[20px]">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2.5 rounded-r-lg text-label-md font-label-md text-on-primary-container/70 dark:text-inverse-on-surface/70 pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#billing-import">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>Billing import</span>
+</a>
+<a aria-current="page" class="flex items-center gap-3 py-2.5 rounded-r-lg text-label-md font-label-md text-primary-fixed dark:text-primary-fixed font-semibold border-l-2 border-primary-fixed pl-3 hover:bg-primary-container/20 dark:hover:bg-primary-container/30 hover:text-on-primary dark:hover:text-inverse-on-surface active:scale-98 transition-all duration-150" href="#sync-history">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">history</span>
+<span>Sync history</span>
+</a>
+</nav>
+</div>
+<!-- Bottom Operator Context -->
+<div class="pt-4 border-t border-outline-variant/20 flex items-center justify-between px-2">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-full bg-primary-container/40 border border-primary-fixed/30 flex items-center justify-center text-primary-fixed text-label-sm font-label-sm">
+          FL
+        </div>
+<div class="flex flex-col">
+<span class="text-label-md font-label-md text-on-primary">FinOps Lead</span>
+<span class="text-label-sm font-label-sm text-on-primary-container/70">Control Room</span>
+</div>
+</div>
+<button aria-label="Notifications" class="text-on-primary-container/70 hover:text-on-primary p-1 rounded transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">notifications</span>
+</button>
+</div>
+</aside>
+<!-- Mobile & Tablet Top Navigation Bar (TopNavBar) -->
+<header class="flex justify-between items-center w-full px-4 md:px-8 h-16 lg:hidden bg-surface dark:bg-inverse-surface sticky top-0 z-30 shadow-sm">
+<div class="flex items-center gap-2.5">
+<div class="w-7 h-7 rounded-lg bg-primary-container flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined text-[16px]">account_balance_wallet</span>
+</div>
+<span class="text-title-lg font-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CloudLedger</span>
+</div>
+<!-- Tablet Navigation Links (hidden on mobile, visible md to lg) -->
+<nav aria-label="Tablet Navigation" class="hidden md:flex items-center gap-6">
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-inverse-on-surface/70 hover:text-on-surface transition-colors" href="#overview">Overview</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-inverse-on-surface/70 hover:text-on-surface transition-colors" href="#cloud-accounts">Cloud accounts</a>
+<a class="text-label-md font-label-md text-on-surface-variant dark:text-inverse-on-surface/70 hover:text-on-surface transition-colors" href="#billing-import">Billing import</a>
+<a aria-current="page" class="text-label-md font-label-md text-primary dark:text-inverse-primary font-semibold border-b-2 border-primary pb-1" href="#sync-history">Sync history</a>
+</nav>
+<div class="flex items-center gap-3">
+<button aria-label="notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<a class="hidden sm:inline-flex items-center gap-1.5 bg-primary-container text-on-primary px-3 py-1.5 rounded-lg text-label-md font-label-md hover:bg-primary transition-colors" href="#cloud-accounts">
+        Add Account
+      </a>
+<div class="w-8 h-8 rounded-full bg-surface-container-high border border-outline-variant flex items-center justify-center text-on-surface text-label-sm font-label-sm" title="FinOps Lead Avatar">
+        FL
+      </div>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 min-w-0 px-4 py-6 md:px-8 md:py-8 max-w-[1440px] mx-auto w-full">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-6 border-b border-outline-variant">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Synchronization history</h1>
+<p class="font-body-sm text-body-sm text-outline mt-1">Chronological ingestion ledger for automated cloud connectors and manual CSV billing imports.</p>
+</div>
+<!-- Accessible State Switcher (for testing Loading / Error / Empty / Live states) -->
+<div aria-label="Table state preview" class="flex items-center gap-2 self-start sm:self-auto bg-surface-container-lowest border border-outline-variant rounded-lg p-1" role="group">
+<button class="state-btn px-2.5 py-1 rounded text-label-sm font-label-sm bg-primary-container text-on-primary transition-colors" data-state-btn="populated" type="button">Live</button>
+<button class="state-btn px-2.5 py-1 rounded text-label-sm font-label-sm text-on-surface-variant hover:bg-surface-container transition-colors" data-state-btn="loading" type="button">Loading</button>
+<button class="state-btn px-2.5 py-1 rounded text-label-sm font-label-sm text-on-surface-variant hover:bg-surface-container transition-colors" data-state-btn="error" type="button">Error</button>
+<button class="state-btn px-2.5 py-1 rounded text-label-sm font-label-sm text-on-surface-variant hover:bg-surface-container transition-colors" data-state-btn="empty" type="button">Empty</button>
+</div>
+</div>
+<!-- Filter Bar -->
+<section aria-label="Synchronization filters" class="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-surface-container-lowest border border-outline-variant rounded-lg p-3">
+<div class="flex flex-wrap items-center gap-3">
+<!-- Provider Dropdown -->
+<div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider" for="filter-provider">Provider</label>
+<select class="rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm py-1.5 pl-3 pr-8 focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="filter-provider">
+<option value="ALL">All providers</option>
+<option value="AWS">AWS</option>
+<option value="AZURE">Azure</option>
+<option value="GCP">GCP</option>
+<option value="CSV">CSV</option>
+</select>
+</div>
+<!-- Source Dropdown -->
+<div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider" for="filter-source">Source</label>
+<select class="rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm py-1.5 pl-3 pr-8 focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="filter-source">
+<option value="ALL">All sources</option>
+<option value="DEMO_MANUAL">DEMO_MANUAL</option>
+<option value="DEMO_SCHEDULED">DEMO_SCHEDULED</option>
+<option value="CSV_IMPORT">CSV_IMPORT</option>
+</select>
+</div>
+<!-- Status Dropdown -->
+<div class="flex flex-col sm:flex-row sm:items-center gap-1.5">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider" for="filter-status">Status</label>
+<select class="rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm py-1.5 pl-3 pr-8 focus:border-primary-container focus:ring-2 focus:ring-primary-container/20" id="filter-status">
+<option value="ALL">All statuses</option>
+<option value="SUCCEEDED">SUCCEEDED</option>
+<option value="FAILED">FAILED</option>
+<option value="RUNNING">RUNNING</option>
+</select>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-3 pt-2 md:pt-0 border-t md:border-t-0 border-outline-variant">
+<span class="font-label-md text-label-md text-outline tabular-nums" id="row-count">Showing 7 events</span>
+<button class="font-label-md text-label-md text-primary-container hover:underline hidden" id="reset-filters" type="button">Reset filters</button>
+</div>
+</section>
+<!-- Technical Ledger Table Container -->
+<section aria-label="Synchronization events table" class="mt-4 bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<!-- Loading State -->
+<div aria-live="polite" class="hidden p-12 flex flex-col items-center justify-center text-center" id="state-loading" role="status">
+<div class="w-8 h-8 rounded-full border-2 border-outline-variant border-t-primary-container animate-spin mb-3"></div>
+<p class="font-title-md text-title-md text-on-surface">Loading synchronization history…</p>
+<p class="font-body-sm text-body-sm text-outline mt-1">Fetching latest ingestion runs and audit logs.</p>
+</div>
+<!-- Error State -->
+<div class="hidden p-12 flex flex-col items-center justify-center text-center" id="state-error" role="alert">
+<div class="w-10 h-10 rounded-lg bg-error-container text-on-error-container flex items-center justify-center mb-3">
+<span class="material-symbols-outlined text-[22px]">error</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface">Unable to load synchronization history</p>
+<p class="font-body-sm text-body-sm text-outline mt-1 max-w-md">The ledger service returned an unexpected timeout (HTTP 504). No billing data was modified.</p>
+<button class="mt-4 inline-flex items-center gap-1.5 bg-primary-container text-on-primary px-4 py-2 rounded-lg font-label-md text-label-md hover:bg-primary transition-colors" id="retry-fetch-btn" type="button">
+<span class="material-symbols-outlined text-[16px]">refresh</span>
+          Retry request
+        </button>
+</div>
+<!-- Empty State -->
+<div aria-live="polite" class="hidden p-12 flex flex-col items-center justify-center text-center" id="state-empty" role="status">
+<div class="w-10 h-10 rounded-lg bg-surface-container text-outline flex items-center justify-center mb-3 border border-outline-variant">
+<span class="material-symbols-outlined text-[22px]">history</span>
+</div>
+<p class="font-title-md text-title-md text-on-surface">No synchronization events found</p>
+<p class="font-body-sm text-body-sm text-outline mt-1 max-w-md">No runs match the current provider, source, or status filters.</p>
+<button class="mt-4 inline-flex items-center gap-1.5 border border-outline-variant bg-surface text-on-surface px-4 py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container transition-colors" id="empty-reset-btn" type="button">
+          Clear all filters
+        </button>
+</div>
+<!-- Populated Table -->
+<div class="overflow-x-auto" id="state-populated">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="border-b border-outline-variant bg-surface-container-low">
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase tracking-wider whitespace-nowrap" scope="col">Started UTC</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase tracking-wider whitespace-nowrap" scope="col">Account</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase tracking-wider whitespace-nowrap" scope="col">Type</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase tracking-wider whitespace-nowrap" scope="col">Status</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase tracking-wider whitespace-nowrap text-right" scope="col">Processed / Inserted / Updated</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase tracking-wider whitespace-nowrap text-right" scope="col">Duration</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase tracking-wider" scope="col">Error details</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase tracking-wider text-right whitespace-nowrap" scope="col">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant font-body-sm text-body-sm" id="sync-table-body">
+<!-- Row 1: RUNNING -->
+<tr class="sync-row hover:bg-surface-container-low/60 transition-colors" data-provider="AWS" data-source="DEMO_SCHEDULED" data-status="RUNNING">
+<td class="py-3.5 px-4 tabular-nums text-on-surface whitespace-nowrap">2025-02-24 14:32:08</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface border border-outline-variant">AWS</span>
+<span class="font-medium text-on-surface">prod-core-us-east</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-label-md text-label-md text-on-surface-variant">DEMO_SCHEDULED</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-tertiary-fixed text-on-tertiary-fixed">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
+                  RUNNING
+                </span>
+</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-on-surface whitespace-nowrap">14,200 / 8,410 / 1,120</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-outline whitespace-nowrap">00:42s</td>
+<td class="py-3.5 px-4 text-outline">—</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap text-outline">—</td>
+</tr>
+<!-- Row 2: FAILED DEMO_MANUAL -->
+<tr class="sync-row hover:bg-surface-container-low/60 transition-colors" data-provider="AZURE" data-source="DEMO_MANUAL" data-status="FAILED">
+<td class="py-3.5 px-4 tabular-nums text-on-surface whitespace-nowrap">2025-02-24 13:18:44</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface border border-outline-variant">Azure</span>
+<span class="font-medium text-on-surface">ea-enterprise-billing</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-label-md text-label-md text-on-surface-variant">DEMO_MANUAL</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-error-container text-on-error-container">FAILED</span>
+</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-on-surface whitespace-nowrap">4,820 / 0 / 0</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-outline whitespace-nowrap">00:19s</td>
+<td class="py-3.5 px-4 text-on-error-container max-w-xs">Rate limit exceeded on Azure Cost Management Export API.</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<button class="retry-demo-btn inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-variant bg-surface text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">refresh</span>
+                  Retry
+                </button>
+</td>
+</tr>
+<!-- Row 3: FAILED CSV_IMPORT -->
+<tr class="sync-row hover:bg-surface-container-low/60 transition-colors" data-provider="CSV" data-source="CSV_IMPORT" data-status="FAILED">
+<td class="py-3.5 px-4 tabular-nums text-on-surface whitespace-nowrap">2025-02-24 11:05:12</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface border border-outline-variant">CSV</span>
+<span class="font-medium text-on-surface">q1-snowflake-usage.csv</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-label-md text-label-md text-on-surface-variant">CSV_IMPORT</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-error-container text-on-error-container">FAILED</span>
+</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-on-surface whitespace-nowrap">1,104 / 0 / 0</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-outline whitespace-nowrap">00:04s</td>
+<td class="py-3.5 px-4 text-on-error-container max-w-xs">Missing required column 'billing_period_start' at row 1.</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<a class="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-variant bg-surface text-primary-container font-label-md text-label-md hover:bg-surface-container transition-colors" href="#billing-import">
+                  Return to import
+                </a>
+</td>
+</tr>
+<!-- Row 4: SUCCEEDED GCP -->
+<tr class="sync-row hover:bg-surface-container-low/60 transition-colors" data-provider="GCP" data-source="DEMO_SCHEDULED" data-status="SUCCEEDED">
+<td class="py-3.5 px-4 tabular-nums text-on-surface whitespace-nowrap">2025-02-24 06:00:02</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface border border-outline-variant">GCP</span>
+<span class="font-medium text-on-surface">data-lake-analytics</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-label-md text-label-md text-on-surface-variant">DEMO_SCHEDULED</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed">SUCCEEDED</span>
+</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-on-surface whitespace-nowrap">38,910 / 2,140 / 412</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-outline whitespace-nowrap">01:14s</td>
+<td class="py-3.5 px-4 text-outline">—</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap text-outline">—</td>
+</tr>
+<!-- Row 5: SUCCEEDED AWS -->
+<tr class="sync-row hover:bg-surface-container-low/60 transition-colors" data-provider="AWS" data-source="DEMO_SCHEDULED" data-status="SUCCEEDED">
+<td class="py-3.5 px-4 tabular-nums text-on-surface whitespace-nowrap">2025-02-24 06:00:01</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface border border-outline-variant">AWS</span>
+<span class="font-medium text-on-surface">prod-core-us-east</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-label-md text-label-md text-on-surface-variant">DEMO_SCHEDULED</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed">SUCCEEDED</span>
+</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-on-surface whitespace-nowrap">92,450 / 4,812 / 930</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-outline whitespace-nowrap">02:08s</td>
+<td class="py-3.5 px-4 text-outline">—</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap text-outline">—</td>
+</tr>
+<!-- Row 6: SUCCEEDED CSV_IMPORT -->
+<tr class="sync-row hover:bg-surface-container-low/60 transition-colors" data-provider="CSV" data-source="CSV_IMPORT" data-status="SUCCEEDED">
+<td class="py-3.5 px-4 tabular-nums text-on-surface whitespace-nowrap">2025-02-23 17:42:19</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface border border-outline-variant">CSV</span>
+<span class="font-medium text-on-surface">feb-databricks-commit.csv</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-label-md text-label-md text-on-surface-variant">CSV_IMPORT</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-secondary-container text-on-secondary-fixed">SUCCEEDED</span>
+</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-on-surface whitespace-nowrap">6,400 / 6,400 / 0</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-outline whitespace-nowrap">00:11s</td>
+<td class="py-3.5 px-4 text-outline">—</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap text-outline">—</td>
+</tr>
+<!-- Row 7: FAILED DEMO_SCHEDULED -->
+<tr class="sync-row hover:bg-surface-container-low/60 transition-colors" data-provider="GCP" data-source="DEMO_SCHEDULED" data-status="FAILED">
+<td class="py-3.5 px-4 tabular-nums text-on-surface whitespace-nowrap">2025-02-23 06:00:04</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center px-2 py-0.5 rounded text-label-sm font-label-sm bg-surface-container text-on-surface border border-outline-variant">GCP</span>
+<span class="font-medium text-on-surface">ml-training-cluster</span>
+</div>
+</td>
+<td class="py-3.5 px-4 whitespace-nowrap font-label-md text-label-md text-on-surface-variant">DEMO_SCHEDULED</td>
+<td class="py-3.5 px-4 whitespace-nowrap">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-error-container text-on-error-container">FAILED</span>
+</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-on-surface whitespace-nowrap">0 / 0 / 0</td>
+<td class="py-3.5 px-4 tabular-nums text-right text-outline whitespace-nowrap">00:03s</td>
+<td class="py-3.5 px-4 text-on-error-container max-w-xs">Service account token expired; refresh credentials in Cloud accounts.</td>
+<td class="py-3.5 px-4 text-right whitespace-nowrap">
+<button class="retry-demo-btn inline-flex items-center gap-1 px-2.5 py-1 rounded border border-outline-variant bg-surface text-on-surface font-label-md text-label-md hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[14px]">refresh</span>
+                  Retry
+                </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</main>
+<script>
+    (function () {
+      const providerSelect = document.getElementById('filter-provider');
+      const sourceSelect = document.getElementById('filter-source');
+      const statusSelect = document.getElementById('filter-status');
+      const resetBtn = document.getElementById('reset-filters');
+      const emptyResetBtn = document.getElementById('empty-reset-btn');
+      const retryFetchBtn = document.getElementById('retry-fetch-btn');
+      const rowCountEl = document.getElementById('row-count');
+      const rows = Array.from(document.querySelectorAll('.sync-row'));
+
+      const statePanels = {
+        populated: document.getElementById('state-populated'),
+        loading: document.getElementById('state-loading'),
+        error: document.getElementById('state-error'),
+        empty: document.getElementById('state-empty')
+      };
+
+      const stateBtns = Array.from(document.querySelectorAll('.state-btn'));
+
+      function setPanelState(targetState) {
+        Object.keys(statePanels).forEach(key => {
+          statePanels[key].classList.toggle('hidden', key !== targetState);
+        });
+        stateBtns.forEach(btn => {
+          const isActive = btn.dataset.stateBtn === targetState;
+          btn.classList.toggle('bg-primary-container', isActive);
+          btn.classList.toggle('text-on-primary', isActive);
+          btn.classList.toggle('text-on-surface-variant', !isActive);
+        });
+      }
+
+      function applyFilters() {
+        const p = providerSelect.value;
+        const s = sourceSelect.value;
+        const st = statusSelect.value;
+
+        let visibleCount = 0;
+        rows.forEach(row => {
+          const matchProvider = p === 'ALL' || row.dataset.provider === p;
+          const matchSource = s === 'ALL' || row.dataset.source === s;
+          const matchStatus = st === 'ALL' || row.dataset.status === st;
+          const isVisible = matchProvider && matchSource && matchStatus;
+          row.classList.toggle('hidden', !isVisible);
+          if (isVisible) visibleCount++;
+        });
+
+        const hasActiveFilter = p !== 'ALL' || s !== 'ALL' || st !== 'ALL';
+        resetBtn.classList.toggle('hidden', !hasActiveFilter);
+        rowCountEl.textContent = `Showing ${visibleCount} ${visibleCount === 1 ? 'event' : 'events'}`;
+
+        if (visibleCount === 0) {
+          setPanelState('empty');
+        } else {
+          setPanelState('populated');
+        }
+      }
+
+      function resetAllFilters() {
+        providerSelect.value = 'ALL';
+        sourceSelect.value = 'ALL';
+        statusSelect.value = 'ALL';
+        applyFilters();
+      }
+
+      providerSelect.addEventListener('change', applyFilters);
+      sourceSelect.addEventListener('change', applyFilters);
+      statusSelect.addEventListener('change', applyFilters);
+      resetBtn.addEventListener('click', resetAllFilters);
+      emptyResetBtn.addEventListener('click', resetAllFilters);
+
+      stateBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          setPanelState(btn.dataset.stateBtn);
+        });
+      });
+
+      retryFetchBtn.addEventListener('click', () => {
+        setPanelState('loading');
+        setTimeout(() => {
+          applyFilters();
+        }, 600);
+      });
+
+      document.querySelectorAll('.retry-demo-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+          const row = this.closest('tr');
+          const statusCell = row.children[3];
+          const errorCell = row.children[6];
+          const actionCell = row.children[7];
+
+          row.dataset.status = 'RUNNING';
+          statusCell.innerHTML = '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm bg-tertiary-fixed text-on-tertiary-fixed"><span class="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>RUNNING</span>';
+          errorCell.textContent = '—';
+          errorCell.className = 'py-3.5 px-4 text-outline';
+          actionCell.textContent = '—';
+          actionCell.className = 'py-3.5 px-4 text-right whitespace-nowrap text-outline';
+        });
+      });
+    })();
+  </script>
+</body></html>
