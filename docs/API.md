@@ -150,3 +150,43 @@ Metadata includes USD/UTC, inclusive selected and previous equal-duration interv
 Missing dates have null amounts. Observed zero records retain zero. The observed daily average divides by observed billing days, not the selected-day count. Forecasts return `available=false`, `status=INSUFFICIENT_COVERAGE` and null projections unless seven recent completed UTC days and every elapsed month day have observations for expected filtered accounts. Actual MTD includes separately identified partial today; the model uses completed-day MTD and estimates full today once. No confidence intervals are returned.
 
 Additional limits: 1000 selected accounts, 1000 groups per dimension, 5000 trend bucket/category cells, 20000 daily account cells per facet, 15-second aggregation budget. Exceeding complexity/record export bounds returns 422 `ANALYTICS_LIMIT` / `EXPORT_LIMIT`; unsafe financial totals return 422 `AMOUNT_OVERFLOW`; aggregation timeout returns 503 `ANALYTICS_TIMEOUT`. Exports retain Phase 3 CSV formula protection and explicit USD columns. See [complete methodology and measured performance](ANALYTICS_METHODOLOGY.md).
+
+## Budgets and alerts — Phase 5
+
+All endpoints require authentication, owner-workspace authorization, and `Cache-Control: no-store`. Mutations require CSRF (`X-CSRF-Token`), exact allowed `Origin`, JSON content type, and are limited to 60 requests / 15 minutes per user per process. Manual evaluations (`POST /api/budgets/:id/evaluate`) have an additional 15 requests / minute per user limit.
+
+| Endpoint                              | Behavior                                                                                                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/budgets`                    | Paginated `{ items, summary, pagination, accounts }`. Query: `page`, `limit` (1–50), `search`, `status`, `provider`, `includeArchived` (`false` default).               |
+| `POST /api/budgets`                   | Create recurring monthly USD budget (HTTP 201 `{ budget, evaluationError }`). Validates scoped `cloudAccountId` belongs to workspace and matches optional `provider`.   |
+| `GET /api/budgets/:id`                | `{ budget, recentAlerts }` (up to 20 most recent alerts for this budget).                                                                                               |
+| `PATCH /api/budgets/:id`              | Update active budget (`name`, `description`, `amountMinor`, `scope`, `thresholdsBps`, `startMonth`). Reevaluates current period; returns `409 BUDGET_ARCHIVED` if dead. |
+| `DELETE /api/budgets/:id`             | Non-destructive archive (`archivedAt` set); retains all `BudgetPeriod` and `BudgetAlert` history.                                                                       |
+| `GET /api/budgets/:id/history`        | Paginated historical `BudgetPeriod` snapshots (`page`, `limit` 1–36) with associated `alerts` per period.                                                               |
+| `POST /api/budgets/:id/evaluate`      | Manually reevaluate active budget and seal any open past periods; returns `{ budget, alertsCreated, periodKey }`.                                                       |
+| `GET /api/budget-alerts`              | Paginated `{ items, unreadCount, pagination, readStateSemantics: "shared-workspace" }`. Query: `page`, `limit` (1–100), `budgetId`, `periodKey`, `readState`.           |
+| `GET /api/budget-alerts/unread-count` | `{ unreadCount, readStateSemantics: "shared-workspace" }`.                                                                                                              |
+| `PATCH /api/budget-alerts/:id/read`   | Idempotently marks one alert read (`{ alert, unreadCount }`).                                                                                                           |
+| `PATCH /api/budget-alerts/read-all`   | Marks all unread alerts in the workspace read (`{ markedCount, unreadCount: 0 }`).                                                                                      |
+
+Strict schemas reject unknown keys (including `workspaceId` and MongoDB operators like `$where`), zero/negative limits, duplicate thresholds, conflicting tag + `*Missing` filters, and past `startMonth` values. Default thresholds are `[5000, 8000, 10000]` basis points (`50%`, `80%`, `100%`). Overlapping budgets are never summed into workspace monetary totals in `summary`. See [BUDGET_METHODOLOGY.md](BUDGET_METHODOLOGY.md).
+
+## Budgets and alerts — Phase 5
+
+All endpoints require authentication, owner-workspace authorization, and `Cache-Control: no-store`. Mutations require CSRF (`X-CSRF-Token`), exact allowed `Origin`, JSON content type, and are limited to 60 requests / 15 minutes per user per process. Manual evaluations (`POST /api/budgets/:id/evaluate`) have an additional 15 requests / minute per user limit.
+
+| Endpoint                              | Behavior                                                                                                                                                                |
+| ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/budgets`                    | Paginated `{ items, summary, pagination, accounts }`. Query: `page`, `limit` (1–50), `search`, `status`, `provider`, `includeArchived` (`false` default).               |
+| `POST /api/budgets`                   | Create recurring monthly USD budget (HTTP 201 `{ budget, evaluationError }`). Validates scoped `cloudAccountId` belongs to workspace and matches optional `provider`.   |
+| `GET /api/budgets/:id`                | `{ budget, recentAlerts }` (up to 20 most recent alerts for this budget).                                                                                               |
+| `PATCH /api/budgets/:id`              | Update active budget (`name`, `description`, `amountMinor`, `scope`, `thresholdsBps`, `startMonth`). Reevaluates current period; returns `409 BUDGET_ARCHIVED` if dead. |
+| `DELETE /api/budgets/:id`             | Non-destructive archive (`archivedAt` set); retains all `BudgetPeriod` and `BudgetAlert` history.                                                                       |
+| `GET /api/budgets/:id/history`        | Paginated historical `BudgetPeriod` snapshots (`page`, `limit` 1–36) with associated `alerts` per period.                                                               |
+| `POST /api/budgets/:id/evaluate`      | Manually reevaluate active budget and seal any open past periods; returns `{ budget, alertsCreated, periodKey }`.                                                       |
+| `GET /api/budget-alerts`              | Paginated `{ items, unreadCount, pagination, readStateSemantics: "shared-workspace" }`. Query: `page`, `limit` (1–100), `budgetId`, `periodKey`, `readState`.           |
+| `GET /api/budget-alerts/unread-count` | `{ unreadCount, readStateSemantics: "shared-workspace" }`.                                                                                                              |
+| `PATCH /api/budget-alerts/:id/read`   | Idempotently marks one alert read (`{ alert, unreadCount }`).                                                                                                           |
+| `PATCH /api/budget-alerts/read-all`   | Marks all unread alerts in the workspace read (`{ markedCount, unreadCount: 0 }`).                                                                                      |
+
+Strict schemas reject unknown keys (including `workspaceId` and MongoDB operators like `$where`), zero/negative limits, duplicate thresholds, conflicting tag + `*Missing` filters, and past `startMonth` values. Default thresholds are `[5000, 8000, 10000]` basis points (`50%`, `80%`, `100%`). Overlapping budgets are never summed into workspace monetary totals in `summary`. See [BUDGET_METHODOLOGY.md](BUDGET_METHODOLOGY.md).

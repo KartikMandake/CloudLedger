@@ -13,3 +13,16 @@ No Code0 extension was invoked during Phase 2. Actual work used Codex, npm, loca
 ## Phase 3
 
 No Code0 extension was invoked. Actual activities used Codex, local npm/Node/MongoDB/Chromium verification and the configured Google Stitch MCP to generate and export four billing-workspace designs. The generation request, HTML/PNG exports and screen/file manifest are preserved under `docs/design/stitch-phase3/`. This is Stitch activity, not Code0 activity; no extension usage or metrics are fabricated.
+
+## Phase 4 & Phase 5
+
+No Code0 VS Code Extension session was invoked during Phase 4 or Phase 5. Phase 5 was implemented using Antigravity, local npm/Node/MongoDB/Chromium tooling, and Google Stitch remote MCP for design generation and export (`docs/design/stitch-phase5/`). Stitch is not Code0.
+
+### Recommended manual Code0 activities (pending)
+
+If your assessment submission requires verified Code0 VS Code Extension usage, run the following focused reviews inside VS Code with Code0, verify every finding independently, and log the actual dates/prompts/outcomes here:
+
+1. Review exact BigInt threshold boundaries in `server/src/utils/budget.js` (`meetsThreshold`, `classifyBudgetStatus`, `warningThresholdBps`).
+2. Review concurrent alert deduplication in `server/src/services/budget-evaluation.service.js` and the unique compound index on `BudgetAlert`.
+3. Review workspace isolation and account-scope checks across `server/src/services/budget.service.js` and `server/src/routes/budget.routes.js`.
+4. Generate additional edge-case integration tests (e.g., partial-month leap-year rollover, custom threshold sets with only `>= 100%`, and evaluation failure recovery after a transient database error).

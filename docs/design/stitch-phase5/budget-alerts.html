@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger — Budget alerts</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed-dim": "#b3cbd0",
+            "secondary-fixed-dim": "#93d4b8",
+            "on-primary-container": "#d5fff5",
+            "primary-fixed-dim": "#78d7c5",
+            "primary-fixed": "#95f4e1",
+            "on-error": "#ffffff",
+            "on-surface": "#191c1b",
+            "surface-bright": "#f9faf7",
+            "tertiary-container": "#5f7579",
+            "on-secondary-fixed": "#002116",
+            "primary-container": "#087f70",
+            "surface-container-low": "#f3f4f1",
+            "background": "#f9faf7",
+            "on-tertiary-container": "#e6faff",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "on-background": "#191c1b",
+            "on-primary-fixed": "#00201b",
+            "surface-container": "#edeeeb",
+            "surface-dim": "#d9dad8",
+            "outline": "#6e7a76",
+            "tertiary-fixed": "#cfe7ec",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed": "#081f23",
+            "secondary-container": "#abeed0",
+            "on-surface-variant": "#3e4946",
+            "inverse-on-surface": "#f0f1ee",
+            "secondary-fixed": "#aef0d3",
+            "on-primary": "#ffffff",
+            "tertiary": "#465c61",
+            "on-secondary-fixed-variant": "#06513c",
+            "inverse-primary": "#78d7c5",
+            "on-secondary-container": "#2d6e57",
+            "on-tertiary": "#ffffff",
+            "secondary": "#286952",
+            "on-primary-fixed-variant": "#005046",
+            "surface-container-high": "#e7e8e6",
+            "outline-variant": "#bdc9c5",
+            "surface": "#f9faf7",
+            "inverse-surface": "#2e312f",
+            "primary": "#006458",
+            "surface-variant": "#e2e3e0",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#e2e3e0",
+            "surface-tint": "#006b5e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- Desktop SideNavBar -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-64 px-space-md py-space-lg bg-inverse-surface border-r border-outline-variant sticky top-0 shrink-0">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm px-space-sm">
+<img class="w-8 h-8 rounded-lg object-cover shrink-0" data-alt="Minimalist geometric cloud ledger emblem in deep teal and mint green on a clean dark slate background, representing modern financial precision and cloud infrastructure governance." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC1_nvGgrU5MrKAWqnqap_Bz3IJXoZNL6TvQrt1gqLqoTca_CweGLgYwSS9yxfKTX0rFzIMjl1k1iMx4dEIPM6meqQureOIUHttGkAZHQc7Xnxt8dY-xVhlGvzMSDVL_U7efGPlt4BFrBnS_V46g5gcUKJycrWmMaqgcLRt9y3cD_rF1fkZu3jf5o5eVwbTKOvyrpthIO5c6OfStSNiKZVdC9LhAzBa3tM5Hq-LqcXZleeFUu0csbRBAWPOicE1i_w"/>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-inverse-on-surface">CloudLedger</span>
+<span class="font-label-sm text-label-sm text-outline-variant">FinOps Control Room</span>
+</div>
+</div>
+<!-- Primary Navigation -->
+<nav aria-label="Primary Sidebar Navigation" class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">history</span>
+<span>Sync history</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">query_stats</span>
+<span>Cost explorer</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">trending_up</span>
+<span>Forecast</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">account_balance_wallet</span>
+<span>Budgets</span>
+</a>
+<a aria-current="page" class="flex items-center justify-between px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-primary font-semibold bg-on-surface-variant/40 transition-colors duration-150" href="#">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;">notifications</span>
+<span>Alerts</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm tabular-nums" id="sidebar-unread-badge">3</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="flex flex-col gap-space-xs pt-space-md border-t border-on-surface-variant/30">
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-space-sm rounded-lg font-label-lg text-label-lg text-inverse-on-surface hover:bg-on-surface-variant hover:text-inverse-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined text-[20px]">help</span>
+<span>Help</span>
+</a>
+</div>
+</aside>
+<!-- Mobile TopNavBar -->
+<header class="flex lg:hidden justify-between items-center w-full px-space-md py-space-sm bg-surface-container-lowest sticky top-0 z-20 shadow-sm">
+<div class="flex items-center gap-space-md">
+<span class="font-title-md text-title-md font-semibold text-on-surface">CloudLedger</span>
+<nav aria-label="Mobile Navigation" class="flex items-center gap-space-sm">
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface px-space-xs py-1" href="#">Overview</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant hover:text-on-surface px-space-xs py-1" href="#">Budgets</a>
+<a aria-current="page" class="font-label-lg text-label-lg text-primary font-semibold border-b-2 border-primary pb-1 px-space-xs" href="#">Alerts</a>
+</nav>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Notifications" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">notifications</span>
+</button>
+<button aria-label="Help" class="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]">help</span>
+</button>
+<img class="w-7 h-7 rounded-full object-cover border border-outline-variant" data-alt="Professional FinOps practitioner portrait avatar in a bright modern office setting with soft natural lighting, wearing smart-casual attire, conveying calm authority and financial expertise." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAx7KUPl9bPTnS8aSnQtR2BgiSzDwmtVLV5JAc8p52bXScvWiPR8scxRrMzUCSlFP9_OCP52zJhUlvzvZsxXg098uayaynADDkqAtLjM1qpZ4JmzPj3ukwdrRRlkBeY38xJoLfI1o-vQVA2Vm6Malx7tYWcX5YV01BjcXjxI5eil2X1IgDW_4Qr0ivWhw3y_Ug6nui1vAY2K9hFk4A03cPknJK96x0C3oorA9LxnFiEFSnJNQxQXelJvxpWf0kNUeU"/>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 min-w-0 px-space-md py-space-lg lg:px-margin lg:py-space-xl max-w-6xl mx-auto w-full flex flex-col gap-space-lg">
+<!-- Page Header -->
+<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-md text-headline-md text-on-surface">Budget alerts</h1>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md tabular-nums" id="header-unread-badge">
+          3 unread
+        </span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="inline-flex items-center gap-space-xs px-4 py-2 rounded-lg bg-surface-container-lowest border border-outline-variant font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors duration-150" id="mark-all-read-btn" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary">done_all</span>
+<span>Mark all as read</span>
+</button>
+</div>
+</div>
+<!-- Shared-Workspace Note -->
+<div class="flex items-start sm:items-center gap-space-sm px-space-md py-space-sm rounded-lg bg-surface-container-low border border-outline-variant text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px] text-primary shrink-0 mt-0.5 sm:mt-0">info</span>
+<p class="font-body-sm text-body-sm">
+        Read state is shared across your workspace; marking an alert as read updates it for all FinOps team members.
+      </p>
+</div>
+<!-- Filters Bar -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-md">
+<!-- Segmented Read/Unread Filter -->
+<div aria-label="Filter alerts by read status" class="inline-flex p-1 rounded-lg bg-surface-container border border-outline-variant self-start" role="group">
+<button class="filter-status-btn px-3 py-1.5 rounded-md font-label-md text-label-md bg-surface-container-lowest text-on-surface shadow-sm transition-colors duration-150" data-filter-status="all" type="button">
+          All
+        </button>
+<button class="filter-status-btn px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-filter-status="unread" type="button">
+          Unread (<span class="tabular-nums" id="filter-unread-count">3</span>)
+        </button>
+<button class="filter-status-btn px-3 py-1.5 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors duration-150" data-filter-status="read" type="button">
+          Read
+        </button>
+</div>
+<!-- Budget Filter Dropdown -->
+<div class="flex items-center gap-space-sm">
+<label class="font-label-md text-label-md text-on-surface-variant" for="budget-filter">Budget:</label>
+<select class="rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-body-md text-body-md py-1.5 pl-3 pr-8 focus:border-primary focus:ring-primary/20" id="budget-filter">
+<option value="all">All budgets</option>
+<option value="AWS Prod Core">AWS Prod Core</option>
+<option value="Data Platform BigQuery">Data Platform BigQuery</option>
+<option value="ML Inference GPU">ML Inference GPU</option>
+</select>
+</div>
+</div>
+<!-- Chronological Alert List -->
+<section aria-label="Chronological Budget Alerts" class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="divide-y divide-outline-variant" id="alert-list">
+<!-- Alert Row 1 (Unread - 100% Exceeded) -->
+<article class="alert-row flex flex-col lg:flex-row lg:items-center justify-between gap-space-md px-space-md py-space-md hover:bg-surface-container-low/60 transition-colors duration-150" data-budget="ML Inference GPU" data-status="unread">
+<div class="flex items-start gap-space-sm min-w-0 flex-1">
+<span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1.5" title="Unread alert"></span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">ML Inference GPU</span>
+<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md tabular-nums">2025-02</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">100% Exceeded</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Observed MTD spend crossed 100% threshold during 2025-02-22 08:00 UTC evaluation.
+              </p>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between lg:justify-end gap-space-lg pl-5 lg:pl-0 shrink-0">
+<div class="flex flex-col items-start lg:items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Observed / Limit</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-body-md text-body-md font-semibold text-on-surface tabular-nums">$32,410.85 / $32,000.00</span>
+<span class="font-label-md text-label-md text-error tabular-nums font-semibold">101.28%</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="mark-read-btn px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+                Mark as read
+              </button>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-primary hover:underline" href="#">
+                View budget
+              </a>
+</div>
+</div>
+</article>
+<!-- Alert Row 2 (Unread - 80% Warning) -->
+<article class="alert-row flex flex-col lg:flex-row lg:items-center justify-between gap-space-md px-space-md py-space-md hover:bg-surface-container-low/60 transition-colors duration-150" data-budget="AWS Prod Core" data-status="unread">
+<div class="flex items-start gap-space-sm min-w-0 flex-1">
+<span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1.5" title="Unread alert"></span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">AWS Prod Core</span>
+<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md tabular-nums">2025-02</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">80% Warning</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Observed MTD spend crossed 80% threshold during 2025-02-21 14:00 UTC evaluation.
+              </p>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between lg:justify-end gap-space-lg pl-5 lg:pl-0 shrink-0">
+<div class="flex flex-col items-start lg:items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Observed / Limit</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-body-md text-body-md font-semibold text-on-surface tabular-nums">$44,180.20 / $55,000.00</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums font-semibold">80.33%</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="mark-read-btn px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+                Mark as read
+              </button>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-primary hover:underline" href="#">
+                View budget
+              </a>
+</div>
+</div>
+</article>
+<!-- Alert Row 3 (Unread - 80% Warning) -->
+<article class="alert-row flex flex-col lg:flex-row lg:items-center justify-between gap-space-md px-space-md py-space-md hover:bg-surface-container-low/60 transition-colors duration-150" data-budget="Data Platform BigQuery" data-status="unread">
+<div class="flex items-start gap-space-sm min-w-0 flex-1">
+<span class="unread-dot w-2.5 h-2.5 rounded-full bg-primary-container shrink-0 mt-1.5" title="Unread alert"></span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">Data Platform BigQuery</span>
+<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md tabular-nums">2025-02</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-md text-label-md">80% Warning</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Observed MTD spend crossed 80% threshold during 2025-02-20 06:00 UTC evaluation.
+              </p>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between lg:justify-end gap-space-lg pl-5 lg:pl-0 shrink-0">
+<div class="flex flex-col items-start lg:items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Observed / Limit</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-body-md text-body-md font-semibold text-on-surface tabular-nums">$14,620.00 / $18,000.00</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums font-semibold">81.22%</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="mark-read-btn px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-on-surface hover:bg-surface-container-low transition-colors duration-150" type="button">
+                Mark as read
+              </button>
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-primary hover:underline" href="#">
+                View budget
+              </a>
+</div>
+</div>
+</article>
+<!-- Alert Row 4 (Read - 50% Notice) -->
+<article class="alert-row flex flex-col lg:flex-row lg:items-center justify-between gap-space-md px-space-md py-space-md hover:bg-surface-container-low/60 transition-colors duration-150" data-budget="AWS Prod Core" data-status="read">
+<div class="flex items-start gap-space-sm min-w-0 flex-1">
+<span aria-hidden="true" class="unread-dot w-2.5 h-2.5 rounded-full bg-transparent shrink-0 mt-1.5"></span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">AWS Prod Core</span>
+<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md tabular-nums">2025-02</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">50% Notice</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Observed MTD spend crossed 50% threshold during 2025-02-14 02:00 UTC evaluation.
+              </p>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between lg:justify-end gap-space-lg pl-5 lg:pl-0 shrink-0">
+<div class="flex flex-col items-start lg:items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Observed / Limit</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-body-md text-body-md font-semibold text-on-surface tabular-nums">$27,890.50 / $55,000.00</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums font-semibold">50.71%</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-primary hover:underline" href="#">
+                View budget
+              </a>
+</div>
+</div>
+</article>
+<!-- Alert Row 5 (Read - 50% Notice) -->
+<article class="alert-row flex flex-col lg:flex-row lg:items-center justify-between gap-space-md px-space-md py-space-md hover:bg-surface-container-low/60 transition-colors duration-150" data-budget="ML Inference GPU" data-status="read">
+<div class="flex items-start gap-space-sm min-w-0 flex-1">
+<span aria-hidden="true" class="unread-dot w-2.5 h-2.5 rounded-full bg-transparent shrink-0 mt-1.5"></span>
+<div class="flex flex-col gap-1 min-w-0">
+<div class="flex flex-wrap items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">ML Inference GPU</span>
+<span class="font-label-md text-label-md text-on-surface-variant bg-surface-container px-2 py-0.5 rounded-md tabular-nums">2025-02</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-md text-label-md">50% Notice</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                Observed MTD spend crossed 50% threshold during 2025-02-11 18:00 UTC evaluation.
+              </p>
+</div>
+</div>
+<div class="flex flex-wrap items-center justify-between lg:justify-end gap-space-lg pl-5 lg:pl-0 shrink-0">
+<div class="flex flex-col items-start lg:items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase">Observed / Limit</span>
+<div class="flex items-baseline gap-space-sm">
+<span class="font-body-md text-body-md font-semibold text-on-surface tabular-nums">$16,240.00 / $32,000.00</span>
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums font-semibold">50.75%</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<a class="px-3 py-1.5 rounded-lg font-label-md text-label-md text-primary hover:underline" href="#">
+                View budget
+              </a>
+</div>
+</div>
+</article>
+</div>
+<!-- Empty State (Hidden by default) -->
+<div class="hidden px-space-md py-space-xl text-center" id="empty-state">
+<p class="font-body-md text-body-md text-on-surface-variant">No budget alerts match the selected filters.</p>
+</div>
+</section>
+<!-- Footer Note -->
+<footer class="pt-space-sm">
+<p class="font-body-sm text-body-sm text-outline">
+        Illustrative design reference figures only; runtime uses backend API data.
+      </p>
+</footer>
+</main>
+<script>
+    (function () {
+      let currentStatusFilter = 'all';
+      let currentBudgetFilter = 'all';
+
+      const statusButtons = document.querySelectorAll('.filter-status-btn');
+      const budgetSelect = document.getElementById('budget-filter');
+      const alertRows = document.querySelectorAll('.alert-row');
+      const emptyState = document.getElementById('empty-state');
+      const markAllBtn = document.getElementById('mark-all-read-btn');
+
+      const headerUnreadBadge = document.getElementById('header-unread-badge');
+      const sidebarUnreadBadge = document.getElementById('sidebar-unread-badge');
+      const filterUnreadCount = document.getElementById('filter-unread-count');
+
+      function updateUnreadCounts() {
+        const unreadCount = document.querySelectorAll('.alert-row[data-status="unread"]').length;
+        headerUnreadBadge.textContent = unreadCount + ' unread';
+        sidebarUnreadBadge.textContent = unreadCount;
+        filterUnreadCount.textContent = unreadCount;
+
+        if (unreadCount === 0) {
+          sidebarUnreadBadge.classList.add('hidden');
+        } else {
+          sidebarUnreadBadge.classList.remove('hidden');
+        }
+      }
+
+      function applyFilters() {
+        let visibleCount = 0;
+        alertRows.forEach((row) => {
+          const status = row.getAttribute('data-status');
+          const budget = row.getAttribute('data-budget');
+          const matchesStatus = currentStatusFilter === 'all' || status === currentStatusFilter;
+          const matchesBudget = currentBudgetFilter === 'all' || budget === currentBudgetFilter;
+
+          if (matchesStatus && matchesBudget) {
+            row.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            row.classList.add('hidden');
+          }
+        });
+
+        if (visibleCount === 0) {
+          emptyState.classList.remove('hidden');
+        } else {
+          emptyState.classList.add('hidden');
+        }
+      }
+
+      function markRowAsRead(row) {
+        row.setAttribute('data-status', 'read');
+        const dot = row.querySelector('.unread-dot');
+        if (dot) {
+          dot.classList.remove('bg-primary-container');
+          dot.classList.add('bg-transparent');
+          dot.removeAttribute('title');
+        }
+        const btn = row.querySelector('.mark-read-btn');
+        if (btn) {
+          btn.remove();
+        }
+      }
+
+      statusButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          currentStatusFilter = btn.getAttribute('data-filter-status');
+          statusButtons.forEach((b) => {
+            b.classList.remove('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.classList.add('bg-surface-container-lowest', 'text-on-surface', 'shadow-sm');
+          btn.classList.remove('text-on-surface-variant');
+          applyFilters();
+        });
+      });
+
+      budgetSelect.addEventListener('change', (e) => {
+        currentBudgetFilter = e.target.value;
+        applyFilters();
+      });
+
+      document.querySelectorAll('.mark-read-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          const row = e.target.closest('.alert-row');
+          if (row) {
+            markRowAsRead(row);
+            updateUnreadCounts();
+            applyFilters();
+          }
+        });
+      });
+
+      markAllBtn.addEventListener('click', () => {
+        document.querySelectorAll('.alert-row[data-status="unread"]').forEach((row) => {
+          markRowAsRead(row);
+        });
+        updateUnreadCounts();
+        applyFilters();
+      });
+    })();
+  </script>
+</body></html>

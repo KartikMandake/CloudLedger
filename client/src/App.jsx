@@ -10,6 +10,10 @@ import ControlRoomLayout from './layouts/ControlRoomLayout.jsx';
 const CloudAccountsPage = lazy(() => import('./pages/CloudAccountsPage.jsx'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'));
 const ForecastPage = lazy(() => import('./pages/ForecastPage.jsx'));
+const BudgetsPage = lazy(() => import('./pages/BudgetsPage.jsx'));
+const BudgetFormPage = lazy(() => import('./pages/BudgetFormPage.jsx'));
+const BudgetDetailPage = lazy(() => import('./pages/BudgetDetailPage.jsx'));
+const BudgetAlertsPage = lazy(() => import('./pages/BudgetAlertsPage.jsx'));
 const AddCloudAccountPage = lazy(
   () => import('./pages/AddCloudAccountPage.jsx'),
 );
@@ -37,6 +41,11 @@ export default function App() {
               element={<AnalyticsPage investigation />}
             />
             <Route path="/forecast" element={<ForecastPage />} />
+            <Route path="/budgets" element={<BudgetsPage />} />
+            <Route path="/budgets/new" element={<BudgetFormPage />} />
+            <Route path="/budgets/:id" element={<BudgetDetailPage />} />
+            <Route path="/budgets/:id/edit" element={<BudgetFormPage edit />} />
+            <Route path="/alerts" element={<BudgetAlertsPage />} />
             <Route path="/cloud-accounts" element={<CloudAccountsPage />} />
             <Route
               path="/cloud-accounts/new"

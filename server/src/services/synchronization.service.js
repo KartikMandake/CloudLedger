@@ -5,6 +5,7 @@ import { CostRecord } from '../models/cost-record.model.js';
 import { SyncLog } from '../models/sync-log.model.js';
 import { requireAccount } from './cloud-account.service.js';
 import { providerAdapters } from './providers/index.js';
+import { evaluateWorkspaceBudgetsSafe } from './budget-evaluation.service.js';
 import { AppError } from '../utils/app-error.js';
 
 export const LEASE_MS = 5 * 60 * 1000;
@@ -214,6 +215,7 @@ export async function synchronize({
         recordsSkipped: result.recordsSkipped,
       }),
     );
+    await evaluateWorkspaceBudgetsSafe(workspaceId, { reason: syncType });
     return result;
   } catch (error) {
     const safeMessage =

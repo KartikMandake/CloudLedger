@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Cloud,
@@ -9,8 +9,11 @@ import {
   LogOut,
   ChartNoAxesCombined,
   TrendingUp,
+  Wallet,
+  Bell,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.js';
+import { apiRequest } from '../services/api.js';
 
 const links = [
   ['/dashboard', 'Overview', LayoutGrid],
@@ -19,13 +22,45 @@ const links = [
   ['/sync-history', 'Sync history', History],
   ['/analytics', 'Cost explorer', ChartNoAxesCombined],
   ['/forecast', 'Forecast', TrendingUp],
+  ['/budgets', 'Budgets', Wallet],
+  ['/alerts', 'Alerts', Bell],
 ];
 export default function ControlRoomLayout() {
   const { user, workspace, logout } = useAuth();
   const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
   const navigate = useNavigate();
+
+  useEffect(() => {
+    let active = true;
+    const controller = new AbortController();
+    const fetchCount = async () => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const data = await apiRequest('/budget-alerts/unread-count', {
+          signal: controller.signal,
+        });
+        if (active && typeof data?.unreadCount === 'number') {
+          setUnreadCount(data.unreadCount);
+        }
+      } catch {
+        // Keep previous count silently; page-level queries display errors.
+      }
+    };
+    fetchCount();
+    const timer = setInterval(fetchCount, 30000);
+    window.addEventListener('cloudledger:alerts-updated', fetchCount);
+    document.addEventListener('visibilitychange', fetchCount);
+    return () => {
+      active = false;
+      controller.abort();
+      clearInterval(timer);
+      window.removeEventListener('cloudledger:alerts-updated', fetchCount);
+      document.removeEventListener('visibilitychange', fetchCount);
+    };
+  }, []);
   const signOut = async () => {
     setPending(true);
     try {
@@ -73,7 +108,15 @@ export default function ControlRoomLayout() {
               }
             >
               <Icon size={18} />
-              {label}
+              <span className="flex-1">{label}</span>
+              {path === '/alerts' && unreadCount > 0 && (
+                <span
+                  aria-label={`${unreadCount} unread alerts`}
+                  className="rounded-full bg-mint px-2 py-0.5 font-mono text-[10px] font-semibold text-ink"
+                >
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>

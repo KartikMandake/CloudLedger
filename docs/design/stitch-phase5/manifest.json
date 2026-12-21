@@ -1,0 +1,45 @@
+{
+  "projectId": "12773561631562897055",
+  "screens": [
+    {
+      "label": "budgets-workspace",
+      "name": "projects/12773561631562897055/screens/984d92e663ad4fce8999c6c4caf739c7",
+      "title": "CloudLedger — Budget Management Workspace",
+      "id": "984d92e663ad4fce8999c6c4caf739c7",
+      "html": "projects/12773561631562897055/files/a10463e2b7964aed80d325724e2a7f02",
+      "screenshot": "projects/12773561631562897055/files/1c98a1510783487a97efadfdfc98433c",
+      "width": "2560",
+      "height": "2048"
+    },
+    {
+      "label": "budget-alerts",
+      "name": "projects/12773561631562897055/screens/164b80cd97a64a7eb6dbc9644346851a",
+      "title": "CloudLedger — Budget Alert Center",
+      "id": "164b80cd97a64a7eb6dbc9644346851a",
+      "html": "projects/12773561631562897055/files/c11dcf48536141b69245f346e0d28344",
+      "screenshot": "projects/12773561631562897055/files/d08ed0feab6748e3a4b2115f32800583",
+      "width": "2560",
+      "height": "2048"
+    },
+    {
+      "label": "budget-detail",
+      "name": "projects/12773561631562897055/screens/a75eae9f4e7d45e1875409ad4ea1998a",
+      "title": "CloudLedger — Budget Detail & History",
+      "id": "a75eae9f4e7d45e1875409ad4ea1998a",
+      "html": "projects/12773561631562897055/files/abd258f6a56e48af85a98f5a17153f3a",
+      "screenshot": "projects/12773561631562897055/files/6c22ad30f9ad45e5b7914924b2d4c223",
+      "width": "2560",
+      "height": "2272"
+    },
+    {
+      "label": "budget-form",
+      "name": "projects/12773561631562897055/screens/1e852da2b3584a399d2dc52591f0961d",
+      "title": "CloudLedger — Create / Edit Budget",
+      "id": "1e852da2b3584a399d2dc52591f0961d",
+      "html": "projects/12773561631562897055/files/e69242f0a4bb49279e1a11bafc2be65b",
+      "screenshot": "projects/12773561631562897055/files/fff0d7af5d244c86a771464e10269106",
+      "width": "2560",
+      "height": "2864"
+    }
+  ]
+}

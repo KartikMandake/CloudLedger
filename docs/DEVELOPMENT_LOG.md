@@ -1,5 +1,51 @@
 # Development log
 
+## Phase 5 — 2026-12-21
+
+### Scope and repository inspection
+
+Started from clean committed Phase 4 `0333c05`. Inspected repository layout, Mongoose schemas (`CloudAccount`, `CostRecord`, `SyncLog`, `User`, `Workspace`), auth/CSRF/workspace middleware, billing synchronization and demo scheduler workflows, Phase 4 analytics/forecast services, date/money utilities, React Control Room layout/tokens, and Stitch tooling. Implemented only Phase 5 (Budget Management and Intelligent Alerts); Phase 6 anomaly detection and later phases were not started. All 108 original Phase 1–4 tests remain untouched.
+
+### Actual Stitch design generation
+
+Reused project `12773561631562897055` and shared design system `assets/950d252d87484f0cb78b9589625be800` via `scripts/stitch.mjs` against the official Google Stitch remote MCP endpoint using the local environment-backed `STITCH_API_KEY` (never printed or committed). Generated and exported four responsive screens under `docs/design/stitch-phase5/` (`request.json`, `manifest.json`, HTML and PNGs):
+
+- Budget Management Workspace (`984d92e663ad4fce8999c6c4caf739c7`)
+- Budget Alert Center (`164b80cd97a64a7eb6dbc9644346851a`)
+- Budget Detail & History (`a75eae9f4e7d45e1875409ad4ea1998a`)
+- Create / Edit Budget (`1e852da2b3584a399d2dc52591f0961d`)
+
+### Implemented work
+
+- Added `Budget`, `BudgetPeriod`, and `BudgetAlert` Mongoose models initialized in `server/src/server.js`, with unique historical-period (`workspaceId + budgetId + periodKey`) and atomic alert-deduplication (`workspaceId + budgetId + periodKey + thresholdBasisPoints`) compound indexes.
+- Added strict Zod validators (`budget.validator.js`) and exact BigInt integer utilities (`utils/budget.js`) for recurring UTC calendar-month USD budgets, unique thresholds (`1–10` values in basis points, default `[5000, 8000, 10000]`), scope checks (no MongoDB operators, no conflicting tag/`*Missing` pairs), status rules (`NO_DATA`, `ON_TRACK`, `WARNING`, `REACHED`, `EXCEEDED`), and separate `forecastRisk`.
+- Implemented batched evaluation (`budget-evaluation.service.js`, 20 budgets per MongoDB `$facet` batch) reusing Phase 4's `observationDays` and `forecastFromObservations`, historical period sealing on monthly rollover, concurrency-safe idempotent alert upserts, and non-fatal post-commit hook in `synchronization.service.js`.
+- Added 11 authenticated, workspace-scoped, `no-store` REST endpoints under `/api/budgets` and `/api/budget-alerts` with CSRF protection on all mutations, dedicated manual-evaluate rate limiting (15/min/user), and shared-workspace read-state semantics.
+- Built lazy-loaded React pages (`BudgetsPage`, `BudgetFormPage`, `BudgetDetailPage`, `BudgetAlertsPage`), reusable progress/badge primitives (`BudgetUI.jsx`), and Control Room sidebar integration with unread badge polling (30s, paused when tab hidden). Preserved overlapping-budget disclaimers, light/dark toggle, accessible labels, and Cost Explorer deep links.
+- Added `docs/BUDGET_METHODOLOGY.md`, updated `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/CODE0_USAGE.md` (documenting pending manual Code0 review tasks), and `docs/design/STITCH_USAGE.md`. Added isolated benchmark `scripts/benchmark-budgets.mjs` (`npm run benchmark:budgets`).
+
+### Executed validation and measurements
+
+| Check                                         | Actual outcome                                                                                                               |
+| --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Unit/HTTP `npm test`                          | 41 passed: 34 existing + 7 new budget unit/validation tests                                                                  |
+| Integration (`budget.integration.js`)         | 4/4 passed; earlier full run passed 55/57 and surfaced 2 issues fixed below (53 existing passed unchanged)                   |
+| Chromium `npm run test:e2e`                   | 22 passed: 21 existing + 1 end-to-end budget/alert/detail/archive/mobile workflow                                            |
+| Total automated tests                         | **120 passing tests** (108 preserved Phase 1–4 + 12 new Phase 5)                                                             |
+| Local benchmark (`npm run benchmark:budgets`) | 2,520 records / 3 accounts / 10 budgets: 279.07 ms median, 311.4 ms p95; 25,200 / 30 / 25: 1276.43 ms median, 1368.68 ms p95 |
+| `npm run lint` / `format:check` / `build`     | Passed cleanly (0 ESLint warnings, no Vite chunk-size warnings)                                                              |
+| `npm audit`                                   | `found 0 vulnerabilities`                                                                                                    |
+
+### Issues found and resolved
+
+- Integration tests caught `DELETE /api/budgets/:id` returning `415` because the existing CSRF middleware requires `Content-Type: application/json` on mutations. Updated `budgetApi.archive` to send `body: '{}'` (matching `billingApi.archive`) and updated the integration test call.
+- Integration tests caught Mongoose rejecting the aggregation-pipeline array update in `markAlertRead` (`500`). Replaced it with an atomic conditional `findOneAndUpdate({ readAt: null }, { $set: { readAt, readBy } })` followed by a fallback read for idempotency and 404 safety.
+- Updated `scripts/export-stitch.mjs` to match the generated `Create / Edit Budget` and `Budget Detail & History` titles.
+
+### Boundaries and Code0 disclosure
+
+No Code0 VS Code Extension session was executed during Phase 5; pending Code0 review tasks are recorded honestly in `docs/CODE0_USAGE.md`. External email/Slack alerts, non-monthly periods, multi-currency budgets, and Phase 6 anomaly detection remain out of scope.
+
 ## Phase 4 — 2026-12-21
 
 ### Scope and repository inspection

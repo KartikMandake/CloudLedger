@@ -1,4 +1,4 @@
-﻿# Architecture
+# Architecture
 
 ## Implemented scope
 
@@ -227,3 +227,19 @@ Forecasting is isolated behind `forecastFromObservations(result, scope)` so late
 Frontend `AnalyticsPage` has workspace and investigation modes and `ForecastPage` renders actual/estimate data plus methodology. Reusable controls and chart primitives preserve existing Control Room tokens, scoped light/dark compatibility, accessible labels and narrow-screen sizing. Filters live in URL parameters; the existing query hook aborts obsolete requests. All financial values come from the API; charts perform only display geometry. Export uses authenticated fetch with explicit error feedback.
 
 The complete methodology, response semantics, query/export bounds, independent examples and actual execution-plan/latency results are in [ANALYTICS_METHODOLOGY.md](ANALYTICS_METHODOLOGY.md). Existing workspace/account/date indexes served both the 2,520-row demo and 63,000-row generated benchmark. No cache, materialized aggregation or production throughput claim is introduced.
+
+## Phase 5 budget management and alerts architecture
+
+Phase 5 introduces three workspace-scoped Mongoose models initialized alongside existing models in `server/src/server.js`:
+
+| Model          | Purpose                                                                                                                                    | Key indexes                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------- |
+| `Budget`       | Recurring monthly USD budget definition, strict plain `scope`, `thresholdsBps`, `startMonth`, `archivedAt` lifecycle flag, `createdBy`.    | `{ workspaceId: 1, archivedAt: 1, createdAt: -1, _id: -1 }`, `{ workspaceId: 1, startMonth: 1, archivedAt: 1 }` |
+| `BudgetPeriod` | Historical monthly snapshot preserving configured `name`, `amountMinor`, `scope`, `thresholdsBps`, metrics, forecast risk, and `closedAt`. | Unique `{ workspaceId: 1, budgetId: 1, periodKey: 1 }`, `{ workspaceId: 1, periodKey: -1, updatedAt: -1 }`      |
+| `BudgetAlert`  | Immutable threshold-crossing events with trigger-time spend/limit/utilization, message, and shared-workspace `readAt`/`readBy`.            | Unique `{ workspaceId: 1, budgetId: 1, periodKey: 1, thresholdBasisPoints: 1 }`, unread & budget indexes        |
+
+`services/budget-evaluation.service.js` evaluates active budgets in bounded batches (`20` budgets per MongoDB `$facet` aggregation) directly over `CostRecord`, reusing Phase 4's `observationDays` and `forecastFromObservations` without internal HTTP calls or raw-record loading. Exact BigInt integer arithmetic evaluates thresholds and statuses (`NO_DATA`, `ON_TRACK`, `WARNING`, `REACHED`, `EXCEEDED`), keeping `forecastRisk` (`ON_TRACK`, `PROJECTED_EXCEEDED`, `UNAVAILABLE`) strictly separate.
+
+Alert creation uses atomic `updateOne(..., { $setOnInsert }, { upsert: true })` backed by the unique index so concurrent evaluations, restarts, demo re-initializations, sync retries, and duplicate CSV uploads cannot create duplicate notifications.
+
+`synchronization.service.js` triggers `evaluateWorkspaceBudgetsSafe(workspaceId, { reason: syncType })` immediately after billing transactions commit (covering manual demo sync, scheduled demo sync, `initializeDemo`, and CSV imports). Evaluation failures are logged cleanly as structured JSON and never mark committed billing syncs as failed. See [BUDGET_METHODOLOGY.md](BUDGET_METHODOLOGY.md).

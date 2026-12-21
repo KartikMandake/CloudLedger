@@ -92,3 +92,18 @@ The implementation adopts the data-rich filter ribbon, financial summary strip, 
 Runtime adaptations are explicit: design sample figures and fake ledger/live states are replaced by server results; forecasts require real coverage; unsupported confidence/causation claims are absent; the forecast reference does not claim a full per-account forecast table or prior-month projected trajectory that the API does not compute. The existing CloudLedger cloud mark and account/session footer remain. Shared component layouts provide investigation mode without duplicating financial logic. Exact-match text inputs support high-cardinality dimensions; Unallocated and account filters are also reachable through grouping/drilldown. There is no design-only state simulator.
 
 Chromium workflows produced `analytics-investigation-dark.png`, `forecast.png` and `analytics-mobile.png` under ignored `test-results/`; these were inspected against the actual source designs. Tests exercise backend-authoritative values, filters, drilldown, CSV, session refresh, charts, theme controls, mobile overflow and error states. This is implementation-reference acceptance under the user's delegated design task, not a claim of separate user visual approval or exact pixel equivalence. No app deployment or Code0 extension use occurred.
+
+## Phase 5 — actual budget & alert design generation
+
+On 2026-12-21, one successful `generate_screen_from_text` call via `scripts/stitch.mjs` against the official Stitch remote MCP endpoint reused project `12773561631562897055` and shared design system `assets/950d252d87484f0cb78b9589625be800`, using the local environment-backed `STITCH_API_KEY` (never printed or committed).
+
+| Screen                                    | Actual ID                          | Exported source                                |
+| ----------------------------------------- | ---------------------------------- | ---------------------------------------------- |
+| CloudLedger — Budget Management Workspace | `984d92e663ad4fce8999c6c4caf739c7` | `stitch-phase5/budgets-workspace.html`, `.png` |
+| CloudLedger — Budget Alert Center         | `164b80cd97a64a7eb6dbc9644346851a` | `stitch-phase5/budget-alerts.html`, `.png`     |
+| CloudLedger — Budget Detail & History     | `a75eae9f4e7d45e1875409ad4ea1998a` | `stitch-phase5/budget-detail.html`, `.png`     |
+| CloudLedger — Create / Edit Budget        | `1e852da2b3584a399d2dc52591f0961d` | `stitch-phase5/budget-form.html`, `.png`       |
+
+All four HTML and PNG assets were downloaded via MCP `download_file` and mapped by screen title using `scripts/export-stitch.mjs`. `stitch-phase5/request.json` preserves the nonsecret request and `manifest.json` records actual IDs and dimensions. Raw exports are excluded from formatting in `.prettierignore`.
+
+Runtime React pages (`BudgetsPage`, `BudgetFormPage`, `BudgetDetailPage`, `BudgetAlertsPage`) and `ControlRoomLayout` (with Budgets & Alerts navigation plus unread badge polling) adapt the layouts using the existing theme tokens, Inter typography, tabular USD display, accessible progress bars, keyboard-friendly forms, and light/dark compatibility. Sample design figures are replaced exclusively by live backend API responses. No Code0 extension usage occurred.

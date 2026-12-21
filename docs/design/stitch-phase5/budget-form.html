@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger — Create budget</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "tertiary-fixed-dim": "#b3cbd0",
+            "secondary-fixed-dim": "#93d4b8",
+            "on-primary-container": "#d5fff5",
+            "primary-fixed-dim": "#78d7c5",
+            "primary-fixed": "#95f4e1",
+            "on-error": "#ffffff",
+            "on-surface": "#191c1b",
+            "surface-bright": "#f9faf7",
+            "tertiary-container": "#5f7579",
+            "on-secondary-fixed": "#002116",
+            "primary-container": "#087f70",
+            "surface-container-low": "#f3f4f1",
+            "background": "#f9faf7",
+            "on-tertiary-container": "#e6faff",
+            "error": "#ba1a1a",
+            "surface-container-lowest": "#ffffff",
+            "on-secondary": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "on-background": "#191c1b",
+            "on-primary-fixed": "#00201b",
+            "surface-container": "#edeeeb",
+            "surface-dim": "#d9dad8",
+            "outline": "#6e7a76",
+            "tertiary-fixed": "#cfe7ec",
+            "error-container": "#ffdad6",
+            "on-tertiary-fixed": "#081f23",
+            "secondary-container": "#abeed0",
+            "on-surface-variant": "#3e4946",
+            "inverse-on-surface": "#f0f1ee",
+            "secondary-fixed": "#aef0d3",
+            "on-primary": "#ffffff",
+            "tertiary": "#465c61",
+            "on-secondary-fixed-variant": "#06513c",
+            "inverse-primary": "#78d7c5",
+            "on-secondary-container": "#2d6e57",
+            "on-tertiary": "#ffffff",
+            "secondary": "#286952",
+            "on-primary-fixed-variant": "#005046",
+            "surface-container-high": "#e7e8e6",
+            "outline-variant": "#bdc9c5",
+            "surface": "#f9faf7",
+            "inverse-surface": "#2e312f",
+            "primary": "#006458",
+            "surface-variant": "#e2e3e0",
+            "on-error-container": "#93000a",
+            "surface-container-highest": "#e2e3e0",
+            "surface-tint": "#006b5e"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-lg": "1.5rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-sm": "0.5rem",
+            "space-xs": "0.25rem",
+            "space-md": "1rem"
+          },
+          "fontFamily": {
+            "body-lg": ["Inter"],
+            "body-md": ["Inter"],
+            "title-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "label-sm": ["Inter"],
+            "headline-lg-mobile": ["Inter"]
+          },
+          "fontSize": {
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col lg:flex-row">
+<!-- Desktop SideNavBar -->
+<aside class="bg-inverse-surface dark:bg-surface-container-low border-r border-outline-variant dark:border-outline-variant hidden lg:flex flex-col justify-between h-screen w-64 px-space-md py-space-lg sticky top-0 shrink-0">
+<div class="flex flex-col gap-space-lg">
+<!-- Brand Header -->
+<div class="flex items-center gap-space-sm px-space-sm">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shrink-0">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md font-semibold text-inverse-on-surface dark:text-on-surface">CloudLedger</span>
+<span class="font-label-sm text-label-sm text-outline-variant">FinOps Control Room</span>
+</div>
+</div>
+<!-- Primary Navigation -->
+<nav aria-label="Primary" class="flex flex-col gap-space-xs">
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="cloud_queue">cloud_queue</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>Sync history</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+<span>Cost explorer</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="trending_up">trending_up</span>
+<span>Forecast</span>
+</a>
+<a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-primary dark:text-primary font-semibold bg-on-surface-variant/30 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet" data-weight="fill" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+<span>Budgets</span>
+</a>
+<a class="flex items-center justify-between px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span>Alerts</span>
+</span>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm tabular-nums">3</span>
+</a>
+</nav>
+</div>
+<!-- Footer Navigation -->
+<div class="flex flex-col gap-space-xs pt-space-md border-t border-outline/30">
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span>Settings</span>
+</a>
+<a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg font-label-lg text-label-lg text-inverse-on-surface dark:text-on-surface-variant hover:bg-on-surface-variant dark:hover:bg-surface-container hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span>Help</span>
+</a>
+</div>
+</aside>
+<!-- Mobile TopNavBar -->
+<header class="bg-surface-container-lowest dark:bg-inverse-surface flex lg:hidden justify-between items-center w-full px-space-md py-space-sm shadow-sm sticky top-0 z-20">
+<div class="flex items-center gap-space-md">
+<span class="font-title-md text-title-md font-bold tracking-tight text-on-surface dark:text-inverse-on-surface">CloudLedger</span>
+<nav aria-label="Mobile Navigation" class="hidden sm:flex items-center gap-space-md">
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-inverse-on-surface hover:text-on-surface transition-colors duration-150" href="#">Overview</a>
+<a aria-current="page" class="font-label-lg text-label-lg text-primary dark:text-inverse-primary font-semibold pb-1" href="#">Budgets</a>
+<a class="font-label-lg text-label-lg text-on-surface-variant dark:text-inverse-on-surface hover:text-on-surface transition-colors duration-150 flex items-center gap-1" href="#">
+<span>Alerts</span>
+<span class="px-1.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm tabular-nums">3</span>
+</a>
+</nav>
+</div>
+<div class="flex items-center gap-space-sm">
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150 relative" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button aria-label="Help" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+</button>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="flex-1 min-w-0 px-space-md md:px-space-lg lg:px-margin py-space-lg lg:py-space-xl max-w-7xl mx-auto w-full">
+<!-- Page Header -->
+<div class="mb-space-lg">
+<nav aria-label="Breadcrumb" class="flex items-center gap-space-xs font-label-md text-label-md text-outline mb-space-xs">
+<a class="hover:text-primary transition-colors" href="#">Budgets</a>
+<span>/</span>
+<span class="text-on-surface">Create budget</span>
+</nav>
+<h1 class="font-headline-md text-headline-md text-on-surface">Create budget</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-space-xs">Configure monthly USD spend guardrails and alert thresholds.</p>
+</div>
+<!-- Asymmetric Two-Column Layout -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+<!-- Left/Main Column (Structured Form) -->
+<form class="lg:col-span-8 flex flex-col gap-space-lg" id="budget-form" novalidate="">
+<!-- 1. General Details -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="border-b border-outline-variant pb-space-sm">
+<h2 class="font-title-md text-title-md text-on-surface">1. General Details</h2>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-label-lg text-on-surface" for="budget-name">Budget Name</label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15" id="budget-name" name="budgetName" placeholder="e.g. AWS Prod Core — Compute" type="text" value="AWS Prod Core — Compute"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface" for="budget-description">Description</label>
+<span class="font-label-sm text-label-sm text-outline">Optional</span>
+</div>
+<textarea class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15" id="budget-description" name="budgetDescription" placeholder="Add context for the FinOps team, cost center owners, or escalation contacts..." rows="3"></textarea>
+</div>
+</section>
+<!-- 2. Limit & Period -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="border-b border-outline-variant pb-space-sm">
+<h2 class="font-title-md text-title-md text-on-surface">2. Limit &amp; Period</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Monthly USD Limit -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-label-lg text-on-surface" for="monthly-limit">Monthly USD Limit</label>
+<div class="relative flex items-center">
+<span class="absolute left-3 font-body-md text-body-md text-outline select-none">$</span>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-7 pr-3 py-2 font-body-md text-body-md text-on-surface tabular-nums placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15" id="monthly-limit" inputmode="decimal" name="monthlyLimit" type="text" value="55,000.00"/>
+</div>
+<span class="font-body-sm text-body-sm text-outline">Evaluated against amortized net USD spend.</span>
+</div>
+<!-- Start Month (UTC YYYY-MM) -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-label-lg text-on-surface" for="start-month">Start Month (UTC YYYY-MM)</label>
+<input class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface tabular-nums placeholder:text-outline focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15" id="start-month" name="startMonth" placeholder="YYYY-MM" type="text" value="2025-02"/>
+<span class="font-body-sm text-body-sm text-outline" id="start-month-hint">Must be a valid UTC month YYYY-MM</span>
+</div>
+</div>
+</section>
+<!-- 3. Scope Selector -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="border-b border-outline-variant pb-space-sm">
+<h2 class="font-title-md text-title-md text-on-surface">3. Scope Selector</h2>
+</div>
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-lg text-label-lg text-on-surface">Scope Type</span>
+<div aria-label="Scope Type" class="grid grid-cols-2 sm:grid-cols-4 gap-space-sm" role="radiogroup">
+<label class="cursor-pointer">
+<input class="peer sr-only" name="scopeType" type="radio" value="Entire workspace"/>
+<div class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md text-center peer-checked:border-primary peer-checked:bg-secondary-container/40 peer-checked:text-primary peer-checked:font-semibold hover:bg-surface-container-low transition-colors">Entire workspace</div>
+</label>
+<label class="cursor-pointer">
+<input checked="" class="peer sr-only" name="scopeType" type="radio" value="Provider"/>
+<div class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md text-center peer-checked:border-primary peer-checked:bg-secondary-container/40 peer-checked:text-primary peer-checked:font-semibold hover:bg-surface-container-low transition-colors">Provider</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="scopeType" type="radio" value="Cloud account"/>
+<div class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md text-center peer-checked:border-primary peer-checked:bg-secondary-container/40 peer-checked:text-primary peer-checked:font-semibold hover:bg-surface-container-low transition-colors">Cloud account</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="scopeType" type="radio" value="Service"/>
+<div class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md text-center peer-checked:border-primary peer-checked:bg-secondary-container/40 peer-checked:text-primary peer-checked:font-semibold hover:bg-surface-container-low transition-colors">Service</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="scopeType" type="radio" value="Region"/>
+<div class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md text-center peer-checked:border-primary peer-checked:bg-secondary-container/40 peer-checked:text-primary peer-checked:font-semibold hover:bg-surface-container-low transition-colors">Region</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="scopeType" type="radio" value="Project"/>
+<div class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md text-center peer-checked:border-primary peer-checked:bg-secondary-container/40 peer-checked:text-primary peer-checked:font-semibold hover:bg-surface-container-low transition-colors">Project</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="scopeType" type="radio" value="Team"/>
+<div class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md text-center peer-checked:border-primary peer-checked:bg-secondary-container/40 peer-checked:text-primary peer-checked:font-semibold hover:bg-surface-container-low transition-colors">Team</div>
+</label>
+<label class="cursor-pointer">
+<input class="peer sr-only" name="scopeType" type="radio" value="Environment"/>
+<div class="px-3 py-2 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md text-center peer-checked:border-primary peer-checked:bg-secondary-container/40 peer-checked:text-primary peer-checked:font-semibold hover:bg-surface-container-low transition-colors">Environment</div>
+</label>
+</div>
+</div>
+<!-- Active Scope Value Dropdown -->
+<div class="flex flex-col gap-space-xs" id="scope-value-wrapper">
+<label class="font-label-lg text-label-lg text-on-surface" for="scope-value">Active Scope Value</label>
+<select class="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 font-body-md text-body-md text-on-surface focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15" id="scope-value" name="scopeValue">
+<option selected="" value="AWS">Provider: AWS</option>
+<option value="GCP">Provider: GCP</option>
+<option value="Azure">Provider: Azure</option>
+<option value="production">Environment: production</option>
+</select>
+</div>
+<!-- Unallocated Tag Option -->
+<div class="pt-space-xs border-t border-outline-variant/60">
+<label class="inline-flex items-center gap-space-sm cursor-pointer select-none">
+<input class="w-[18px] h-[18px] rounded border-outline-variant text-primary-container focus:ring-primary/20" id="include-unallocated" name="includeUnallocated" type="checkbox"/>
+<span class="font-body-md text-body-md text-on-surface">Include unallocated / untagged spend</span>
+</label>
+<p class="font-body-sm text-body-sm text-outline ml-7 mt-0.5">Unallocated tag option: captures shared or untagged infrastructure costs within this scope.</p>
+</div>
+</section>
+<!-- 4. Alert Thresholds -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="border-b border-outline-variant pb-space-sm flex items-center justify-between">
+<h2 class="font-title-md text-title-md text-on-surface">4. Alert Thresholds</h2>
+<span class="font-body-sm text-body-sm text-outline">Thresholds must be between 1% and 200%</span>
+</div>
+<div class="flex flex-col gap-space-sm" id="thresholds-list">
+<!-- Threshold Row 1 -->
+<div class="threshold-row flex items-center gap-space-sm">
+<div class="relative flex items-center w-36">
+<input class="threshold-input w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-3 pr-8 py-2 font-body-md text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15" max="200" min="1" type="number" value="50"/>
+<span class="absolute right-3 font-body-md text-body-md text-outline select-none">%</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex-1">Notify FinOps channel when actual spend reaches 50% of limit</span>
+<button aria-label="Remove threshold" class="remove-threshold p-2 rounded-lg text-outline hover:text-error hover:bg-error-container/30 transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<!-- Threshold Row 2 -->
+<div class="threshold-row flex items-center gap-space-sm">
+<div class="relative flex items-center w-36">
+<input class="threshold-input w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-3 pr-8 py-2 font-body-md text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15" max="200" min="1" type="number" value="80"/>
+<span class="absolute right-3 font-body-md text-body-md text-outline select-none">%</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex-1">Notify FinOps channel when actual spend reaches 80% of limit</span>
+<button aria-label="Remove threshold" class="remove-threshold p-2 rounded-lg text-outline hover:text-error hover:bg-error-container/30 transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+<!-- Threshold Row 3 -->
+<div class="threshold-row flex items-center gap-space-sm">
+<div class="relative flex items-center w-36">
+<input class="threshold-input w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-3 pr-8 py-2 font-body-md text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15" max="200" min="1" type="number" value="100"/>
+<span class="absolute right-3 font-body-md text-body-md text-outline select-none">%</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex-1">Notify FinOps channel when actual spend reaches 100% of limit</span>
+<button aria-label="Remove threshold" class="remove-threshold p-2 rounded-lg text-outline hover:text-error hover:bg-error-container/30 transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="delete">delete</span>
+</button>
+</div>
+</div>
+<p class="hidden font-body-sm text-body-sm text-error" id="threshold-error">Thresholds must be between 1% and 200%.</p>
+<div>
+<button class="inline-flex items-center gap-space-xs px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest font-label-md text-label-md text-primary hover:bg-surface-container-low transition-colors" id="add-threshold-btn" type="button">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span>+ Add threshold</span>
+</button>
+</div>
+</section>
+<!-- Form Actions -->
+<div class="flex items-center justify-end gap-space-sm pt-space-xs">
+<button class="px-4 py-2.5 rounded-lg border border-outline-variant bg-transparent font-label-lg text-label-lg text-on-surface hover:bg-surface-container-low transition-colors" type="button">Cancel</button>
+<button class="px-5 py-2.5 rounded-lg bg-primary-container font-label-lg text-label-lg text-on-primary hover:bg-primary transition-colors" type="submit">Save budget</button>
+</div>
+</form>
+<!-- Right Column (Compact Context Panel) -->
+<aside class="lg:col-span-4 flex flex-col gap-space-md sticky top-space-lg">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex items-center gap-space-sm border-b border-outline-variant pb-space-sm">
+<span class="material-symbols-outlined text-primary" data-icon="info">info</span>
+<h3 class="font-title-md text-title-md text-on-surface">Budget Evaluation Rules</h3>
+</div>
+<div class="flex flex-col gap-space-md">
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface mb-1">UTC Calendar Month Alignment</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">All budgets reset at 00:00 UTC on the first day of each calendar month. Partial-month pro-rating is not applied.</p>
+</div>
+<div>
+<h4 class="font-label-lg text-label-lg text-on-surface mb-1">Independent Scope Evaluation</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Each budget is evaluated independently against normalized billing line items. Overlapping scopes (e.g., Provider and Environment) do not deduct from one another.</p>
+</div>
+<div class="p-3 rounded-lg bg-surface-container-low border border-outline-variant/60">
+<span class="font-label-sm text-label-sm text-outline block mb-1">ILLUSTRATIVE DESIGN REFERENCE</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Threshold alerts trigger once per billing cycle per threshold level when ingested spend crosses the configured percentage.</p>
+</div>
+</div>
+</div>
+</aside>
+</div>
+</main>
+<script>
+    (function () {
+      const startMonthInput = document.getElementById('start-month');
+      const startMonthHint = document.getElementById('start-month-hint');
+      const scopeRadios = document.querySelectorAll('input[name="scopeType"]');
+      const scopeValueWrapper = document.getElementById('scope-value-wrapper');
+      const scopeValueSelect = document.getElementById('scope-value');
+      const thresholdsList = document.getElementById('thresholds-list');
+      const addThresholdBtn = document.getElementById('add-threshold-btn');
+      const thresholdError = document.getElementById('threshold-error');
+
+      // Start Month UTC YYYY-MM validation
+      startMonthInput.addEventListener('input', () => {
+        const valid = /^\d{4}-(0[1-9]|1[0-2])$/.test(startMonthInput.value.trim());
+        if (!valid) {
+          startMonthInput.classList.add('border-error');
+          startMonthHint.classList.remove('text-outline');
+          startMonthHint.classList.add('text-error');
+        } else {
+          startMonthInput.classList.remove('border-error');
+          startMonthHint.classList.remove('text-error');
+          startMonthHint.classList.add('text-outline');
+        }
+      });
+
+      // Scope Type dynamic dropdown options
+      const scopeOptionsMap = {
+        'Entire workspace': [],
+        'Provider': ['Provider: AWS', 'Provider: GCP', 'Provider: Azure'],
+        'Cloud account': ['Account: 1234-5678-9012 (Prod)', 'Account: 9876-5432-1098 (Core)'],
+        'Service': ['Service: Amazon EC2', 'Service: Amazon RDS', 'Service: Cloud Storage'],
+        'Region': ['Region: us-east-1', 'Region: eu-west-1', 'Region: ap-southeast-1'],
+        'Project': ['Project: core-platform', 'Project: data-pipeline'],
+        'Team': ['Team: Platform Engineering', 'Team: Data FinOps'],
+        'Environment': ['Environment: production', 'Environment: staging']
+      };
+
+      scopeRadios.forEach(radio => {
+        radio.addEventListener('change', (e) => {
+          const val = e.target.value;
+          const opts = scopeOptionsMap[val] || [];
+          if (opts.length === 0) {
+            scopeValueWrapper.classList.add('hidden');
+          } else {
+            scopeValueWrapper.classList.remove('hidden');
+            scopeValueSelect.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+          }
+        });
+      });
+
+      // Threshold validation
+      function validateThresholds() {
+        const inputs = thresholdsList.querySelectorAll('.threshold-input');
+        let allValid = true;
+        inputs.forEach(input => {
+          const num = Number(input.value);
+          if (isNaN(num) || num < 1 || num > 200) {
+            input.classList.add('border-error');
+            allValid = false;
+          } else {
+            input.classList.remove('border-error');
+          }
+        });
+        if (allValid) {
+          thresholdError.classList.add('hidden');
+        } else {
+          thresholdError.classList.remove('hidden');
+        }
+      }
+
+      thresholdsList.addEventListener('input', (e) => {
+        if (e.target.classList.contains('threshold-input')) {
+          validateThresholds();
+          const row = e.target.closest('.threshold-row');
+          const desc = row.querySelector('span.flex-1');
+          if (desc) {
+            desc.textContent = `Notify FinOps channel when actual spend reaches ${e.target.value || 0}% of limit`;
+          }
+        }
+      });
+
+      thresholdsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.remove-threshold');
+        if (btn && thresholdsList.querySelectorAll('.threshold-row').length > 1) {
+          btn.closest('.threshold-row').remove();
+          validateThresholds();
+        }
+      });
+
+      addThresholdBtn.addEventListener('click', () => {
+        const row = document.createElement('div');
+        row.className = 'threshold-row flex items-center gap-space-sm';
+        row.innerHTML = `
+          <div class="relative flex items-center w-36">
+            <input type="number" min="1" max="200" value="90" class="threshold-input w-full rounded-lg border border-outline-variant bg-surface-container-lowest pl-3 pr-8 py-2 font-body-md text-body-md text-on-surface tabular-nums focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/15">
+            <span class="absolute right-3 font-body-md text-body-md text-outline select-none">%</span>
+          </div>
+          <span class="font-body-sm text-body-sm text-on-surface-variant flex-1">Notify FinOps channel when actual spend reaches 90% of limit</span>
+          <button type="button" aria-label="Remove threshold" class="remove-threshold p-2 rounded-lg text-outline hover:text-error hover:bg-error-container/30 transition-colors">
+            <span class="material-symbols-outlined" data-icon="delete">delete</span>
+          </button>
+        `;
+        thresholdsList.appendChild(row);
+        validateThresholds();
+      });
+    })();
+  </script>
+</body></html>

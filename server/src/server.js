@@ -7,6 +7,9 @@ import { AuthSession } from './models/auth-session.model.js';
 import { CloudAccount } from './models/cloud-account.model.js';
 import { CostRecord } from './models/cost-record.model.js';
 import { SyncLog } from './models/sync-log.model.js';
+import { Budget } from './models/budget.model.js';
+import { BudgetPeriod } from './models/budget-period.model.js';
+import { BudgetAlert } from './models/budget-alert.model.js';
 import { startDemoScheduler } from './jobs/demo-sync.job.js';
 
 async function start() {
@@ -20,6 +23,9 @@ async function start() {
       CloudAccount.init(),
       CostRecord.init(),
       SyncLog.init(),
+      Budget.init(),
+      BudgetPeriod.init(),
+      BudgetAlert.init(),
     ]);
   } catch {
     throw new Error(

@@ -1,6 +1,6 @@
-﻿# CloudLedger
+# CloudLedger
 
-Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 4: cloud cost analytics and forecasting.** Secure authentication, workspace isolation, demo/CSV billing and synchronization remain available. Cost Explorer now analyzes the USD ledger with shared filters, breakdowns, comparisons and explainable month-end forecasts. Budgets, anomaly detection and optimization remain later phases.
+Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 5: budget management and intelligent alerts.** Secure authentication, workspace isolation, demo/CSV billing, cost analytics and forecasting remain available. Users can now define scoped monthly USD budgets, track actual vs. forecasted spend risk, preserve monthly historical snapshots, and receive deduplicated in-app threshold alerts. Anomaly detection and optimization remain later phases.
 
 ## Prerequisites and local setup
 
@@ -166,3 +166,14 @@ There is no email verification, password reset, MFA, workspace invitation/switch
 See [analytics methodology, examples and measured performance](docs/ANALYTICS_METHODOLOGY.md) and [API reference](docs/API.md). Actual Phase 4 Stitch PNG/HTML sources and manifest are in `docs/design/stitch-phase4/`. Runtime screens preserve the established theme and provide light/dark controls; design-only example figures and unsupported claims are not used.
 
 `npm run benchmark:analytics` creates isolated temporary local MongoDB datasets (2,520 and 63,000 records), measures the full explorer and saves execution plans to ignored `.cache/analytics-benchmark.json`. It never connects to the application's configured database. `npm run test:integration` runs files sequentially to bound temporary database disk usage; tests remain isolated. On systems with a nearly full system temporary drive, set `TEMP` and `TMP` to an existing directory on a drive with sufficient space before running MongoDB-backed checks.
+
+## Complete Phase 5 workflow
+
+1. Start the app (`npm run dev`), sign in, and initialize demo data or import CSV billing records on `/cloud-accounts`.
+2. Open **Budgets** (`/budgets`) and click **Create budget** (`/budgets/new`). Set a name, positive USD monthly limit, UTC `YYYY-MM` start month, optional scope filters (provider, account, service, region, project/team/environment or `__unallocated`), and thresholds (defaults `50%`, `80%`, `100%`).
+3. Submitting evaluates the budget immediately against persisted `CostRecord` rows without requiring another billing import.
+4. On the budget detail page (`/budgets/:id`), inspect observed MTD spend vs. limit, remaining/overspent, utilization %, separate forecast risk, historical monthly snapshots, associated alerts, **Evaluate now**, **Edit**, **Archive**, and **Open in Cost Explorer**.
+5. Import additional billing records or run demo sync — budget evaluation runs automatically after commit without rolling back billing writes on evaluation errors. Repeated/concurrent evaluations never duplicate alerts for the same `(workspace, budget, periodKey, threshold)`.
+6. Open **Alerts** (`/alerts`) to review unread count, filter by read/unread state or budget, mark individual alerts read, or **Mark all as read**. Read state is shared-workspace scoped (`readStateSemantics: "shared-workspace"`). No external email/Slack delivery is performed.
+
+See [budget methodology and worked examples](docs/BUDGET_METHODOLOGY.md), [API reference](docs/API.md), and Phase 5 Stitch exports in `docs/design/stitch-phase5/`. Run `npm run benchmark:budgets` to measure batched evaluation latency against isolated temporary MongoDB data.
