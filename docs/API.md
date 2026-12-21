@@ -207,23 +207,13 @@ All endpoints are authenticated, workspace-scoped, and `Cache-Control: no-store`
 
 See [OPTIMIZATION_METHODOLOGY.md](OPTIMIZATION_METHODOLOGY.md).
 
-## Resources, optimization, and FinOps Advisor — Phase 7
+## Executive dashboard & onboarding — Phase 8
 
-All endpoints are authenticated, workspace-scoped, and `Cache-Control: no-store`. Mutations require CSRF, exact `Origin`, JSON content type (`60 / 15 min` per user), and manual evaluation adds `15 / min` per user per process.
+Both endpoints require authentication, owner-workspace authorization, and `Cache-Control: no-store` (`60 / min` per user per process).
 
-| Endpoint                                | Behavior                                                                                                                                                           |
-| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/resources`                    | Paginated inventory (`provider`, `cloudAccountId`, `resourceType`, `lifecycleState`, `attachmentState`, `search`, `page`, `limit`). Includes telemetry day counts. |
-| `GET /api/resources/:id`                | Single authorized resource detail.                                                                                                                                 |
-| `GET /api/resources/:id/utilization`    | Daily utilization observations (`days` 1–90, default 14). Null metrics stay null.                                                                                  |
-| `POST /api/resources/demo/initialize`   | Idempotently seeds deterministic multi-cloud demo resources & telemetry across active demo accounts (requires demo accounts first) and evaluates rules.            |
-| `POST /api/resources/import`            | Bounded JSON import (`cloudAccountId`, `resources` ≤ 200, `utilization` ≤ 1000) for an active authorized account, followed by non-fatal rule evaluation.           |
-| `GET /api/recommendations`              | Paginated recommendations (`provider`, `cloudAccountId`, `category`, `priority`, `status`, `validOnly`, `sortBy`, `order`, `page`, `limit`).                       |
-| `GET /api/recommendations/summary`      | Non-overlapping conditional monthly savings, active/quantified/unquantified/excluded/applied counts, and category/provider/priority breakdowns.                    |
-| `GET /api/recommendations/:id`          | Detail with `evidence`, `originalEvidence`, resource metadata, and up to 30 utilization observations.                                                              |
-| `PATCH /api/recommendations/:id/status` | Transition lifecycle status (`OPEN`, `ACCEPTED`, `APPLIED`, `DISMISSED`) with optional `note`. `APPLIED` is user-reported tracking only.                           |
-| `POST /api/recommendations/evaluate`    | Manually evaluate workspace or scoped authorized account (`cloudAccountId`). Single-flight guard returns `409 EVALUATION_BUSY` on overlap.                         |
-| `GET /api/advisor/summary`              | Read-only deterministic counts by category/priority and strictly separated monetary impact types.                                                                  |
-| `GET /api/advisor/actions`              | Ranked prioritized action items (`category` filter, `limit` 1–50) with separated impact types and deep links.                                                      |
+| Endpoint                                       | Behavior                                                                                                                                                                                                                                                                                                                                        |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/dashboard/overview`                  | Consolidated workspace overview (`asOf`, `workspaceSummary`, `spendingSummary`, `spendingTrend`, `providerBreakdown`, `topServices`, `forecastSummary`, `budgetHealth`, `anomalySummary`, `optimizationSummary`, `advisorActions`, `dataCoverage`, `dataSourceSummary`, `modules`). Non-critical module failures degrade gracefully per module. |
+| `POST /api/dashboard/onboarding/sample-budget` | CSRF/Origin-protected idempotent creation of one optional sample monthly guardrail budget (`$5,000.00`). Never duplicates or overwrites user-created budgets.                                                                                                                                                                                   |
 
-See [OPTIMIZATION_METHODOLOGY.md](OPTIMIZATION_METHODOLOGY.md).
+See [DASHBOARD_INTEGRATION.md](DASHBOARD_INTEGRATION.md).

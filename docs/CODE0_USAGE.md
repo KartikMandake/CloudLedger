@@ -47,3 +47,12 @@ No Code0 VS Code Extension session was invoked during Phase 7. Implementation us
 2. Review mutually exclusive savings deduplication (`includedInSavingsTotal` and precedence) in `server/src/utils/optimization.js`.
 3. Review optimization rule edge cases (missing CPU/memory/network, stale inventory, unattached duration, non-separable compute costs).
 4. Review resource import and optimization endpoint workspace authorization in `server/src/services/resource.service.js` and `server/src/routes/optimization.routes.js`.
+
+## Phase 8
+
+No Code0 VS Code Extension session occurred during Phase 8. Implementation used Antigravity, local npm/Node/MongoDB/Chromium tooling, and Google Stitch remote MCP. This remains an **outstanding mandatory assessment requirement** — complete at least 3–5 genuine Code0 VS Code Extension review sessions before final submission:
+
+1. Statistical anomaly methodology & half-cent precision review (`server/src/utils/anomaly.js`).
+2. Budget alert & recommendation deduplication concurrency review (`budget-evaluation.service.js`, `optimization.service.js`).
+3. Workspace authorization & CSRF protection review (`authorize-workspace.js`, `dashboard.routes.js`).
+4. Consolidated dashboard query efficiency & stale-evidence freshness fix review (`dashboard.service.js`, `optimization.service.js`).

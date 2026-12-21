@@ -4,9 +4,9 @@ import AppLayout from './layouts/AppLayout.jsx';
 import OverviewPage from './pages/OverviewPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 import AuthPage from './pages/AuthPage.jsx';
-import DashboardPage from './pages/DashboardPage.jsx';
 import { GuestRoute, ProtectedRoute } from './components/SessionBoundary.jsx';
 import ControlRoomLayout from './layouts/ControlRoomLayout.jsx';
+const DashboardPage = lazy(() => import('./pages/DashboardPage.jsx'));
 const CloudAccountsPage = lazy(() => import('./pages/CloudAccountsPage.jsx'));
 const AnalyticsPage = lazy(() => import('./pages/AnalyticsPage.jsx'));
 const ForecastPage = lazy(() => import('./pages/ForecastPage.jsx'));
@@ -46,6 +46,7 @@ export default function App() {
       <Routes>
         <Route element={<ProtectedRoute />}>
           <Route element={<ControlRoomLayout />}>
+            <Route path="/dashboard" element={<DashboardPage />} />
             <Route path="/analytics" element={<AnalyticsPage />} />
             <Route
               path="/analytics/investigate"
@@ -89,9 +90,6 @@ export default function App() {
         </Route>
         <Route element={<AppLayout />}>
           <Route index element={<OverviewPage />} />
-          <Route element={<ProtectedRoute />}>
-            <Route path="/dashboard" element={<DashboardPage />} />
-          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Route>
       </Routes>

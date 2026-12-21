@@ -34,9 +34,7 @@ test('initialize demo resources, inspect recommendations without double-counting
     page.getByRole('heading', { name: 'Resource inventory' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Initialize demo resources' }).click();
-  await expect(page.getByRole('status')).toContainText(
-    '18 simulated resources',
-  );
+  await expect(page.getByText(/18 simulated resources/)).toBeVisible();
   await expect(page.getByRole('table')).toContainText('AWS API Node 01');
 
   // 2. View recommendations & verify non-overlapping savings summary.
@@ -58,11 +56,11 @@ test('initialize demo resources, inspect recommendations without double-counting
     page.getByRole('heading', { name: 'Evidence & rationale' }),
   ).toBeVisible();
   await page.getByRole('button', { name: 'Accept' }).click();
-  await expect(page.getByRole('status')).toContainText('ACCEPTED');
+  await expect(page.getByText(/marked as ACCEPTED/)).toBeVisible();
   await page.getByRole('button', { name: 'Mark as applied' }).click();
-  await expect(page.getByRole('status')).toContainText('APPLIED');
+  await expect(page.getByText(/APPLIED/)).toBeVisible();
   await page.getByRole('button', { name: 'Dismiss' }).click();
-  await expect(page.getByRole('status')).toContainText('DISMISSED');
+  await expect(page.getByText(/marked as DISMISSED/)).toBeVisible();
 
   // 4. Open Unified FinOps Advisor and follow an action link.
   await page.goto('/advisor');

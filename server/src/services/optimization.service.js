@@ -10,6 +10,7 @@ import { utcToday } from '../utils/billing.js';
 import {
   DEFAULT_RULE_THRESHOLDS,
   evaluateResourceRules,
+  isEvidenceFresh,
 } from '../utils/optimization.js';
 
 export const EVAL_BATCH_SIZE = 50;
@@ -353,16 +354,41 @@ export async function listRecommendations(workspaceId, query) {
   };
 }
 
-export async function getRecommendationsSummary(workspaceId) {
-  const validRecs = await OptimizationRecommendation.find({
+export async function getRecommendationsSummary(
+  workspaceId,
+  { now = new Date() } = {},
+) {
+  const candidates = await OptimizationRecommendation.find({
     workspaceId,
     latestEvaluationValid: true,
     status: { $in: ['OPEN', 'ACCEPTED'] },
   })
     .select(
-      'category priority provider estimatedMonthlySavingsMinor includedInSavingsTotal',
+      'cloudResourceId category priority provider estimatedMonthlySavingsMinor includedInSavingsTotal',
     )
     .lean();
+
+  // Verify live resource existence, non-archived status, and evidence freshness
+  // even when scheduled reevaluation has not yet executed.
+  const resIds = [...new Set(candidates.map((r) => r.cloudResourceId))];
+  const resources = resIds.length
+    ? await CloudResource.find({
+        workspaceId,
+        _id: { $in: resIds },
+        archivedAt: null,
+      })
+        .select('_id observedAt')
+        .lean()
+    : [];
+  const freshIds = new Set(
+    resources
+      .filter((res) => isEvidenceFresh(res.observedAt, now))
+      .map((res) => String(res._id)),
+  );
+  const validRecs = candidates.filter((r) =>
+    freshIds.has(String(r.cloudResourceId)),
+  );
+  const staleExcludedCount = candidates.length - validRecs.length;
 
   const appliedCount = await OptimizationRecommendation.countDocuments({
     workspaceId,
@@ -396,12 +422,13 @@ export async function getRecommendationsSummary(workspaceId) {
     quantifiedCount: included.length,
     unquantifiedCount: unquantified.length,
     alternativesExcludedCount: alternativesExcluded.length,
+    staleExcludedCount,
     userReportedAppliedCount: appliedCount,
     estimatedMonthlySavingsMinor: sumMinor(
       included.map((r) => r.estimatedMonthlySavingsMinor),
     ),
     savingsDisclaimer:
-      'Conditional non-overlapping estimated monthly savings across valid OPEN/ACCEPTED opportunities. Mutually exclusive alternatives are excluded. User-reported APPLIED items do not certify realized savings.',
+      'Conditional non-overlapping estimated monthly savings across fresh valid OPEN/ACCEPTED opportunities. Mutually exclusive alternatives and stale evidence are excluded. User-reported APPLIED items do not certify realized savings.',
     byCategory,
     byProvider,
     byPriority,

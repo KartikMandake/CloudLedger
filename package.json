@@ -24,6 +24,7 @@
     "benchmark:budgets": "node scripts/benchmark-budgets.mjs",
     "benchmark:anomalies": "node scripts/benchmark-anomalies.mjs",
     "benchmark:optimization": "node scripts/benchmark-optimization.mjs",
+    "benchmark:dashboard": "node scripts/benchmark-dashboard.mjs",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

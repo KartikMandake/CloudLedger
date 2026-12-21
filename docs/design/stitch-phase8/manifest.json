@@ -1,0 +1,45 @@
+{
+  "projectId": "12773561631562897055",
+  "screens": [
+    {
+      "label": "empty-onboarding",
+      "name": "projects/12773561631562897055/screens/eab827f8da81465896d212aca1c9379e",
+      "title": "CloudLedger — Empty Workspace & First-Run Onboarding",
+      "id": "eab827f8da81465896d212aca1c9379e",
+      "html": "projects/12773561631562897055/files/1559bdded09b4b5daca28364982b8021",
+      "screenshot": "projects/12773561631562897055/files/18a68fa38170439b8584b5886c42fbf4",
+      "width": "2560",
+      "height": "2048"
+    },
+    {
+      "label": "navigation-shell",
+      "name": "projects/12773561631562897055/screens/0d43e6d09b6d4ee8a43499d58fc36b05",
+      "title": "CloudLedger — Integrated Navigation & Product Shell",
+      "id": "0d43e6d09b6d4ee8a43499d58fc36b05",
+      "html": "projects/12773561631562897055/files/c4bad064e83a4a5fba464550682c66a1",
+      "screenshot": "projects/12773561631562897055/files/47aaf58607c046c6b7249df79b91bf1e",
+      "width": "2560",
+      "height": "2048"
+    },
+    {
+      "label": "dashboard-mobile",
+      "name": "projects/12773561631562897055/screens/5ddf89c0508045ffa42342a73c99985e",
+      "title": "CloudLedger — Mobile Executive Dashboard",
+      "id": "5ddf89c0508045ffa42342a73c99985e",
+      "html": "projects/12773561631562897055/files/6b337dc2c60242e8b2615694bd4af6bf",
+      "screenshot": "projects/12773561631562897055/files/4b9f501985244667a2b09af30c9166f0",
+      "width": "780",
+      "height": "3210"
+    },
+    {
+      "label": "dashboard-desktop",
+      "name": "projects/12773561631562897055/screens/beb2478dd0524e4ca938fa71f86f9c2c",
+      "title": "CloudLedger — Executive Dashboard",
+      "id": "beb2478dd0524e4ca938fa71f86f9c2c",
+      "html": "projects/12773561631562897055/files/452ddf398421460f881bcfeb18e9ecbf",
+      "screenshot": "projects/12773561631562897055/files/786dadcaa2b84542b1c9d15acf344ad3",
+      "width": "2560",
+      "height": "2878"
+    }
+  ]
+}

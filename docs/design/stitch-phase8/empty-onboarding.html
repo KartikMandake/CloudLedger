@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger — Empty Workspace &amp; First-Run Onboarding</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "outline": "#6e7a76",
+            "secondary-fixed": "#aef0d3",
+            "on-secondary-fixed-variant": "#06513c",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "on-secondary": "#ffffff",
+            "on-primary": "#ffffff",
+            "error": "#ba1a1a",
+            "surface-container-highest": "#e2e3e0",
+            "primary": "#006458",
+            "on-primary-container": "#d5fff5",
+            "error-container": "#ffdad6",
+            "surface-container-lowest": "#ffffff",
+            "on-surface": "#191c1b",
+            "surface-container-low": "#f3f4f1",
+            "secondary-fixed-dim": "#93d4b8",
+            "surface-tint": "#006b5e",
+            "on-surface-variant": "#3e4946",
+            "on-secondary-fixed": "#002116",
+            "on-tertiary": "#ffffff",
+            "tertiary-fixed": "#cfe7ec",
+            "on-background": "#191c1b",
+            "primary-fixed-dim": "#78d7c5",
+            "outline-variant": "#bdc9c5",
+            "surface-container-high": "#e7e8e6",
+            "inverse-primary": "#78d7c5",
+            "inverse-on-surface": "#f0f1ee",
+            "secondary-container": "#abeed0",
+            "surface-container": "#edeeeb",
+            "on-primary-fixed-variant": "#005046",
+            "on-primary-fixed": "#00201b",
+            "background": "#f9faf7",
+            "secondary": "#286952",
+            "on-error-container": "#93000a",
+            "surface-dim": "#d9dad8",
+            "tertiary-container": "#5f7579",
+            "primary-container": "#087f70",
+            "surface-variant": "#e2e3e0",
+            "surface": "#f9faf7",
+            "tertiary": "#465c61",
+            "primary-fixed": "#95f4e1",
+            "inverse-surface": "#2e312f",
+            "on-tertiary-fixed": "#081f23",
+            "on-tertiary-container": "#e6faff",
+            "on-error": "#ffffff",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "surface-bright": "#f9faf7",
+            "on-secondary-container": "#2d6e57"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "gutter": "1.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "space-lg": "1.5rem",
+            "space-xl": "2.5rem",
+            "space-xs": "0.25rem",
+            "margin": "2rem"
+          },
+          "fontFamily": {
+            "headline-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-lg": ["Inter"],
+            "headline-sm": ["Inter"],
+            "title-md": ["Inter"],
+            "body-md": ["Inter"],
+            "headline-lg": ["Inter"],
+            "label-md": ["Inter"],
+            "body-sm": ["Inter"]
+          },
+          "fontSize": {
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }],
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+      vertical-align: middle;
+    }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex">
+<!-- Persistent Left SideNavBar -->
+<aside class="bg-inverse-surface dark:bg-surface-container-lowest border-r border-outline-variant dark:border-outline flex flex-col justify-between h-screen w-64 px-4 py-6 sticky top-0 shrink-0 select-none">
+<div class="flex flex-col gap-6 overflow-y-auto pr-1">
+<!-- Brand Header -->
+<div class="flex items-center gap-3 px-2">
+<div aria-label="CloudLedger workspace logo" class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container shrink-0">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-inverse-on-surface dark:text-on-surface">CloudLedger</span>
+<span class="font-body-sm text-body-sm text-outline-variant">FinOps Control Room</span>
+</div>
+</div>
+<!-- Navigation Groups -->
+<nav aria-label="Main Navigation" class="flex flex-col gap-5">
+<!-- Overview -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline-variant px-3 mb-1">Overview</span>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-primary dark:text-primary font-label-lg border-l-2 border-inverse-primary dark:border-primary pl-3 bg-surface-container-high/10 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+<span>Dashboard</span>
+</a>
+</div>
+<!-- Cost Intelligence -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline-variant px-3 mb-1">Cost Intelligence</span>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+<span>Cost Explorer</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="trending_up">trending_up</span>
+<span>Forecasting</span>
+</a>
+</div>
+<!-- Governance -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline-variant px-3 mb-1">Governance</span>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span>Budgets</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span>Alerts</span>
+</a>
+</div>
+<!-- Investigations -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline-variant px-3 mb-1">Investigations</span>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span>Anomalies</span>
+</a>
+</div>
+<!-- Optimization -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline-variant px-3 mb-1">Optimization</span>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span>Resource Inventory</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="lightbulb">lightbulb</span>
+<span>Recommendations</span>
+</a>
+</div>
+<!-- Insights -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline-variant px-3 mb-1">Insights</span>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="psychology">psychology</span>
+<span>FinOps Advisor</span>
+</a>
+</div>
+<!-- Configuration -->
+<div class="flex flex-col gap-1">
+<span class="font-label-sm text-label-sm text-outline-variant px-3 mb-1">Configuration</span>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="cloud">cloud</span>
+<span>Cloud Accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+<span>Billing Import</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="sync">sync</span>
+<span>Sync History</span>
+</a>
+</div>
+</nav>
+</div>
+<!-- Footer Actions -->
+<div class="flex flex-col gap-1 pt-4 border-t border-outline/30">
+<button class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150 text-left" id="theme-toggle-btn" type="button">
+<span class="material-symbols-outlined" data-icon="dark_mode">dark_mode</span>
+<span>Toggle theme</span>
+</button>
+<button class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-on-surface-variant font-label-md pl-3 hover:bg-surface-container-high dark:hover:bg-surface-container hover:text-on-surface dark:hover:text-on-surface transition-colors duration-150 text-left" type="button">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Sign out</span>
+</button>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="bg-surface dark:bg-inverse-surface flex justify-between items-center w-full px-8 py-3 sticky top-0 z-10">
+<div class="flex items-center gap-4">
+<div class="flex flex-col">
+<div class="flex items-center gap-3">
+<h1 class="font-title-md text-title-md text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">Welcome to CloudLedger</h1>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant border border-outline-variant">
+              Empty Workspace
+            </span>
+</div>
+<div class="flex items-center gap-2 mt-0.5">
+<span class="font-body-sm text-body-sm text-on-surface-variant">New FinOps Workspace</span>
+<span class="text-outline-variant">•</span>
+<span class="font-body-sm text-body-sm text-outline">As of 2025-05-14 14:32:00 UTC</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-md text-label-md hover:bg-surface-container-low transition-colors duration-150" id="refresh-btn" type="button">
+<span class="material-symbols-outlined" data-icon="refresh">refresh</span>
+<span>Refresh</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-on-surface-variant font-label-md text-label-md hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span>Sign out</span>
+</button>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 px-8 py-8 max-w-6xl w-full mx-auto flex flex-col justify-between gap-8">
+<div class="flex flex-col gap-6">
+<!-- Intro Header -->
+<div class="flex flex-col gap-2 max-w-2xl">
+<h2 class="font-headline-md text-headline-md text-on-surface">Initialize your FinOps workspace</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant">
+            Your ledger is currently empty. Choose how you would like to populate CloudLedger to begin tracking cloud spend, detecting anomalies, and surfacing optimization opportunities.
+          </p>
+</div>
+<!-- Two Clear Paths Side-by-Side -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+<!-- Path 1: Explore Simulated Demo Workspace -->
+<section class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-6">
+<div class="flex flex-col gap-5">
+<div class="flex items-start justify-between gap-4">
+<div class="flex flex-col gap-1">
+<span class="inline-flex items-center self-start px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-secondary-container text-on-secondary-container mb-1">
+                    Recommended for evaluation
+                  </span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Explore Simulated Demo Workspace</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                    Seed a realistic multi-cloud environment with 90 days of billing data, resource inventory, and actionable savings recommendations.
+                  </p>
+</div>
+<div class="w-10 h-10 rounded-lg bg-secondary-container/60 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="science">science</span>
+</div>
+</div>
+<!-- Resumable Step Checklist -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-4 flex flex-col gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Resumable Initialization Checklist</span>
+<span class="font-label-md text-label-md text-primary" id="demo-progress-label">0 of 5 steps</span>
+</div>
+<ol class="flex flex-col gap-2.5" id="demo-checklist">
+<li class="flex items-center gap-3 font-body-md text-body-md text-on-surface">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center font-label-md text-label-md text-on-surface-variant shrink-0">1</span>
+<span>Initialize billing ledger</span>
+</li>
+<li class="flex items-center gap-3 font-body-md text-body-md text-on-surface">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center font-label-md text-label-md text-on-surface-variant shrink-0">2</span>
+<span>Detect anomalies</span>
+</li>
+<li class="flex items-center gap-3 font-body-md text-body-md text-on-surface">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center font-label-md text-label-md text-on-surface-variant shrink-0">3</span>
+<span>Inventory resources</span>
+</li>
+<li class="flex items-center gap-3 font-body-md text-body-md text-on-surface">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center font-label-md text-label-md text-on-surface-variant shrink-0">4</span>
+<span>Generate recommendations</span>
+</li>
+<li class="flex items-center gap-3 font-body-md text-body-md text-on-surface-variant">
+<span class="w-6 h-6 rounded-full bg-surface-container-lowest border border-outline-variant flex items-center justify-center font-label-md text-label-md text-on-surface-variant shrink-0">5</span>
+<span>Optional sample budget</span>
+</li>
+</ol>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2 border-t border-outline-variant">
+<span class="font-body-sm text-body-sm text-outline">Takes ~10 seconds • Safe to reset anytime</span>
+<button class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-primary-container text-on-primary font-label-lg text-label-lg hover:bg-primary transition-colors duration-150" id="init-demo-btn" type="button">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+<span>Initialize Demo Workspace</span>
+</button>
+</div>
+</section>
+<!-- Path 2: Connect Your Own Data -->
+<section class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-6 flex flex-col justify-between gap-6">
+<div class="flex flex-col gap-5">
+<div class="flex items-start justify-between gap-4">
+<div class="flex flex-col gap-1">
+<span class="inline-flex items-center self-start px-2.5 py-0.5 rounded-full font-label-md text-label-md bg-surface-container text-on-surface-variant mb-1">
+                    Production setup
+                  </span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Connect Your Own Data</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+                    Link a read-only cloud billing account or upload a standard CUR / FOCUS CSV export to analyze your actual infrastructure spend.
+                  </p>
+</div>
+<div class="w-10 h-10 rounded-lg bg-surface-container text-on-surface-variant flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined" data-icon="cloud_upload">cloud_upload</span>
+</div>
+</div>
+<!-- Data Source Options -->
+<div class="flex flex-col gap-3">
+<div class="p-4 rounded-lg border border-outline-variant bg-surface-container-low flex items-start gap-3">
+<span class="material-symbols-outlined text-primary mt-0.5" data-icon="cloud">cloud</span>
+<div class="flex flex-col gap-0.5">
+<span class="font-title-md text-title-md text-on-surface">Cloud Provider Integration</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Connect AWS, GCP, or Azure using read-only IAM roles or service principals.</span>
+</div>
+</div>
+<div class="p-4 rounded-lg border border-outline-variant bg-surface-container-low flex items-start gap-3">
+<span class="material-symbols-outlined text-primary mt-0.5" data-icon="upload_file">upload_file</span>
+<div class="flex flex-col gap-0.5">
+<span class="font-title-md text-title-md text-on-surface">Offline Billing CSV Import</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Upload exported billing line items without configuring live cloud access.</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-3 pt-2 border-t border-outline-variant">
+<button class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+<span>Add Cloud Account</span>
+</button>
+<button class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg border border-outline-variant bg-surface-container-lowest text-on-surface font-label-lg text-label-lg hover:bg-surface-container-low transition-colors duration-150" type="button">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+<span>Import Billing CSV</span>
+</button>
+</div>
+</section>
+</div>
+<!-- Reassurance Callout -->
+<div class="bg-secondary-container/40 border border-outline-variant rounded-xl px-5 py-4 flex items-center gap-3">
+<span class="material-symbols-outlined text-primary shrink-0" data-icon="verified_user">verified_user</span>
+<p class="font-body-md text-body-md text-on-surface">
+<span class="font-semibold">No live cloud credentials or LLM keys required.</span>
+<span class="text-on-surface-variant"> You can explore the full FinOps control room using simulated data or local CSV exports.</span>
+</p>
+</div>
+</div>
+<!-- Subtle Footer Note -->
+<footer class="pt-4 border-t border-outline-variant flex items-center justify-between">
+<p class="font-body-sm text-body-sm text-outline">
+          All figures are illustrative design references only; runtime uses backend API data.
+        </p>
+<span class="font-body-sm text-body-sm text-outline">CloudLedger FinOps Platform</span>
+</footer>
+</main>
+</div>
+<script>
+    // Theme toggle micro-interaction
+    const themeToggleBtn = document.getElementById('theme-toggle-btn');
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener('click', () => {
+        document.documentElement.classList.toggle('dark');
+      });
+    }
+
+    // Demo initialization checklist simulation
+    const initDemoBtn = document.getElementById('init-demo-btn');
+    const checklistItems = document.querySelectorAll('#demo-checklist li');
+    const progressLabel = document.getElementById('demo-progress-label');
+
+    if (initDemoBtn) {
+      initDemoBtn.addEventListener('click', () => {
+        initDemoBtn.disabled = true;
+        initDemoBtn.classList.add('opacity-75', 'cursor-not-allowed');
+        let current = 0;
+        const interval = setInterval(() => {
+          if (current < checklistItems.length) {
+            const badge = checklistItems[current].querySelector('span:first-child');
+            badge.classList.remove('bg-surface-container-lowest', 'text-on-surface-variant', 'border-outline-variant');
+            badge.classList.add('bg-primary-container', 'text-on-primary', 'border-primary-container');
+            badge.textContent = '✓';
+            current++;
+            progressLabel.textContent = `${current} of 5 steps`;
+          } else {
+            clearInterval(interval);
+            initDemoBtn.innerHTML = '<span class="material-symbols-outlined">check_circle</span><span>Demo Workspace Ready</span>';
+          }
+        }, 350);
+      });
+    }
+  </script>
+</body></html>

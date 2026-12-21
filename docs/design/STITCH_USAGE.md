@@ -132,3 +132,16 @@ On 2026-12-21, one successful `generate_screen_from_text` call via `scripts/stit
 | CloudLedger — Unified FinOps Advisor                  | `c55afbe3e16b4e02aed601d76efae021` | `stitch-phase7/finops-advisor.html`, `.png`         |
 
 All four HTML and PNG assets were downloaded via MCP `download_file` and mapped by title using `scripts/export-stitch.mjs`. `stitch-phase7/request.json` and `manifest.json` archive the exact nonsecret request and metadata. Raw exports are excluded from formatting. React pages (`ResourcesPage`, `ResourceDetailPage`, `RecommendationsPage`, `RecommendationDetailPage`, `AdvisorPage`) adapt these layouts using live backend data, explicit missing-data gaps, non-overlapping savings summaries, and separated advisor impact types. No Code0 usage occurred.
+
+## Phase 8 — actual executive dashboard & shell design generation
+
+On 2026-12-21, one successful `generate_screen_from_text` call via `scripts/stitch.mjs` against the official Stitch remote MCP endpoint reused project `12773561631562897055` and design system `assets/950d252d87484f0cb78b9589625be800`, using the local environment-backed `STITCH_API_KEY` (never printed or committed).
+
+| Screen                                               | Actual ID                          | Exported source                                |
+| ---------------------------------------------------- | ---------------------------------- | ---------------------------------------------- |
+| CloudLedger — Executive Dashboard                    | `beb2478dd0524e4ca938fa71f86f9c2c` | `stitch-phase8/dashboard-desktop.html`, `.png` |
+| CloudLedger — Empty Workspace & First-Run Onboarding | `eab827f8da81465896d212aca1c9379e` | `stitch-phase8/empty-onboarding.html`, `.png`  |
+| CloudLedger — Integrated Navigation & Product Shell  | `0d43e6d09b6d4ee8a43499d58fc36b05` | `stitch-phase8/navigation-shell.html`, `.png`  |
+| CloudLedger — Mobile Executive Dashboard             | `5ddf89c0508045ffa42342a73c99985e` | `stitch-phase8/dashboard-mobile.html`, `.png`  |
+
+All four HTML and PNG assets were downloaded via MCP `download_file` and mapped by screen title using `scripts/export-stitch.mjs`. `stitch-phase8/request.json` and `manifest.json` preserve the nonsecret request and actual IDs. Raw exports are excluded from formatting. Runtime `DashboardPage`, `DemoOnboarding`, and grouped `ControlRoomLayout` adapt these designs using live consolidated API results. No Code0 usage occurred.

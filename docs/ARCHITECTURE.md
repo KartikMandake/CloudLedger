@@ -261,3 +261,9 @@ Phase 7 introduces three workspace-scoped Mongoose models initialized in `server
 - **`OptimizationRecommendation`**: deduplicated rule outputs keyed by unique `{ workspaceId, cloudResourceId, ruleId }`, preserving `originalEvidence`, user lifecycle state, `recurredAfterApplied`, and `mutuallyExclusiveGroup` / `includedInSavingsTotal`.
 
 `server/src/utils/optimization.js` houses the pure deterministic rules (`idle-compute-v1`, `compute-rightsizing-v1`, `unattached-storage-v1`) and versioned `simulated-sku-catalog-v1`. `optimization.service.js` loads telemetry in one batched query (no N+1) and runs non-fatal post-commit evaluation after resource demo initialization and imports. `advisor.service.js` is a read-only deterministic aggregator over Phases 4–7 returning separated monetary impacts without persisting duplicate records or calling an LLM. See [OPTIMIZATION_METHODOLOGY.md](OPTIMIZATION_METHODOLOGY.md).
+
+## Phase 8 unified dashboard & consolidation architecture
+
+`GET /api/dashboard/overview` (`routes/dashboard.routes.js`, `controllers/dashboard.controller.js`, `services/dashboard.service.js`) composes Phases 4–7 in-process using bounded `Promise.allSettled` calls with per-module availability flags and zero duplicate metrics collection or cache infrastructure. `POST /api/dashboard/onboarding/sample-budget` provides idempotent, CSRF-protected sample guardrail creation for first-run onboarding.
+
+On the frontend, `/dashboard` now renders inside the grouped `ControlRoomLayout` shell alongside all 12 supported FinOps routes, preserving all existing deep links and auth/logout contracts. `DashboardPage` answers spend, forecast, budget, anomaly, and optimization status in one view and offers a resumable `DemoOnboarding` flow for empty workspaces. See [DASHBOARD_INTEGRATION.md](DASHBOARD_INTEGRATION.md).

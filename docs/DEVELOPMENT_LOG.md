@@ -1,5 +1,50 @@
 # Development log
 
+## Phase 8 — 2026-12-21
+
+### Scope and repository inspection
+
+Started from clean committed Phase 7 `6fca14b`. Verified all 63/63 Phase 7 integration tests passed before changes. Inspected `DashboardPage.jsx`, `ControlRoomLayout.jsx`, `App.jsx`, `auth.spec.js` (to preserve all existing `/dashboard` heading/workspace/logout assertions untouched), and `getRecommendationsSummary`. Found and fixed one concrete correctness defect: `getRecommendationsSummary` did not verify live `CloudResource.observedAt` freshness when scheduled reevaluation had not yet executed. Implemented only Phase 8 (Executive Dashboard, Product Consolidation and UI Polish); Phases 9–10 were not started.
+
+### Actual Stitch design generation
+
+Reused project `12773561631562897055` and design system `assets/950d252d87484f0cb78b9589625be800` via `scripts/stitch.mjs` against the official Google Stitch remote MCP endpoint using the local environment-backed `STITCH_API_KEY` (never printed or committed). Generated and exported four integrated product screens under `docs/design/stitch-phase8/`:
+
+- Executive Dashboard (`beb2478dd0524e4ca938fa71f86f9c2c`)
+- Empty Workspace & First-Run Onboarding (`eab827f8da81465896d212aca1c9379e`)
+- Integrated Navigation & Product Shell (`0d43e6d09b6d4ee8a43499d58fc36b05`)
+- Mobile Executive Dashboard (`5ddf89c0508045ffa42342a73c99985e`)
+
+### Implemented work
+
+- Added `GET /api/dashboard/overview` and `POST /api/dashboard/onboarding/sample-budget` (`routes/dashboard.routes.js`, `controllers/dashboard.controller.js`, `services/dashboard.service.js`) reusing Phase 4–7 services in-process with bounded `Promise.allSettled` fault isolation, no internal HTTP calls, no duplicate metrics collection, and `no-store` caching.
+- Fixed live evidence-freshness checking in `getRecommendationsSummary` (`server/src/services/optimization.service.js`) so stale/archived resources are excluded immediately and counted in `staleExcludedCount`.
+- Moved `/dashboard` inside a grouped `ControlRoomLayout` shell (**Overview**, **Cost Intelligence**, **Governance**, **Investigations**, **Optimization**, **Insights**, **Configuration**) with active route styling, unread alert badge, responsive mobile drawer, and Sign out. Lazy-loaded `DashboardPage` in `App.jsx` to keep the initial bundle small (avoiding Vite's 500 kB chunk warning).
+- Built the unified executive `DashboardPage` (4 principal KPIs, 30-day multi-cloud Recharts trend with missing-day gaps and dark-mode tooltip styling, provider/top-service breakdowns linked to Cost Explorer, budget health with overlap caveat, anomaly monitoring, resource optimization summary, and priority deterministic FinOps Advisor actions) plus resumable idempotent `DemoOnboarding`.
+- Added `docs/DASHBOARD_INTEGRATION.md`, isolated benchmark `scripts/benchmark-dashboard.mjs` (`npm run benchmark:dashboard`), captured actual desktop/dark/onboarding/mobile screenshots under `docs/screenshots/`, and updated `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/CODE0_USAGE.md`, and `docs/design/STITCH_USAGE.md`.
+
+### Executed validation and measurements
+
+| Check                                           | Actual outcome                                                                                            |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Unit/HTTP `npm test`                            | **54/54 passed**                                                                                          |
+| Integration `npm run test:integration`          | **65/65 passed** (63 existing + 2 new dashboard/onboarding/isolation/freshness-fix tests)                 |
+| Chromium `npm run test:e2e`                     | **25/25 passed** (24 existing + 1 new onboarding/executive dashboard/nav/dark/mobile/screenshot workflow) |
+| Total automated tests                           | **144 passing tests** (141 preserved Phase 1–7 + 3 new Phase 8)                                           |
+| Local benchmark (`npm run benchmark:dashboard`) | 3 accounts / 2,520 records / 18 resources / 1 budget: **92.42 ms median, 113.66 ms p95** (1 call vs 9)    |
+| `npm run lint` / `format:check` / `build`       | Passed cleanly (0 ESLint warnings, no Vite chunk-size warnings after lazy-loading `DashboardPage`)        |
+| `npm audit`                                     | `found 0 vulnerabilities`                                                                                 |
+
+### Issues found and resolved
+
+- Static import of `DashboardPage` pushed Vite's main bundle to 753 kB; switched to `lazy()` in `App.jsx` to restore clean code splitting.
+- Initial E2E run surfaced two strict-mode selector collisions (`Browser Workspace` duplicated in sidebar footer + dashboard eyebrow, and `Loading resource inventory…` matching `getByRole('status')`). Changed dashboard eyebrow to `FinOps Control Room / Overview` (keeping `auth.spec.js` completely untouched) and narrowed the status locator in `optimization.spec.js`.
+- Visual inspection of dark-mode dashboard screenshot prompted adding theme-variable `contentStyle` to the Recharts `<Tooltip>`.
+
+### Boundaries and Code0 disclosure
+
+No Code0 VS Code Extension session occurred during Phase 8. This remains an **outstanding mandatory assessment requirement** documented honestly in `docs/CODE0_USAGE.md`. Final security hardening (Phase 9) and deployment/submission prep (Phase 10) were not started.
+
 ## Phase 7 — 2026-12-21
 
 ### Scope and repository inspection

@@ -1,6 +1,6 @@
 # CloudLedger
 
-Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 7: cloud resource optimization and FinOps Advisor.** Secure authentication, workspace isolation, demo/CSV billing, cost analytics, forecasting, recurring budgets, in-app alerts, and statistical anomaly detection remain available. Normalized resource inventory, daily utilization telemetry, deterministic optimization rules (idle compute, rightsizing, unattached storage) with overlap-safe savings deduplication, and a read-only deterministic FinOps Advisor are now implemented. Dashboard consolidation, final hardening, and deployment remain later phases.
+Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 8: executive dashboard, product consolidation, and UI polish.** All modules from Phases 1–7 (auth, multi-cloud billing, analytics, forecasting, budgets/alerts, anomaly detection, resource inventory/optimization, and deterministic FinOps Advisor) are now unified inside a grouped FinOps Control Room navigation shell with an executive `/dashboard` overview and guided first-run demo onboarding. Final security hardening and deployment preparation remain Phases 9–10.
 
 ## Prerequisites and local setup
 
@@ -197,3 +197,11 @@ See [anomaly methodology and worked examples](docs/ANOMALY_METHODOLOGY.md), [API
 5. Open **Advisor** (`/advisor`) to inspect the read-only deterministic action queue with strictly separated monetary impact types (budget variance, anomaly excess, estimated savings, unallocated tag spend) and deep links to underlying screens.
 
 See [optimization methodology and worked examples](docs/OPTIMIZATION_METHODOLOGY.md), [API reference](docs/API.md), and Phase 7 Stitch exports in `docs/design/stitch-phase7/`. Run `npm run benchmark:optimization` for isolated evaluation measurements.
+
+## Phase 8 unified dashboard & onboarding
+
+Register or sign in to land on `/dashboard`:
+
+- **Empty workspace**: follow the guided **Explore demo workspace** flow (initializes multi-cloud billing + anomaly detection, simulated resources + optimization rules, and an optional idempotent `$5,000.00` sample budget) or jump straight to **Add cloud account** / **Import CSV**.
+- **Populated workspace**: inspect live observed MTD spend, month-end forecast, non-overlapping conditional savings (with live freshness check), open valid anomalies, 30-day multi-cloud spend trend, provider/service breakdowns, budget health, anomaly monitoring, top recommendations, and priority Advisor actions — all from a single `GET /api/dashboard/overview` request.
+- See [DASHBOARD_INTEGRATION.md](docs/DASHBOARD_INTEGRATION.md), run `npm run benchmark:dashboard`, and view actual screenshots under `docs/screenshots/`.
