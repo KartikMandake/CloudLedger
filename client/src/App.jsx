@@ -16,6 +16,15 @@ const BudgetDetailPage = lazy(() => import('./pages/BudgetDetailPage.jsx'));
 const BudgetAlertsPage = lazy(() => import('./pages/BudgetAlertsPage.jsx'));
 const AnomaliesPage = lazy(() => import('./pages/AnomaliesPage.jsx'));
 const AnomalyDetailPage = lazy(() => import('./pages/AnomalyDetailPage.jsx'));
+const ResourcesPage = lazy(() => import('./pages/ResourcesPage.jsx'));
+const ResourceDetailPage = lazy(() => import('./pages/ResourceDetailPage.jsx'));
+const RecommendationsPage = lazy(
+  () => import('./pages/RecommendationsPage.jsx'),
+);
+const RecommendationDetailPage = lazy(
+  () => import('./pages/RecommendationDetailPage.jsx'),
+);
+const AdvisorPage = lazy(() => import('./pages/AdvisorPage.jsx'));
 const AddCloudAccountPage = lazy(
   () => import('./pages/AddCloudAccountPage.jsx'),
 );
@@ -50,6 +59,14 @@ export default function App() {
             <Route path="/alerts" element={<BudgetAlertsPage />} />
             <Route path="/anomalies" element={<AnomaliesPage />} />
             <Route path="/anomalies/:id" element={<AnomalyDetailPage />} />
+            <Route path="/resources" element={<ResourcesPage />} />
+            <Route path="/resources/:id" element={<ResourceDetailPage />} />
+            <Route path="/recommendations" element={<RecommendationsPage />} />
+            <Route
+              path="/recommendations/:id"
+              element={<RecommendationDetailPage />}
+            />
+            <Route path="/advisor" element={<AdvisorPage />} />
             <Route path="/cloud-accounts" element={<CloudAccountsPage />} />
             <Route
               path="/cloud-accounts/new"

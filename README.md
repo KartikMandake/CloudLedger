@@ -1,6 +1,6 @@
 # CloudLedger
 
-Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 6: statistical cloud cost anomaly detection.** Secure authentication, workspace isolation, demo/CSV billing, cost analytics, forecasting, recurring budgets and in-app alerts remain available. Upward daily spend anomalies are detected using rolling 28-day median/MAD statistics with exact half-cent integer baselines, severity classification, evidence breakdowns, and investigation lifecycle tracking. Resource optimization and recommendations remain later phases.
+Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 7: cloud resource optimization and FinOps Advisor.** Secure authentication, workspace isolation, demo/CSV billing, cost analytics, forecasting, recurring budgets, in-app alerts, and statistical anomaly detection remain available. Normalized resource inventory, daily utilization telemetry, deterministic optimization rules (idle compute, rightsizing, unattached storage) with overlap-safe savings deduplication, and a read-only deterministic FinOps Advisor are now implemented. Dashboard consolidation, final hardening, and deployment remain later phases.
 
 ## Prerequisites and local setup
 
@@ -187,3 +187,13 @@ See [budget methodology and worked examples](docs/BUDGET_METHODOLOGY.md), [API r
 5. **Acknowledge**, **Resolve**, **Dismiss**, or **Reopen** with an optional note, or click **Open in Cost Explorer** with pre-filled scope and date filters.
 
 See [anomaly methodology and worked examples](docs/ANOMALY_METHODOLOGY.md), [API reference](docs/API.md), and Phase 6 Stitch exports in `docs/design/stitch-phase6/`. Run `npm run benchmark:anomalies` to measure isolated detection latency.
+
+## Complete Phase 7 workflow
+
+1. Start the app (`npm run dev`), sign in, and initialize demo cloud accounts on `/cloud-accounts` (required before loading demo resources).
+2. Open **Resources** (`/resources`) and click **Initialize demo resources** to idempotently seed 18 normalized AWS/Azure/GCP compute and block-storage resources and daily utilization telemetry (covering healthy, rightsizing, idle, unattached storage, missing memory, incomplete history, and unpriced scenarios).
+3. Open **Recommendations** (`/recommendations`) to inspect conditional, non-overlapping monthly savings (mutually exclusive idle vs. rightsizing alternatives are excluded from totals), filter by category/priority/status, and **Evaluate now**.
+4. Open a recommendation (`/recommendations/:id`) to view supporting telemetry (missing data remains gaps), cost comparison, preconditions, risks, limitations, and update lifecycle status (`OPEN`, `ACCEPTED`, user-reported `APPLIED`, `DISMISSED`).
+5. Open **Advisor** (`/advisor`) to inspect the read-only deterministic action queue with strictly separated monetary impact types (budget variance, anomaly excess, estimated savings, unallocated tag spend) and deep links to underlying screens.
+
+See [optimization methodology and worked examples](docs/OPTIMIZATION_METHODOLOGY.md), [API reference](docs/API.md), and Phase 7 Stitch exports in `docs/design/stitch-phase7/`. Run `npm run benchmark:optimization` for isolated evaluation measurements.

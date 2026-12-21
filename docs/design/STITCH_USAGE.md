@@ -119,3 +119,16 @@ On 2026-12-21, one successful `generate_screen_from_text` call via `scripts/stit
 | CloudLedger — Anomaly Review and Resolution      | `f321ae2572784fa1a35e6ef0b91e7da7` | `stitch-phase6/anomaly-review.html`, `.png`        |
 
 All three HTML and PNG assets were downloaded via MCP `download_file` and mapped by screen title using `scripts/export-stitch.mjs`. `stitch-phase6/request.json` and `manifest.json` preserve the nonsecret request and actual metadata. Raw exports are excluded from formatting. React pages (`AnomaliesPage`, `AnomalyDetailPage`) and `AnomalyUI` adapt these designs with real backend data, explicit chart gaps for missing dates, and no hardcoded anomaly figures. No Code0 usage occurred.
+
+## Phase 7 — actual resource optimization & advisor design generation
+
+On 2026-12-21, one successful `generate_screen_from_text` call via `scripts/stitch.mjs` against the official Stitch remote MCP endpoint reused project `12773561631562897055` and design system `assets/950d252d87484f0cb78b9589625be800`, using the local environment-backed `STITCH_API_KEY` (never printed or committed).
+
+| Screen                                                | Actual ID                          | Exported source                                     |
+| ----------------------------------------------------- | ---------------------------------- | --------------------------------------------------- |
+| CloudLedger — Resource Inventory Workspace            | `0a0b18339f2f400b92230d9ee24224ff` | `stitch-phase7/resource-inventory.html`, `.png`     |
+| CloudLedger — Resource Optimization Dashboard         | `b0d42849ddf146d5be8b227c7d8eb0b1` | `stitch-phase7/optimization-dashboard.html`, `.png` |
+| CloudLedger — Recommendation Investigation and Detail | `3ddf1f784afa4397a5038ebf1def3e77` | `stitch-phase7/recommendation-detail.html`, `.png`  |
+| CloudLedger — Unified FinOps Advisor                  | `c55afbe3e16b4e02aed601d76efae021` | `stitch-phase7/finops-advisor.html`, `.png`         |
+
+All four HTML and PNG assets were downloaded via MCP `download_file` and mapped by title using `scripts/export-stitch.mjs`. `stitch-phase7/request.json` and `manifest.json` archive the exact nonsecret request and metadata. Raw exports are excluded from formatting. React pages (`ResourcesPage`, `ResourceDetailPage`, `RecommendationsPage`, `RecommendationDetailPage`, `AdvisorPage`) adapt these layouts using live backend data, explicit missing-data gaps, non-overlapping savings summaries, and separated advisor impact types. No Code0 usage occurred.

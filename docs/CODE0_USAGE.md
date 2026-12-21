@@ -36,3 +36,14 @@ No Code0 VS Code Extension session was invoked during Phase 6. Implementation us
 1. Review MAD calculation, half-cent integer scaling, and zero-MAD/zero-baseline edge cases in `server/src/utils/anomaly.js`.
 2. Review anomaly persistence, atomic upserts, and concurrency-safe deduplication in `server/src/services/anomaly-detection.service.js`.
 3. Review workspace isolation, ObjectId casting in aggregations, and request validation in `server/src/services/anomaly.service.js` and `server/src/validators/anomaly.validator.js`.
+
+## Phase 7
+
+No Code0 VS Code Extension session was invoked during Phase 7. Implementation used Antigravity, local npm/Node/MongoDB/Chromium tooling, and Google Stitch remote MCP (`docs/design/stitch-phase7/`). Stitch is not Code0.
+
+### Recommended manual Code0 activities (pending)
+
+1. Review `CloudResource`, `ResourceUtilization`, and `OptimizationRecommendation` schemas and unique indexes for integrity and multi-tenant isolation.
+2. Review mutually exclusive savings deduplication (`includedInSavingsTotal` and precedence) in `server/src/utils/optimization.js`.
+3. Review optimization rule edge cases (missing CPU/memory/network, stale inventory, unattached duration, non-separable compute costs).
+4. Review resource import and optimization endpoint workspace authorization in `server/src/services/resource.service.js` and `server/src/routes/optimization.routes.js`.

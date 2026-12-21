@@ -8,6 +8,7 @@ import { createBillingRoutes } from './routes/billing.routes.js';
 import { createAnalyticsRoutes } from './routes/analytics.routes.js';
 import { createBudgetRoutes } from './routes/budget.routes.js';
 import { createAnomalyRoutes } from './routes/anomaly.routes.js';
+import { createOptimizationRoutes } from './routes/optimization.routes.js';
 import { apiRouter } from './routes/index.js';
 import { errorHandler, notFound } from './middleware/error-handler.js';
 
@@ -51,6 +52,16 @@ export function createApp({
   });
   app.use('/api', (req, res, next) =>
     /^\/anomalies(\/|$)/.test(req.path) ? anomalies(req, res, next) : next(),
+  );
+  const optimization = createOptimizationRoutes({
+    ...authConfig,
+    clientOrigin,
+    nodeEnv,
+  });
+  app.use('/api', (req, res, next) =>
+    /^\/(resources|recommendations|advisor)(\/|$)/.test(req.path)
+      ? optimization(req, res, next)
+      : next(),
   );
   app.use(notFound);
   app.use(errorHandler);

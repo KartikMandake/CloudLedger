@@ -11,6 +11,9 @@ import { Budget } from './models/budget.model.js';
 import { BudgetPeriod } from './models/budget-period.model.js';
 import { BudgetAlert } from './models/budget-alert.model.js';
 import { Anomaly } from './models/anomaly.model.js';
+import { CloudResource } from './models/cloud-resource.model.js';
+import { ResourceUtilization } from './models/resource-utilization.model.js';
+import { OptimizationRecommendation } from './models/optimization-recommendation.model.js';
 import { startDemoScheduler } from './jobs/demo-sync.job.js';
 
 async function start() {
@@ -28,6 +31,9 @@ async function start() {
       BudgetPeriod.init(),
       BudgetAlert.init(),
       Anomaly.init(),
+      CloudResource.init(),
+      ResourceUtilization.init(),
+      OptimizationRecommendation.init(),
     ]);
   } catch {
     throw new Error(

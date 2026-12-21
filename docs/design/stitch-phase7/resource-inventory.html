@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Resources — CloudLedger Control Room</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#3e4946",
+            "inverse-surface": "#2e312f",
+            "outline-variant": "#bdc9c5",
+            "secondary-fixed": "#aef0d3",
+            "on-tertiary-container": "#e6faff",
+            "on-secondary-fixed-variant": "#06513c",
+            "error-container": "#ffdad6",
+            "surface-dim": "#d9dad8",
+            "on-primary-fixed": "#00201b",
+            "tertiary-container": "#5f7579",
+            "surface-bright": "#f9faf7",
+            "on-tertiary-fixed": "#081f23",
+            "error": "#ba1a1a",
+            "on-secondary": "#ffffff",
+            "on-error-container": "#93000a",
+            "secondary-container": "#abeed0",
+            "on-primary-fixed-variant": "#005046",
+            "tertiary-fixed": "#cfe7ec",
+            "surface-container": "#edeeeb",
+            "on-secondary-container": "#2d6e57",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#191c1b",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#95f4e1",
+            "on-secondary-fixed": "#002116",
+            "background": "#f9faf7",
+            "on-background": "#191c1b",
+            "tertiary": "#465c61",
+            "secondary": "#286952",
+            "surface-container-low": "#f3f4f1",
+            "primary-fixed-dim": "#78d7c5",
+            "outline": "#6e7a76",
+            "on-primary-container": "#d5fff5",
+            "surface": "#f9faf7",
+            "inverse-on-surface": "#f0f1ee",
+            "on-error": "#ffffff",
+            "secondary-fixed-dim": "#93d4b8",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#087f70",
+            "surface-container-highest": "#e2e3e0",
+            "primary": "#006458",
+            "inverse-primary": "#78d7c5",
+            "surface-variant": "#e2e3e0",
+            "surface-tint": "#006b5e",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "surface-container-high": "#e7e8e6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "title-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      vertical-align: middle;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background antialiased selection:bg-primary-fixed selection:text-on-primary-fixed">
+<div class="flex min-h-screen">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden lg:flex flex-col justify-between h-screen w-64 px-4 py-6 fixed left-0 top-0 bg-inverse-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline z-30">
+<div class="flex flex-col gap-6 overflow-y-auto pr-1">
+<!-- Brand Header -->
+<div class="flex items-center gap-2.5 px-2">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary-container">
+<span class="material-symbols-outlined text-[18px]" data-icon="account_balance">account_balance</span>
+</div>
+<span class="font-title-lg text-title-lg text-inverse-on-surface dark:text-inverse-on-surface tracking-tight">CloudLedger</span>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="cloud">cloud</span>
+<span>Cloud accounts</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="upload_file">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="history">history</span>
+<span>Sync history</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="query_stats">query_stats</span>
+<span>Cost explorer</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="trending_up">trending_up</span>
+<span>Forecast</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span>Budgets</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="warning">warning</span>
+<span>Anomalies</span>
+</a>
+<!-- Active Tab: Resources -->
+<a aria-current="page" class="flex items-center gap-3 py-2 rounded-r-lg text-primary-fixed dark:text-inverse-primary font-bold border-l-2 border-primary-fixed pl-3 bg-on-surface-variant/30 transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="dns" style="font-variation-settings: 'FILL' 1;">dns</span>
+<span>Resources</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="lightbulb">lightbulb</span>
+<span>Recommendations</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="assistant">assistant</span>
+<span>Advisor</span>
+</a>
+<a class="flex items-center gap-3 py-2 rounded-lg text-inverse-on-surface dark:text-surface-variant pl-3 hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150 font-label-md text-label-md" href="#">
+<span class="material-symbols-outlined text-[18px]" data-icon="notifications">notifications</span>
+<span>Alerts</span>
+</a>
+</nav>
+</div>
+<!-- User Profile Footer -->
+<div class="pt-4 border-t border-outline/40 flex items-center gap-3 px-2">
+<img alt="FinOps Lead user profile avatar" class="w-9 h-9 rounded-full object-cover border border-outline/50 shrink-0" data-alt="A clean, minimalist corporate headshot portrait of a FinOps Lead in modern office attire, warm neutral background, soft natural lighting, calm authoritative expression, matching a refined light-mode editorial aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD5X2A28SATDvc3O5rHxeeE3YU0HkJkEXuxPczCgnb8g6i4FSHZLqsXas_GfdDb8C01b1q-ZFPb3U4Apg094SMzEIeSptd5Pc_VuiW4AanagNJgpYJoM2cii0qjCVQnOG-TE1QZe0sIYzoehfX0CoPDoNzoOSC0N9w0V6Sbk7j3nazs9Vvy4F8pybFNBU2rUKffMHEc8LsApvs14yIa3_JgMMn4bBUf5T8plclnfur3cZ7Bo6w6GkTUBfM_lJq9m8A"/>
+<div class="min-w-0">
+<p class="font-label-md text-label-md text-inverse-on-surface truncate">FinOps Lead</p>
+<p class="font-body-sm text-body-sm text-surface-variant/80 truncate">CloudLedger Control Room</p>
+</div>
+</div>
+</aside>
+<!-- Main Content Shell -->
+<div class="flex-1 lg:pl-64 flex flex-col min-w-0">
+<!-- TopNavBar (Compact Responsive) -->
+<header class="sticky top-0 z-20 flex justify-between items-center w-full px-4 md:px-8 h-14 bg-surface/95 dark:bg-inverse-surface/95 backdrop-blur-sm shadow-sm">
+<div class="flex items-center gap-3">
+<button aria-label="Open navigation" class="lg:hidden p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors" id="mobileMenuBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="menu">menu</span>
+</button>
+<span class="lg:hidden font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CloudLedger</span>
+<div class="hidden lg:flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span>Control Room</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">Resources</span>
+</div>
+</div>
+<div class="flex items-center gap-2 md:gap-3">
+<button aria-label="Search" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container dark:hover:bg-on-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="search">search</span>
+</button>
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container dark:hover:bg-on-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150 relative" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="notifications">notifications</span>
+<span class="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Settings" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container dark:hover:bg-on-surface-variant hover:text-on-surface dark:hover:text-inverse-on-surface transition-colors duration-150" id="themeToggleBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="settings">settings</span>
+</button>
+<img alt="FinOps Lead user profile avatar" class="w-8 h-8 rounded-full object-cover border border-outline-variant ml-1 lg:hidden" data-alt="A clean, minimalist corporate headshot portrait of a FinOps Lead in modern office attire, warm neutral background, soft natural lighting, calm authoritative expression, matching a refined light-mode editorial aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVHmb6VlP-ZyBfkE0-wQ18Zk7XwmbdZxMWuNTMn-EqzRZ3rK1U2VDum63D0Utuk6g0UnUz6_O6i1ZSmWD-hd1FBcv27hNTICL2KBOpi5j9JqyWSqE6R9sz_kKEaoGdbXJn8016TxSOzOdfCj4xPB7z_MR4PvcjPb9O9XEr0bQb6TKidNZQ2ATtFRToAo-GDbPkFa1QJOy7VVgp_kIp4F9XeNuBZ4LTI5oYz26RaM547JbMhYOQVEV0-83US5Jc8MU"/>
+</div>
+</header>
+<!-- Workspace Canvas -->
+<main class="flex-1 px-4 md:px-8 py-6 md:py-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+<!-- Page Header -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+<div class="flex flex-col gap-1.5">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Resources</h1>
+<p class="font-body-md text-body-md text-on-surface-variant tabular-nums">
+<span class="font-semibold text-on-surface">142</span> Total Resources
+              <span class="mx-1.5 text-outline">·</span>
+<span class="font-semibold text-on-surface">98</span> Compute Instances
+              <span class="mx-1.5 text-outline">·</span>
+<span class="font-semibold text-on-surface">44</span> Block Storage
+            </p>
+</div>
+<div class="flex items-center gap-3">
+<button class="inline-flex items-center gap-2 bg-primary-container hover:bg-primary text-on-primary-container rounded-lg px-4 py-2.5 font-label-lg text-label-lg transition-colors duration-150 shadow-sm" id="initDemoBtn" type="button">
+<span class="material-symbols-outlined text-[18px]" data-icon="add_circle">add_circle</span>
+<span>Initialize demo resources</span>
+</button>
+</div>
+</section>
+<!-- Asymmetric Bento Summary Strip -->
+<section class="grid grid-cols-1 md:grid-cols-12 gap-4">
+<!-- Primary Run Rate Card (5 cols) -->
+<div class="md:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Estimated Monthly Run Rate</span>
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-md text-label-md tabular-nums">-3.4% vs prior 30d</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">$18,492.60</span>
+<span class="font-body-sm text-body-sm text-outline">/mo</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Across AWS, GCP, and Azure active inventory.</p>
+</div>
+<!-- Telemetry Coverage Card (4 cols) -->
+<div class="md:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Utilization Coverage</span>
+<span class="font-label-md text-label-md text-primary tabular-nums">86.6%</span>
+</div>
+<div class="w-full h-2 bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-primary-container rounded-full" style="width: 86.6%;"></div>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant tabular-nums">123 observed · 12 partial · 7 missing</p>
+</div>
+<!-- Unattached / Idle Waste Card (3 cols) -->
+<div class="md:col-span-3 bg-inverse-surface text-inverse-on-surface rounded-xl p-5 flex flex-col justify-between gap-3">
+<span class="font-label-sm text-label-sm text-primary-fixed uppercase tracking-wider">Unattached Storage</span>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-sm text-headline-sm text-inverse-on-surface tabular-nums">$412.80</span>
+<span class="font-body-sm text-body-sm text-surface-variant/80">/mo</span>
+</div>
+<p class="font-body-sm text-body-sm text-surface-variant/90 tabular-nums">9 unattached volumes flagged</p>
+</div>
+</section>
+<!-- Filter Bar -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-4">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+<!-- Provider -->
+<div class="lg:col-span-2">
+<label class="sr-only" for="filterProvider">Provider</label>
+<select class="w-full rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm py-2 px-3 focus:border-primary focus:ring-2 focus:ring-primary/15" id="filterProvider">
+<option value="ALL">Provider: All</option>
+<option value="AWS">AWS</option>
+<option value="GCP">GCP</option>
+<option value="Azure">Azure</option>
+</select>
+</div>
+<!-- Account -->
+<div class="lg:col-span-2">
+<label class="sr-only" for="filterAccount">Account</label>
+<select class="w-full rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm py-2 px-3 focus:border-primary focus:ring-2 focus:ring-primary/15" id="filterAccount">
+<option value="ALL">Account: All</option>
+<option value="prod-core-us-east">prod-core-us-east</option>
+<option value="data-lake-analytics">data-lake-analytics</option>
+<option value="platform-shared-eu">platform-shared-eu</option>
+<option value="ml-training-west">ml-training-west</option>
+</select>
+</div>
+<!-- Resource Type -->
+<div class="lg:col-span-2">
+<label class="sr-only" for="filterType">Resource type</label>
+<select class="w-full rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm py-2 px-3 focus:border-primary focus:ring-2 focus:ring-primary/15" id="filterType">
+<option value="ALL">Type: All</option>
+<option value="COMPUTE_INSTANCE">COMPUTE_INSTANCE</option>
+<option value="BLOCK_STORAGE">BLOCK_STORAGE</option>
+</select>
+</div>
+<!-- Lifecycle / Attachment State -->
+<div class="lg:col-span-2">
+<label class="sr-only" for="filterState">State</label>
+<select class="w-full rounded-lg border border-outline-variant bg-surface text-on-surface font-body-sm text-body-sm py-2 px-3 focus:border-primary focus:ring-2 focus:ring-primary/15" id="filterState">
+<option value="ALL">State: All</option>
+<option value="Running">Running</option>
+<option value="Stopped">Stopped</option>
+<option value="Attached">Attached</option>
+<option value="Unattached">Unattached</option>
+</select>
+</div>
+<!-- Search Input -->
+<div class="sm:col-span-2 lg:col-span-4 relative">
+<span class="material-symbols-outlined text-[18px] text-outline absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" data-icon="search">search</span>
+<input class="w-full rounded-lg border border-outline-variant bg-surface text-on-surface placeholder:text-outline font-body-sm text-body-sm py-2 pl-9 pr-3 focus:border-primary focus:ring-2 focus:ring-primary/15" id="filterSearch" placeholder="Search name, external ID, or config..." type="text"/>
+</div>
+</div>
+</section>
+<!-- Compact Technical Table -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant text-outline font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-3 px-4">Resource name &amp; external ID</th>
+<th class="py-3 px-4">Provider / Account</th>
+<th class="py-3 px-4">Type &amp; config</th>
+<th class="py-3 px-4">State</th>
+<th class="py-3 px-4">Utilization coverage</th>
+<th class="py-3 px-4 text-right">Monthly cost estimate</th>
+<th class="py-3 px-4 text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/70 font-body-sm text-body-sm" id="resourceTableBody">
+<!-- Rows populated by JS -->
+</tbody>
+</table>
+</div>
+<div class="hidden py-12 px-4 text-center" id="emptyState">
+<p class="font-title-md text-title-md text-on-surface">No matching resources</p>
+<p class="font-body-sm text-body-sm text-outline mt-1">Adjust your filters or search query to view inventory items.</p>
+</div>
+</section>
+<!-- Subtle Footer Note -->
+<footer class="pt-2 pb-6 text-center md:text-left">
+<p class="font-body-sm text-body-sm text-outline">
+            All numbers are illustrative design references only; runtime uses backend API data.
+          </p>
+</footer>
+</main>
+</div>
+</div>
+<!-- Resource Detail Slide-over Drawer -->
+<div class="fixed inset-0 z-50 hidden" id="detailDrawer">
+<div class="absolute inset-0 bg-inverse-surface/40 backdrop-blur-[1px]" id="drawerBackdrop"></div>
+<div class="absolute right-0 top-0 h-full w-full max-w-md bg-surface-container-lowest border-l border-outline-variant shadow-xl p-6 flex flex-col justify-between overflow-y-auto">
+<div class="flex flex-col gap-5">
+<div class="flex items-start justify-between gap-4 border-b border-outline-variant pb-4">
+<div>
+<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm" id="drawerTypeBadge"></span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface mt-1.5" id="drawerTitle"></h2>
+<p class="font-body-sm text-body-sm text-outline font-mono mt-0.5" id="drawerExternalId"></p>
+</div>
+<button aria-label="Close" class="p-1.5 rounded-lg text-outline hover:bg-surface-container hover:text-on-surface transition-colors" id="closeDrawerBtn" type="button">
+<span class="material-symbols-outlined text-[20px]" data-icon="close">close</span>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-3">
+<div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60">
+<span class="font-label-sm text-label-sm text-outline uppercase">Monthly Estimate</span>
+<p class="font-title-lg text-title-lg text-on-surface tabular-nums mt-1" id="drawerCost"></p>
+</div>
+<div class="p-3.5 rounded-lg bg-surface-container-low border border-outline-variant/60">
+<span class="font-label-sm text-label-sm text-outline uppercase">Cost Source</span>
+<p class="font-label-md text-label-md text-on-surface mt-1.5" id="drawerSource"></p>
+</div>
+</div>
+<div class="flex flex-col gap-3 text-body-sm font-body-sm">
+<div class="flex justify-between py-2 border-b border-outline-variant/60">
+<span class="text-outline">Provider / Account</span>
+<span class="text-on-surface font-medium" id="drawerAccount"></span>
+</div>
+<div class="flex justify-between py-2 border-b border-outline-variant/60">
+<span class="text-outline">Configuration</span>
+<span class="text-on-surface font-medium text-right" id="drawerConfig"></span>
+</div>
+<div class="flex justify-between py-2 border-b border-outline-variant/60">
+<span class="text-outline">Lifecycle State</span>
+<span class="text-on-surface font-medium" id="drawerState"></span>
+</div>
+<div class="flex justify-between py-2 border-b border-outline-variant/60">
+<span class="text-outline">Utilization Coverage</span>
+<span class="text-on-surface font-medium tabular-nums" id="drawerCoverage"></span>
+</div>
+</div>
+</div>
+<div class="pt-4 border-t border-outline-variant flex justify-end">
+<button class="px-4 py-2 rounded-lg border border-outline-variant text-on-surface hover:bg-surface-container font-label-md text-label-md transition-colors" id="drawerDoneBtn" type="button">Close</button>
+</div>
+</div>
+</div>
+<!-- Toast Notification -->
+<div class="fixed bottom-5 right-5 z-50 hidden bg-inverse-surface text-inverse-on-surface px-4 py-3 rounded-lg shadow-lg border border-outline/40 flex items-center gap-2.5 font-body-sm text-body-sm" id="toastBanner">
+<span class="material-symbols-outlined text-[18px] text-primary-fixed" data-icon="check_circle">check_circle</span>
+<span id="toastMessage">Demo resources initialized.</span>
+</div>
+<script>
+    const resources = [
+      {
+        name: "prod-api-node-01",
+        externalId: "i-0a9f8c7d6e5b4a321",
+        provider: "AWS",
+        account: "prod-core-us-east",
+        type: "COMPUTE_INSTANCE",
+        config: "c6i.2xlarge · 8 vCPU / 16 GiB",
+        state: "Running",
+        coverage: "28/30d observed",
+        cost: "$248.20/mo",
+        source: "IMPORTED"
+      },
+      {
+        name: "analytics-spark-worker-04",
+        externalId: "gce-4920184729104821",
+        provider: "GCP",
+        account: "data-lake-analytics",
+        type: "COMPUTE_INSTANCE",
+        config: "n2-standard-8 · 8 vCPU / 32 GiB",
+        state: "Running",
+        coverage: "30/30d observed",
+        cost: "$281.40/mo",
+        source: "IMPORTED"
+      },
+      {
+        name: "orphaned-snapshot-vol-09",
+        externalId: "vol-0f1e2d3c4b5a69780",
+        provider: "AWS",
+        account: "prod-core-us-east",
+        type: "BLOCK_STORAGE",
+        config: "gp3 · 500 GiB",
+        state: "Unattached",
+        coverage: "14/30d partial",
+        cost: "$40.00/mo",
+        source: "SIMULATED_CATALOG"
+      },
+      {
+        name: "ml-feature-store-db",
+        externalId: "vm-az-883920112",
+        provider: "Azure",
+        account: "ml-training-west",
+        type: "COMPUTE_INSTANCE",
+        config: "Standard_D4s_v5 · 4 vCPU / 16 GiB",
+        state: "Stopped",
+        coverage: "0/30d missing",
+        cost: "$0.00/mo",
+        source: "UNAVAILABLE"
+      },
+      {
+        name: "eu-ledger-pg-primary",
+        externalId: "vol-0882319481029384",
+        provider: "AWS",
+        account: "platform-shared-eu",
+        type: "BLOCK_STORAGE",
+        config: "io2 · 1,000 GiB",
+        state: "Attached",
+        coverage: "30/30d observed",
+        cost: "$125.00/mo",
+        source: "IMPORTED"
+      },
+      {
+        name: "k8s-ingress-pool-02",
+        externalId: "gce-8821049201948271",
+        provider: "GCP",
+        account: "platform-shared-eu",
+        type: "COMPUTE_INSTANCE",
+        config: "e2-standard-4 · 4 vCPU / 16 GiB",
+        state: "Running",
+        coverage: "29/30d observed",
+        cost: "$97.80/mo",
+        source: "SIMULATED_CATALOG"
+      },
+      {
+        name: "staging-etl-scratch-disk",
+        externalId: "disk-az-109283746",
+        provider: "Azure",
+        account: "data-lake-analytics",
+        type: "BLOCK_STORAGE",
+        config: "Premium_SSD_LRS · 256 GiB",
+        state: "Unattached",
+        coverage: "7/30d partial",
+        cost: "$38.40/mo",
+        source: "SIMULATED_CATALOG"
+      }
+    ];
+
+    const tbody = document.getElementById("resourceTableBody");
+    const emptyState = document.getElementById("emptyState");
+    const filterProvider = document.getElementById("filterProvider");
+    const filterAccount = document.getElementById("filterAccount");
+    const filterType = document.getElementById("filterType");
+    const filterState = document.getElementById("filterState");
+    const filterSearch = document.getElementById("filterSearch");
+
+    function getStateBadge(state) {
+      if (state === "Running" || state === "Attached") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed-variant font-label-md text-label-md">${state}</span>`;
+      }
+      if (state === "Unattached") {
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-error-container text-on-error-container font-label-md text-label-md">${state}</span>`;
+      }
+      return `<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-md text-label-md">${state}</span>`;
+    }
+
+    function getSourceBadge(source) {
+      if (source === "IMPORTED") {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-secondary-container/70 text-on-secondary-fixed-variant font-label-sm text-label-sm">${source}</span>`;
+      }
+      if (source === "SIMULATED_CATALOG") {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm">${source}</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded bg-surface-container text-outline font-label-sm text-label-sm">${source}</span>`;
+    }
+
+    function renderTable() {
+      const p = filterProvider.value;
+      const a = filterAccount.value;
+      const t = filterType.value;
+      const s = filterState.value;
+      const q = filterSearch.value.trim().toLowerCase();
+
+      const filtered = resources.filter(r => {
+        if (p !== "ALL" && r.provider !== p) return false;
+        if (a !== "ALL" && r.account !== a) return false;
+        if (t !== "ALL" && r.type !== t) return false;
+        if (s !== "ALL" && r.state !== s) return false;
+        if (q) {
+          const hay = `${r.name} ${r.externalId} ${r.config} ${r.account}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      tbody.innerHTML = "";
+      if (filtered.length === 0) {
+        emptyState.classList.remove("hidden");
+        return;
+      }
+      emptyState.classList.add("hidden");
+
+      filtered.forEach((r, idx) => {
+        const tr = document.createElement("tr");
+        tr.className = "hover:bg-surface-container-low/70 transition-colors duration-100";
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <div class="font-medium text-on-surface">${r.name}</div>
+            <div class="text-outline font-mono text-[12px] mt-0.5">${r.externalId}</div>
+          </td>
+          <td class="py-3 px-4 whitespace-nowrap">
+            <span class="font-semibold text-on-surface">${r.provider}</span>
+            <span class="text-outline mx-1">·</span>
+            <span class="text-on-surface-variant">${r.account}</span>
+          </td>
+          <td class="py-3 px-4">
+            <div class="font-label-sm text-label-sm text-on-surface-variant">${r.type}</div>
+            <div class="text-outline text-[12px] mt-0.5">${r.config}</div>
+          </td>
+          <td class="py-3 px-4 whitespace-nowrap">${getStateBadge(r.state)}</td>
+          <td class="py-3 px-4 whitespace-nowrap tabular-nums text-on-surface-variant">${r.coverage}</td>
+          <td class="py-3 px-4 whitespace-nowrap text-right">
+            <div class="font-semibold text-on-surface tabular-nums">${r.cost}</div>
+            <div class="mt-1">${getSourceBadge(r.source)}</div>
+          </td>
+          <td class="py-3 px-4 whitespace-nowrap text-right">
+            <button type="button" data-index="${resources.indexOf(r)}" class="view-resource-btn text-primary hover:text-primary-container font-label-md text-label-md hover:underline">View</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      document.querySelectorAll(".view-resource-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const item = resources[parseInt(btn.getAttribute("data-index"), 10)];
+          openDrawer(item);
+        });
+      });
+    }
+
+    function openDrawer(item) {
+      document.getElementById("drawerTypeBadge").textContent = item.type;
+      document.getElementById("drawerTitle").textContent = item.name;
+      document.getElementById("drawerExternalId").textContent = item.externalId;
+      document.getElementById("drawerCost").textContent = item.cost;
+      document.getElementById("drawerSource").textContent = item.source;
+      document.getElementById("drawerAccount").textContent = `${item.provider} · ${item.account}`;
+      document.getElementById("drawerConfig").textContent = item.config;
+      document.getElementById("drawerState").textContent = item.state;
+      document.getElementById("drawerCoverage").textContent = item.coverage;
+      document.getElementById("detailDrawer").classList.remove("hidden");
+    }
+
+    function closeDrawer() {
+      document.getElementById("detailDrawer").classList.add("hidden");
+    }
+
+    document.getElementById("closeDrawerBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawerDoneBtn").addEventListener("click", closeDrawer);
+    document.getElementById("drawerBackdrop").addEventListener("click", closeDrawer);
+
+    [filterProvider, filterAccount, filterType, filterState].forEach(el => {
+      el.addEventListener("change", renderTable);
+    });
+    filterSearch.addEventListener("input", renderTable);
+
+    document.getElementById("initDemoBtn").addEventListener("click", () => {
+      const toast = document.getElementById("toastBanner");
+      toast.classList.remove("hidden");
+      setTimeout(() => toast.classList.add("hidden"), 2800);
+    });
+
+    renderTable();
+  </script>
+</body></html>

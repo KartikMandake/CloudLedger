@@ -18,43 +18,54 @@ for (const entry of data.outputComponents || []) {
   for (const screen of entry.design?.screens || []) {
     const title = screen.title.toLowerCase();
     const label =
-      title.includes('anomaly review') || title.includes('resolution')
-        ? 'anomaly-review'
-        : title.includes('anomaly investigation') ||
-            (title.includes('anomaly') && title.includes('evidence'))
-          ? 'anomaly-investigation'
-          : title.includes('anomaly detection') || title.includes('anomalies')
-            ? 'anomalies-workspace'
-            : title.includes('alert')
-              ? 'budget-alerts'
-              : title.includes('budget detail') ||
-                  title.includes('detail & history') ||
-                  title.includes('detail and history')
-                ? 'budget-detail'
-                : title.includes('create / edit') ||
-                    title.includes('create/edit budget') ||
-                    title.includes('create budget') ||
-                    title.includes('budget form')
-                  ? 'budget-form'
-                  : title.includes('budget management') ||
-                      title.includes('budgets')
-                    ? 'budgets-workspace'
-                    : title.includes('investigation')
-                      ? 'cost-investigation'
-                      : title.includes('forecast')
-                        ? 'forecast'
-                        : title.includes('cost explorer') ||
-                            title.includes('analytics workspace')
-                          ? 'cost-explorer'
-                          : title.includes('add cloud')
-                            ? 'add-account'
-                            : title.includes('billing import')
-                              ? 'billing-import'
-                              : title.includes('history')
-                                ? 'sync-history'
-                                : title.includes('cloud accounts')
-                                  ? 'cloud-accounts'
-                                  : null;
+      title.includes('finops advisor') || title.includes('advisor')
+        ? 'finops-advisor'
+        : title.includes('recommendation investigation') ||
+            title.includes('recommendation detail')
+          ? 'recommendation-detail'
+          : title.includes('optimization dashboard') ||
+              title.includes('resource optimization')
+            ? 'optimization-dashboard'
+            : title.includes('resource inventory')
+              ? 'resource-inventory'
+              : title.includes('anomaly review') || title.includes('resolution')
+                ? 'anomaly-review'
+                : title.includes('anomaly investigation') ||
+                    (title.includes('anomaly') && title.includes('evidence'))
+                  ? 'anomaly-investigation'
+                  : title.includes('anomaly detection') ||
+                      title.includes('anomalies')
+                    ? 'anomalies-workspace'
+                    : title.includes('alert')
+                      ? 'budget-alerts'
+                      : title.includes('budget detail') ||
+                          title.includes('detail & history') ||
+                          title.includes('detail and history')
+                        ? 'budget-detail'
+                        : title.includes('create / edit') ||
+                            title.includes('create/edit budget') ||
+                            title.includes('create budget') ||
+                            title.includes('budget form')
+                          ? 'budget-form'
+                          : title.includes('budget management') ||
+                              title.includes('budgets')
+                            ? 'budgets-workspace'
+                            : title.includes('investigation')
+                              ? 'cost-investigation'
+                              : title.includes('forecast')
+                                ? 'forecast'
+                                : title.includes('cost explorer') ||
+                                    title.includes('analytics workspace')
+                                  ? 'cost-explorer'
+                                  : title.includes('add cloud')
+                                    ? 'add-account'
+                                    : title.includes('billing import')
+                                      ? 'billing-import'
+                                      : title.includes('history')
+                                        ? 'sync-history'
+                                        : title.includes('cloud accounts')
+                                          ? 'cloud-accounts'
+                                          : null;
     if (!label)
       throw new Error(
         'Unexpected additional screen; inspect before exporting.',

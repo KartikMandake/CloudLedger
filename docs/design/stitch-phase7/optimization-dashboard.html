@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>CloudLedger FinOps Control Room — Recommendations</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          "colors": {
+            "on-surface-variant": "#3e4946",
+            "inverse-surface": "#2e312f",
+            "outline-variant": "#bdc9c5",
+            "secondary-fixed": "#aef0d3",
+            "on-tertiary-container": "#e6faff",
+            "on-secondary-fixed-variant": "#06513c",
+            "error-container": "#ffdad6",
+            "surface-dim": "#d9dad8",
+            "on-primary-fixed": "#00201b",
+            "tertiary-container": "#5f7579",
+            "surface-bright": "#f9faf7",
+            "on-tertiary-fixed": "#081f23",
+            "error": "#ba1a1a",
+            "on-secondary": "#ffffff",
+            "on-error-container": "#93000a",
+            "secondary-container": "#abeed0",
+            "on-primary-fixed-variant": "#005046",
+            "tertiary-fixed": "#cfe7ec",
+            "surface-container": "#edeeeb",
+            "on-secondary-container": "#2d6e57",
+            "on-tertiary": "#ffffff",
+            "on-surface": "#191c1b",
+            "tertiary-fixed-dim": "#b3cbd0",
+            "on-primary": "#ffffff",
+            "primary-fixed": "#95f4e1",
+            "on-secondary-fixed": "#002116",
+            "background": "#f9faf7",
+            "on-background": "#191c1b",
+            "tertiary": "#465c61",
+            "secondary": "#286952",
+            "surface-container-low": "#f3f4f1",
+            "primary-fixed-dim": "#78d7c5",
+            "outline": "#6e7a76",
+            "on-primary-container": "#d5fff5",
+            "surface": "#f9faf7",
+            "inverse-on-surface": "#f0f1ee",
+            "on-error": "#ffffff",
+            "secondary-fixed-dim": "#93d4b8",
+            "surface-container-lowest": "#ffffff",
+            "primary-container": "#087f70",
+            "surface-container-highest": "#e2e3e0",
+            "primary": "#006458",
+            "inverse-primary": "#78d7c5",
+            "surface-variant": "#e2e3e0",
+            "surface-tint": "#006b5e",
+            "on-tertiary-fixed-variant": "#354a4f",
+            "surface-container-high": "#e7e8e6"
+          },
+          "borderRadius": {
+            "DEFAULT": "0.25rem",
+            "lg": "0.5rem",
+            "xl": "0.75rem",
+            "full": "9999px"
+          },
+          "spacing": {
+            "space-xs": "0.25rem",
+            "space-xl": "2.5rem",
+            "space-md": "1rem",
+            "space-sm": "0.5rem",
+            "margin": "2rem",
+            "gutter": "1.5rem",
+            "space-lg": "1.5rem"
+          },
+          "fontFamily": {
+            "label-md": ["Inter"],
+            "headline-sm": ["Inter"],
+            "body-sm": ["Inter"],
+            "headline-md": ["Inter"],
+            "body-lg": ["Inter"],
+            "label-sm": ["Inter"],
+            "body-md": ["Inter"],
+            "label-lg": ["Inter"],
+            "headline-lg-mobile": ["Inter"],
+            "title-md": ["Inter"],
+            "title-lg": ["Inter"],
+            "headline-lg": ["Inter"]
+          },
+          "fontSize": {
+            "label-md": ["12px", { "lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+            "headline-sm": ["22px", { "lineHeight": "28px", "letterSpacing": "-0.015em", "fontWeight": "600" }],
+            "body-sm": ["13px", { "lineHeight": "18px", "fontWeight": "400" }],
+            "headline-md": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+            "label-sm": ["11px", { "lineHeight": "14px", "letterSpacing": "0.04em", "fontWeight": "600" }],
+            "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+            "label-lg": ["14px", { "lineHeight": "20px", "fontWeight": "500" }],
+            "headline-lg-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }],
+            "title-md": ["16px", { "lineHeight": "22px", "letterSpacing": "-0.005em", "fontWeight": "600" }],
+            "title-lg": ["18px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+            "headline-lg": ["40px", { "lineHeight": "48px", "letterSpacing": "-0.025em", "fontWeight": "600" }]
+          }
+        }
+      }
+    }
+  </script>
+<style>
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 20;
+      font-size: 20px;
+      line-height: 1;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md antialiased min-h-screen flex">
+<!-- Desktop Left Sidebar (SideNavBar) -->
+<aside class="bg-inverse-surface dark:bg-inverse-surface border-r border-outline-variant dark:border-outline hidden lg:flex flex-col justify-between h-screen w-64 px-4 py-6 sticky top-0 left-0 shrink-0">
+<div class="flex flex-col gap-6 overflow-y-auto pr-1">
+<!-- Brand / Header -->
+<div class="flex items-center gap-3 px-2">
+<div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary shrink-0">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+</div>
+<div class="min-w-0">
+<div class="font-title-lg text-title-lg text-inverse-on-surface dark:text-inverse-on-surface truncate">CloudLedger</div>
+<div class="font-label-sm text-label-sm text-primary-fixed-dim truncate">CloudLedger Control Room</div>
+</div>
+</div>
+<!-- Navigation Links -->
+<nav aria-label="Primary Navigation" class="flex flex-col gap-1">
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span>Overview</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="cloud">cloud</span>
+<span>Cloud accounts</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+<span>Billing import</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span>Sync history</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="query_stats">query_stats</span>
+<span>Cost explorer</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="trending_up">trending_up</span>
+<span>Forecast</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span>Budgets</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+<span>Anomalies</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="dns">dns</span>
+<span>Resources</span>
+</a>
+<a aria-current="page" class="text-primary-fixed dark:text-inverse-primary font-bold border-l-2 border-primary-fixed pl-3 py-2 rounded-r DEFAULT flex items-center gap-3 font-label-md text-label-md bg-on-surface-variant/30 transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="lightbulb" data-weight="fill" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+<span>Recommendations</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="assistant">assistant</span>
+<span>Advisor</span>
+</a>
+<a class="text-inverse-on-surface dark:text-surface-variant pl-3 py-2 rounded DEFAULT flex items-center gap-3 font-label-md text-label-md hover:bg-on-surface-variant dark:hover:bg-surface-container-highest hover:text-inverse-on-surface dark:hover:text-on-surface transition-colors duration-150" href="#">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span>Alerts</span>
+</a>
+</nav>
+</div>
+<!-- User Profile Footer -->
+<div class="pt-4 border-t border-on-surface-variant/40 flex items-center gap-3 px-2">
+<img alt="FinOps Lead user profile avatar" class="w-9 h-9 rounded-full object-cover border border-outline-variant/40 shrink-0" data-alt="A clean, minimalist studio headshot portrait of a confident FinOps Lead in modern corporate attire, soft diffused daylight, neutral warm off-white background, calm and authoritative expression, editorial corporate photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAEx9U6bczXhp9CSgWP46ZSnDOz_b18kelzx7rBt8OX3pcT0rmcntNZBGBkokyd67F1JWB57_W_liZSuHNZDfyauV4qFbtyXSybim04PiIurlArBuv8QxqK2qoKIlYwLH0qJN2OzOFOiP-vxhBq13EEW_FO6kf_NjscXoc_QRYWHA9IxY_ru8IqpuRflj_pEk-HWh6X0cajUOPyJMnLNBFGVrQxWncy1XSOuYr8fqu_E4g1TNmNiuQ00EKNGrnft0o"/>
+<div class="min-w-0">
+<div class="font-label-md text-label-md text-inverse-on-surface truncate">FinOps Lead</div>
+<div class="font-body-sm text-body-sm text-primary-fixed-dim truncate">CloudLedger Control Room</div>
+</div>
+</div>
+</aside>
+<!-- Main Workspace Wrapper -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- Compact Responsive TopNavBar (Mobile + Desktop utility bar) -->
+<header class="bg-surface dark:bg-inverse-surface flex justify-between items-center w-full px-4 md:px-8 h-14 sticky top-0 z-20 shadow-sm">
+<div class="flex items-center gap-3">
+<button aria-label="Open menu" class="lg:hidden p-1.5 rounded DEFAULT text-on-surface-variant hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+<span class="lg:hidden font-title-lg text-title-lg text-on-surface dark:text-inverse-on-surface font-bold tracking-tight">CloudLedger</span>
+<div class="hidden lg:flex items-center gap-2 text-on-surface-variant font-label-md text-label-md">
+<span>Control Room</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface font-semibold">Recommendations</span>
+</div>
+</div>
+<div class="flex items-center gap-2 md:gap-3">
+<div class="hidden md:flex items-center bg-surface-container-lowest border border-outline-variant rounded-lg px-3 py-1.5 w-64 focus-within:border-primary-container transition-colors">
+<span class="material-symbols-outlined text-outline mr-2" data-icon="search">search</span>
+<input class="bg-transparent border-0 p-0 text-body-sm font-body-sm text-on-surface placeholder-outline focus:ring-0 w-full" id="searchInput" placeholder="Search resource or ID..." type="text"/>
+</div>
+<button aria-label="Search" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container dark:hover:bg-on-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined md:hidden" data-icon="search">search</span>
+</button>
+<button aria-label="Notifications" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container dark:hover:bg-on-surface-variant transition-colors relative" type="button">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-primary-container"></span>
+</button>
+<button aria-label="Settings" class="p-2 rounded-lg text-on-surface-variant hover:bg-surface-container dark:hover:bg-on-surface-variant transition-colors" type="button">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<img alt="FinOps Lead user profile avatar" class="lg:hidden w-8 h-8 rounded-full object-cover border border-outline-variant" data-alt="A clean, minimalist studio headshot portrait of a confident FinOps Lead in modern corporate attire, soft diffused daylight, neutral warm off-white background, calm and authoritative expression, editorial corporate photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzbv3j_HU8M1WFUPOWDZ3TYG0Re3b62m16cax_jvHFTN8K0J9YTLjoVOn78_iXX7-T3PkpwMzh549P2O3ua8VTVztzlX6NlARJv5Fm3oIyjeXIgVZkUsILgGqs1dRF_sPnVaew9LLClSrrFXAWvZ3vXSatzY-xViwnCV1Mvo8MMjGK4CTuQQbgAr8-_hNpsPP8MyxFUziDQlneCgmu-BAI_Tn4zWyP6KyI3sLFZyAR-FgijB3UcZW8Ab0N15vRL2U"/>
+</div>
+</header>
+<!-- Main Content Canvas -->
+<main class="flex-1 px-4 md:px-8 py-6 md:py-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+<!-- Page Header -->
+<section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+<div>
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">Recommendations</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">
+            Prioritized rightsizing, idle resource, and storage tiering opportunities across connected cloud accounts.
+          </p>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<button class="bg-primary-container hover:bg-primary text-on-primary font-label-lg text-label-lg px-4 py-2.5 rounded-lg inline-flex items-center gap-2 transition-colors duration-150" id="evaluateBtn" type="button">
+<span class="material-symbols-outlined" data-icon="refresh">refresh</span>
+<span>Evaluate now</span>
+</button>
+</div>
+</section>
+<!-- Non-overlapping Estimated Monthly Savings Summary Strip (4 Distinct Cards) -->
+<section aria-label="Savings Summary" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- Card 1: Active recommendations -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase">Active recommendations</span>
+<span class="material-symbols-outlined text-primary-container" data-icon="lightbulb">lightbulb</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">18</span>
+<span class="font-label-md text-label-md text-on-surface-variant">open items</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Across 4 production &amp; staging accounts</div>
+</div>
+<!-- Card 2: Conditional estimated savings -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase">Conditional estimated savings</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container text-on-secondary-fixed font-label-sm text-label-sm">Non-overlapping</span>
+</div>
+<div class="flex items-baseline gap-1.5">
+<span class="font-headline-md text-headline-md text-primary tabular-nums">$4,820.50</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">/ mo</span>
+</div>
+<div class="font-label-md text-label-md text-on-surface-variant">not verified realized savings</div>
+</div>
+<!-- Card 3: Unquantified review opportunities -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase">Unquantified review opportunities</span>
+<span class="material-symbols-outlined text-tertiary" data-icon="fact_check">fact_check</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">5</span>
+<span class="font-label-md text-label-md text-on-surface-variant">require architecture review</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">Telemetry incomplete or custom licensing</div>
+</div>
+<!-- Card 4: Alternatives excluded from total -->
+<div class="bg-surface-container-low border border-outline-variant rounded-lg p-5 flex flex-col justify-between gap-3">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-outline uppercase">Alternatives excluded from total</span>
+<span class="material-symbols-outlined text-outline" data-icon="layers_clear">layers_clear</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-headline-md text-headline-md text-on-surface tabular-nums">4</span>
+<span class="font-body-md text-body-md text-on-surface-variant tabular-nums">· $1,140.00/mo</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">excluded to prevent double-counting</div>
+</div>
+</section>
+<!-- Filter Bar -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-lg p-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="flex flex-wrap items-center gap-3">
+<!-- Category Filter -->
+<div class="flex items-center gap-2">
+<label class="font-label-md text-label-md text-on-surface-variant" for="filterCategory">Category</label>
+<select class="bg-surface border border-outline-variant rounded-lg px-3 py-1.5 font-body-sm text-body-sm text-on-surface focus:border-primary-container focus:ring-0" id="filterCategory">
+<option value="All">All</option>
+<option value="Rightsizing">Rightsizing</option>
+<option value="Idle Resource">Idle Resource</option>
+<option value="Storage Tier">Storage Tier</option>
+<option value="Unattached Volume">Unattached Volume</option>
+</select>
+</div>
+<!-- Priority Filter -->
+<div class="flex items-center gap-2">
+<label class="font-label-md text-label-md text-on-surface-variant" for="filterPriority">Priority</label>
+<select class="bg-surface border border-outline-variant rounded-lg px-3 py-1.5 font-body-sm text-body-sm text-on-surface focus:border-primary-container focus:ring-0" id="filterPriority">
+<option value="All">All</option>
+<option value="High">High</option>
+<option value="Medium">Medium</option>
+<option value="Low">Low</option>
+</select>
+</div>
+<!-- Status Filter -->
+<div class="flex items-center gap-2">
+<label class="font-label-md text-label-md text-on-surface-variant" for="filterStatus">Status</label>
+<select class="bg-surface border border-outline-variant rounded-lg px-3 py-1.5 font-body-sm text-body-sm text-on-surface focus:border-primary-container focus:ring-0" id="filterStatus">
+<option value="All">All</option>
+<option value="Open">Open</option>
+<option value="Accepted">Accepted</option>
+<option value="Applied">Applied</option>
+<option value="Dismissed">Dismissed</option>
+</select>
+</div>
+</div>
+<div class="flex items-center justify-between md:justify-end gap-3">
+<span class="font-label-md text-label-md text-on-surface-variant tabular-nums" id="rowCountLabel">Showing 7 recommendations</span>
+<button class="font-label-md text-label-md text-primary-container hover:underline" id="resetFiltersBtn" type="button">Reset filters</button>
+</div>
+</section>
+<!-- Compact Technical Table -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-lg overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase">Recommendation</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase">Resource</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase">Category</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase">Priority</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase text-right">Conditional Savings</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase">Overlap</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase">Status</th>
+<th class="py-3 px-4 font-label-sm text-label-sm text-outline uppercase text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="recommendationsTableBody">
+<!-- Row 1 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Rightsizing" data-priority="High" data-status="Open">
+<td class="py-3 px-4 font-body-md text-body-md text-on-surface font-medium">Downsize c6i.2xlarge to c6i.xlarge</td>
+<td class="py-3 px-4">
+<div class="font-body-sm text-body-sm text-on-surface font-medium">prod-api-worker-04</div>
+<div class="font-label-sm text-label-sm text-outline tabular-nums">i-0a94f82c1e7b3109d</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Rightsizing</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-error-container text-on-error-container">High</span>
+</td>
+<td class="py-3 px-4 text-right font-body-md text-body-md text-on-surface font-semibold tabular-nums">$1,280.00/mo</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-fixed">Included</span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface">Open</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label-md text-label-md text-primary-container hover:text-primary font-semibold hover:underline" type="button">Investigate</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Unattached Volume" data-priority="High" data-status="Open">
+<td class="py-3 px-4 font-body-md text-body-md text-on-surface font-medium">Delete unattached gp3 volume</td>
+<td class="py-3 px-4">
+<div class="font-body-sm text-body-sm text-on-surface font-medium">analytics-scratch-vol-12</div>
+<div class="font-label-sm text-label-sm text-outline tabular-nums">vol-07c3198a44d2e5f01</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Unattached Volume</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-error-container text-on-error-container">High</span>
+</td>
+<td class="py-3 px-4 text-right font-body-md text-body-md text-on-surface font-semibold tabular-nums">$960.00/mo</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-fixed">Included</span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface">Open</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label-md text-label-md text-primary-container hover:text-primary font-semibold hover:underline" type="button">Investigate</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Idle Resource" data-priority="Medium" data-status="Accepted">
+<td class="py-3 px-4 font-body-md text-body-md text-on-surface font-medium">Terminate idle r6g.large replica</td>
+<td class="py-3 px-4">
+<div class="font-body-sm text-body-sm text-on-surface font-medium">staging-billing-db-read</div>
+<div class="font-label-sm text-label-sm text-outline tabular-nums">db-9921-eu-west-1</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Idle Resource</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed">Medium</span>
+</td>
+<td class="py-3 px-4 text-right font-body-md text-body-md text-on-surface font-semibold tabular-nums">$745.50/mo</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-fixed">Included</span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-primary">Accepted</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label-md text-label-md text-primary-container hover:text-primary font-semibold hover:underline" type="button">Investigate</button>
+</td>
+</tr>
+<!-- Row 4 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Rightsizing" data-priority="Medium" data-status="Open">
+<td class="py-3 px-4 font-body-md text-body-md text-on-surface font-medium">Migrate c6i.2xlarge to c7g.xlarge (Graviton)</td>
+<td class="py-3 px-4">
+<div class="font-body-sm text-body-sm text-on-surface font-medium">prod-api-worker-04</div>
+<div class="font-label-sm text-label-sm text-outline tabular-nums">i-0a94f82c1e7b3109d</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Rightsizing</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed">Medium</span>
+</td>
+<td class="py-3 px-4 text-right font-body-md text-body-md text-on-surface-variant tabular-nums">$1,140.00/mo</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant">Alternative excluded</span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface">Open</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label-md text-label-md text-primary-container hover:text-primary font-semibold hover:underline" type="button">Investigate</button>
+</td>
+</tr>
+<!-- Row 5 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Storage Tier" data-priority="Medium" data-status="Applied">
+<td class="py-3 px-4 font-body-md text-body-md text-on-surface font-medium">Transition cold logs to S3 Glacier Instant</td>
+<td class="py-3 px-4">
+<div class="font-body-sm text-body-sm text-on-surface font-medium">finops-audit-archive-bucket</div>
+<div class="font-label-sm text-label-sm text-outline tabular-nums">s3://cloudledger-audit-logs</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Storage Tier</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-tertiary-fixed text-on-tertiary-fixed">Medium</span>
+</td>
+<td class="py-3 px-4 text-right font-body-md text-body-md text-on-surface font-semibold tabular-nums">$1,120.00/mo</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-fixed">Included</span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-secondary">Applied</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label-md text-label-md text-primary-container hover:text-primary font-semibold hover:underline" type="button">Investigate</button>
+</td>
+</tr>
+<!-- Row 6 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Idle Resource" data-priority="Low" data-status="Open">
+<td class="py-3 px-4 font-body-md text-body-md text-on-surface font-medium">Release unassociated Elastic IP</td>
+<td class="py-3 px-4">
+<div class="font-body-sm text-body-sm text-on-surface font-medium">legacy-nat-gw-eip</div>
+<div class="font-label-sm text-label-sm text-outline tabular-nums">eipalloc-0391f8821c04a</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Idle Resource</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant">Low</span>
+</td>
+<td class="py-3 px-4 text-right font-body-md text-body-md text-on-surface font-semibold tabular-nums">$715.00/mo</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-secondary-container text-on-secondary-fixed">Included</span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-on-surface">Open</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label-md text-label-md text-primary-container hover:text-primary font-semibold hover:underline" type="button">Investigate</button>
+</td>
+</tr>
+<!-- Row 7 -->
+<tr class="hover:bg-surface-container-low/60 transition-colors" data-category="Storage Tier" data-priority="Low" data-status="Dismissed">
+<td class="py-3 px-4 font-body-md text-body-md text-on-surface font-medium">Downgrade io2 volume to gp3</td>
+<td class="py-3 px-4">
+<div class="font-body-sm text-body-sm text-on-surface font-medium">core-ledger-wal-01</div>
+<div class="font-label-sm text-label-sm text-outline tabular-nums">vol-0188e2a9b551c093e</div>
+</td>
+<td class="py-3 px-4 font-body-sm text-body-sm text-on-surface-variant">Storage Tier</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant">Low</span>
+</td>
+<td class="py-3 px-4 text-right font-body-md text-body-md text-on-surface-variant tabular-nums">$410.00/mo</td>
+<td class="py-3 px-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full font-label-sm text-label-sm bg-surface-container text-on-surface-variant">Alternative excluded</span>
+</td>
+<td class="py-3 px-4 font-label-md text-label-md text-outline">Dismissed</td>
+<td class="py-3 px-4 text-right">
+<button class="font-label-md text-label-md text-primary-container hover:text-primary font-semibold hover:underline" type="button">Investigate</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Subtle Footer Note -->
+<footer class="pt-2 pb-6">
+<p class="font-body-sm text-body-sm text-outline">
+          All numbers are illustrative design references only; runtime uses backend API data.
+        </p>
+</footer>
+</main>
+</div>
+<!-- Interactive Filter & Evaluation Script -->
+<script>
+    (function () {
+      const categorySelect = document.getElementById('filterCategory');
+      const prioritySelect = document.getElementById('filterPriority');
+      const statusSelect = document.getElementById('filterStatus');
+      const searchInput = document.getElementById('searchInput');
+      const resetBtn = document.getElementById('resetFiltersBtn');
+      const evaluateBtn = document.getElementById('evaluateBtn');
+      const tableBody = document.getElementById('recommendationsTableBody');
+      const rowCountLabel = document.getElementById('rowCountLabel');
+
+      function applyFilters() {
+        const cat = categorySelect.value;
+        const prio = prioritySelect.value;
+        const stat = statusSelect.value;
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+
+        const rows = Array.from(tableBody.querySelectorAll('tr'));
+        let visibleCount = 0;
+
+        rows.forEach((row) => {
+          const rCat = row.getAttribute('data-category');
+          const rPrio = row.getAttribute('data-priority');
+          const rStat = row.getAttribute('data-status');
+          const text = row.textContent.toLowerCase();
+
+          const matchCat = cat === 'All' || rCat === cat;
+          const matchPrio = prio === 'All' || rPrio === prio;
+          const matchStat = stat === 'All' || rStat === stat;
+          const matchQuery = !query || text.includes(query);
+
+          if (matchCat && matchPrio && matchStat && matchQuery) {
+            row.style.display = '';
+            visibleCount++;
+          } else {
+            row.style.display = 'none';
+          }
+        });
+
+        rowCountLabel.textContent = `Showing ${visibleCount} recommendation${visibleCount === 1 ? '' : 's'}`;
+      }
+
+      categorySelect.addEventListener('change', applyFilters);
+      prioritySelect.addEventListener('change', applyFilters);
+      statusSelect.addEventListener('change', applyFilters);
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
+
+      resetBtn.addEventListener('click', () => {
+        categorySelect.value = 'All';
+        prioritySelect.value = 'All';
+        statusSelect.value = 'All';
+        if (searchInput) searchInput.value = '';
+        applyFilters();
+      });
+
+      evaluateBtn.addEventListener('click', () => {
+        const originalHtml = evaluateBtn.innerHTML;
+        evaluateBtn.disabled = true;
+        evaluateBtn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span><span>Evaluating...</span>';
+        setTimeout(() => {
+          evaluateBtn.disabled = false;
+          evaluateBtn.innerHTML = originalHtml;
+        }, 900);
+      });
+    })();
+  </script>
+</body></html>

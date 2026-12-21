@@ -1,0 +1,45 @@
+{
+  "projectId": "12773561631562897055",
+  "screens": [
+    {
+      "label": "resource-inventory",
+      "name": "projects/12773561631562897055/screens/0a0b18339f2f400b92230d9ee24224ff",
+      "title": "CloudLedger — Resource Inventory Workspace",
+      "id": "0a0b18339f2f400b92230d9ee24224ff",
+      "html": "projects/12773561631562897055/files/426d3af5675947269fd5941719c09827",
+      "screenshot": "projects/12773561631562897055/files/a12a962b10c4427f833a48058eb1dd0e",
+      "width": "2560",
+      "height": "2462"
+    },
+    {
+      "label": "recommendation-detail",
+      "name": "projects/12773561631562897055/screens/3ddf1f784afa4397a5038ebf1def3e77",
+      "title": "CloudLedger — Recommendation Investigation and Detail",
+      "id": "3ddf1f784afa4397a5038ebf1def3e77",
+      "html": "projects/12773561631562897055/files/a635a750bfaa43be84b00ff763d8895f",
+      "screenshot": "projects/12773561631562897055/files/12e2cde9ddf94ec8b5cd5919816ca07c",
+      "width": "2560",
+      "height": "2760"
+    },
+    {
+      "label": "optimization-dashboard",
+      "name": "projects/12773561631562897055/screens/b0d42849ddf146d5be8b227c7d8eb0b1",
+      "title": "CloudLedger — Resource Optimization Dashboard",
+      "id": "b0d42849ddf146d5be8b227c7d8eb0b1",
+      "html": "projects/12773561631562897055/files/89817f350c7f405aa6621246c48671c9",
+      "screenshot": "projects/12773561631562897055/files/1c9614b32d33440e8afb0c82636bf0c4",
+      "width": "2560",
+      "height": "2422"
+    },
+    {
+      "label": "finops-advisor",
+      "name": "projects/12773561631562897055/screens/c55afbe3e16b4e02aed601d76efae021",
+      "title": "CloudLedger — Unified FinOps Advisor",
+      "id": "c55afbe3e16b4e02aed601d76efae021",
+      "html": "projects/12773561631562897055/files/f5329fb46ac6421caabbd25a30badfa0",
+      "screenshot": "projects/12773561631562897055/files/f8e097ad9da441e7ae7a944248483a44",
+      "width": "2560",
+      "height": "2620"
+    }
+  ]
+}

@@ -1,5 +1,52 @@
 # Development log
 
+## Phase 7 — 2026-12-21
+
+### Scope and repository inspection
+
+Started from clean committed Phase 6 `1aeb4b5`. Verified all 61/61 Phase 6 integration tests passed before modifying code, reviewed the test-only `TEST_AUTH_RATE_LIMIT_MAX` guard in `server/src/config/env.js`, and confirmed `synchronization.service.js` reevaluates up to 28 subsequent affected baseline dates on historical imports (within `AUTO_SCAN_DAYS = 30`). Implemented only Phase 7 (Cloud Resource Optimization and FinOps Advisor); Phases 8–10 were not started. All 134 prior tests remain intact.
+
+### Actual Stitch design generation
+
+Reused project `12773561631562897055` and design system `assets/950d252d87484f0cb78b9589625be800` via `scripts/stitch.mjs` against the official Google Stitch remote MCP endpoint using the local environment-backed `STITCH_API_KEY` (never printed or committed). Generated and exported four responsive screens under `docs/design/stitch-phase7/`:
+
+- Resource Inventory Workspace (`0a0b18339f2f400b92230d9ee24224ff`)
+- Resource Optimization Dashboard (`b0d42849ddf146d5be8b227c7d8eb0b1`)
+- Recommendation Investigation and Detail (`3ddf1f784afa4397a5038ebf1def3e77`)
+- Unified FinOps Advisor (`c55afbe3e16b4e02aed601d76efae021`)
+
+### Implemented work
+
+- Added `CloudResource`, `ResourceUtilization`, and `OptimizationRecommendation` Mongoose models initialized in `server/src/server.js`, with unique multi-tenant compound indexes.
+- Added pure deterministic rule engine `server/src/utils/optimization.js` (`idle-compute-v1`, `compute-rightsizing-v1`, `unattached-storage-v1`) and `simulated-sku-catalog-v1` pricing estimates. Handles missing CPU/memory/network without zero-filling, 7-day freshness checks, non-separable compute costs (review-only), and mutually exclusive overlap precedence (idle over rightsizing; excluded alternatives never inflate totals).
+- Added deterministic demo fixtures (`resource-demo.adapter.js`) covering 18 AWS/Azure/GCP resources across all 8 required scenarios without altering the existing 2,520 `CostRecord` billing rows, plus bounded JSON import (`POST /api/resources/import`).
+- Implemented batched evaluation (`optimization.service.js`), idempotent atomic upserts preserving `originalEvidence` and user lifecycle decisions (`OPEN`, `ACCEPTED`, user-reported `APPLIED`, `DISMISSED`), recurrence flagging (`recurredAfterApplied`), and read-only deterministic `advisor.service.js` combining Phases 4–7 with strictly separated monetary impact types (no LLM/chatbot).
+- Added 12 authenticated, workspace-scoped, `no-store` REST endpoints under `/api/resources`, `/api/recommendations`, and `/api/advisor` with strict Zod schemas, CSRF/Origin/JSON protection on mutations, and `15/min/user` manual evaluation limit.
+- Built lazy-loaded React pages (`ResourcesPage`, `ResourceDetailPage`, `RecommendationsPage`, `RecommendationDetailPage`, `AdvisorPage`), `OptimizationUI.jsx`, `utils/optimization.js`, and sidebar links in `ControlRoomLayout.jsx`.
+- Added `docs/OPTIMIZATION_METHODOLOGY.md`, isolated benchmark `scripts/benchmark-optimization.mjs` (`npm run benchmark:optimization`), and updated `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/CODE0_USAGE.md`, and `docs/design/STITCH_USAGE.md`.
+
+### Executed validation and measurements
+
+| Check                                              | Actual outcome                                                                                                                                                                              |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Unit/HTTP `npm test`                               | **54/54 passed** (50 existing + 4 new optimization rule & overlap unit tests)                                                                                                               |
+| Integration `npm run test:integration`             | **63/63 passed** (61 existing + 2 new end-to-end demo init/idempotency/overlap/lifecycle/advisor & import invalidation tests)                                                               |
+| Chromium `npm run test:e2e`                        | **24/24 passed** (23 existing + 1 new resource init/recommendations/lifecycle/advisor/mobile workflow)                                                                                      |
+| Total automated tests                              | **141 passing tests** (134 preserved Phase 1–6 + 7 new Phase 7)                                                                                                                             |
+| Local benchmark (`npm run benchmark:optimization`) | 18 resources / 146 obs / 14 valid recs / \$972.00/mo: 124.36 ms median (10.73 agg, 0.79 rule, 108.67 persist), 130.8 ms p95; 90 / 730 / 70 / \$4,860.00/mo: 548.65 ms median, 568.19 ms p95 |
+| `npm run lint` / `format:check` / `build`          | Passed cleanly (0 ESLint warnings, no Vite chunk-size warnings)                                                                                                                             |
+| `npm audit`                                        | `found 0 vulnerabilities`                                                                                                                                                                   |
+
+### Issues found and resolved
+
+- ESLint Fast Refresh flagged label constants exported alongside components in `OptimizationUI.jsx`; moved constants cleanly into `client/src/utils/optimization.js`.
+- Updated `scripts/export-stitch.mjs` to map Phase 7 Stitch titles.
+- Formatted `docs/API.md` with Prettier after adding Phase 7 endpoints.
+
+### Boundaries and Code0 disclosure
+
+No Code0 VS Code Extension session occurred during Phase 7; four targeted manual review tasks are recorded honestly as pending in `docs/CODE0_USAGE.md`. No live cloud SDK mutations, external LLM calls, official live SKU pricing claims, or verified realized-savings claims were introduced.
+
 ## Phase 6 — 2026-12-21
 
 ### Scope and repository inspection

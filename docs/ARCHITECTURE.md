@@ -251,3 +251,13 @@ Phase 6 introduces the workspace-scoped `Anomaly` model initialized in `server/s
 - `server/src/utils/anomaly.js` implements versioned `rolling-median-mad-v1` using exact half-cent integer medians, MAD, modified z-score with deterministic zero-variance fallback, null relative increase on zero baseline, monotonic monetary severity bands (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`), and deterministic non-causal explanations.
 - `server/src/services/anomaly-detection.service.js` aggregates bounded daily `(cloudAccountId, service, date)` totals directly in MongoDB (excluding incomplete current UTC day), computes regional/tag contribution breakdowns only for detected anomalies, persists via concurrency-safe atomic upserts preserving `originalEvidence` and user lifecycle status, and guards against overlapping workspace evaluations (`409 EVALUATION_BUSY`).
 - Post-commit billing hooks in `synchronization.service.js` trigger bounded reevaluation over affected complete dates (`<= 30` days auto, `<= 90` days manual); `demo-sync.job.js` runs previous-UTC-day rollover detection for touched workspaces when enabled. Failures never roll back committed billing writes. See [ANOMALY_METHODOLOGY.md](ANOMALY_METHODOLOGY.md).
+
+## Phase 7 resource optimization and FinOps Advisor architecture
+
+Phase 7 introduces three workspace-scoped Mongoose models initialized in `server/src/server.js`:
+
+- **`CloudResource`**: normalized inventory (`COMPUTE_INSTANCE`, `BLOCK_STORAGE`) with unique `{ workspaceId, cloudAccountId, externalResourceId }`.
+- **`ResourceUtilization`**: daily UTC aggregates with nullable CPU/memory basis points and network bytes, keyed by unique `{ workspaceId, cloudResourceId, observationDate }`.
+- **`OptimizationRecommendation`**: deduplicated rule outputs keyed by unique `{ workspaceId, cloudResourceId, ruleId }`, preserving `originalEvidence`, user lifecycle state, `recurredAfterApplied`, and `mutuallyExclusiveGroup` / `includedInSavingsTotal`.
+
+`server/src/utils/optimization.js` houses the pure deterministic rules (`idle-compute-v1`, `compute-rightsizing-v1`, `unattached-storage-v1`) and versioned `simulated-sku-catalog-v1`. `optimization.service.js` loads telemetry in one batched query (no N+1) and runs non-fatal post-commit evaluation after resource demo initialization and imports. `advisor.service.js` is a read-only deterministic aggregator over Phases 4–7 returning separated monetary impacts without persisting duplicate records or calling an LLM. See [OPTIMIZATION_METHODOLOGY.md](OPTIMIZATION_METHODOLOGY.md).
