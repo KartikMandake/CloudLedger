@@ -1,0 +1,40 @@
+# Render Blueprint — CloudLedger (single-origin Node.js web service)
+# Note: Free plan web services spin down after 15 minutes of inactivity and
+# experience 30-60s cold starts; scheduled in-process cron jobs do not run while
+# sleeping. Upgrade to a paid always-on plan only if you explicitly approve it.
+services:
+  - type: web
+    name: cloudledger
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    # Include devDependencies during build because Vite/Tailwind live in client devDependencies
+    # while NODE_ENV=production is set on the runtime environment.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health/ready
+    envVars:
+      - key: NODE_VERSION
+        value: '24'
+      - key: NODE_ENV
+        value: production
+      - key: SERVE_CLIENT
+        value: 'true'
+      - key: TRUST_PROXY
+        value: '1'
+      - key: AUTH_TTL_SECONDS
+        value: '3600'
+      - key: DEMO_SYNC_ENABLED
+        value: 'false'
+      - key: DEMO_SYNC_CRON
+        value: 0 2 * * *
+      # Set these securely in the Render Dashboard (sync: false keeps values out of Git):
+      - key: CLIENT_ORIGIN
+        sync: false
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: CSRF_SECRET
+        sync: false

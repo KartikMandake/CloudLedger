@@ -62,8 +62,24 @@ Served compiled `client/dist` directly from Express (`SERVE_CLIENT=true`) and lo
 
 In Phase 8, `client/tests/analytics.spec.js:25` timed out once at 30.2 s under load while performing 8 navigations, dark theme toggle, CSV download, screenshots, and mobile layout checks in one test block. During Phase 9 it completed consistently in **13.7 s** (baseline), **~13.5 s** (run 1), and **13.2 s** (run 2) with zero timeouts and zero weakened assertions.
 
-## 6. Secret Scan Summary
+## 6. Phase 10 Final Clean-Install Release Verification (Exact Final Source)
 
-- **Tracked files**: `264` (`0` `.env` files tracked)
-- **Reachable Git history**: `8` commits, `2,353,087` bytes scanned (no matched values printed)
+Executed on `7f91ea9` + Phase 10 release files (`render.yaml`, `.github/workflows/ci.yml`, docs, screenshots) using a **genuine clean `npm ci`** (deleting and reinstalling `node_modules/` from `package-lock.json` on local Node `v26.4.0`; Node `24` LTS is pinned for CI and Render):
+
+| Check                      | Result                                        | Exit | Duration |
+| -------------------------- | --------------------------------------------- | ---: | -------: |
+| `npm ci`                   | `added 386 packages, found 0 vulnerabilities` |    0 |  86.60 s |
+| `npm run lint`             | Passed (0 errors, 0 warnings)                 |    0 |  15.62 s |
+| `npm test`                 | **58/58 passed**                              |    0 |   6.00 s |
+| `npm run test:integration` | **66/66 passed**                              |    0 | 109.60 s |
+| `npm run build`            | Passed (2.13 s Vite build)                    |    0 |   6.04 s |
+| `npm audit`                | `found 0 vulnerabilities`                     |    0 |   4.26 s |
+| `npm run test:e2e`         | **25/25 passed**                              |    0 | 138.78 s |
+
+_(Only `format:check` flagged Markdown formatting in the 5 newly authored Phase 10 docs; Prettier was run immediately after and `npm run format:check` exited `0` before committing.)_
+
+## 7. Secret Scan Summary
+
+- **Tracked files**: `264` before Phase 10 commit (`0` `.env` files tracked; `0` build artifacts or logs)
+- **Reachable Git history**: full history scanned without printing matched values
 - **Matches**: `0`

@@ -65,3 +65,8 @@ All findings below are confirmed by direct code inspection, reproduction scripts
 
 - **Technical Readiness Verdict**: **READY FOR PHASE 10 STAGING / DEPLOYMENT** (all `CRITICAL`/`HIGH`/`MEDIUM` confirmed defects fixed, `0` npm vulnerabilities, `0` leaked secrets across full Git history, all unit/integration/E2E suites passing cleanly, CSP and same-origin SPA serving verified, bounded load test clean with `0` errors). Single-instance Node 24 LTS recommended.
 - **Assessment Compliance Verdict**: **PENDING CODE0 REQUIREMENT** (zero genuine Code0 VS Code Extension sessions have been executed; see [CODE0_USAGE.md](CODE0_USAGE.md)).
+
+## 5. Phase 10 Release Preparation Status
+
+- **Prepared locally**: `render.yaml` (free tier, Node `24` LTS, `npm ci --include=dev && npm run build`, `SERVE_CLIENT=true`, `TRUST_PROXY=1`, `/api/health/ready`), upgraded `.github/workflows/ci.yml` (Node `24` LTS via `.nvmrc`, `permissions: contents: read`, `concurrency`, `npm audit --audit-level=high`, Playwright E2E), local production-build screenshots across all modules, and complete Phase 10 documentation (`DEPLOYMENT.md`, `OPERATIONS_RUNBOOK.md`, `DEMO_SCRIPT.md`, `INTERVIEW_GUIDE.md`, polished `README.md`, Mermaid diagrams in `ARCHITECTURE.md`).
+- **Pending user authorization / external setup**: pushing `main` to `origin` (`KartikMandake/CloudLedger`, currently `PRIVATE`), repository visibility change (if making public), MongoDB Atlas M0 provisioning, Render web service deployment & live smoke testing, release tag `v1.0.0`, and **mandatory Code0 VS Code Extension activities**.

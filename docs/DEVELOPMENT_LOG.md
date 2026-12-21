@@ -1,5 +1,37 @@
 # Development log
 
+## Phase 10 — 2026-12-21
+
+### Scope and pre-release inspection
+
+Started from clean committed Phase 9 `7f91ea9`. Verified Git remote (`origin`: `https://github.com/KartikMandake/CloudLedger.git`, currently **`PRIVATE`**, 7 commits ahead of `origin/main`), `gh` CLI auth (`KartikMandake`), absence of `render`/`atlas`/`mongosh` CLIs, Node `24` LTS status (`Krypton`, Maintenance LTS through April 30, 2028), MongoDB Atlas M0 replica-set transaction support (MongoDB 8.0), and Render Free-tier sleep/cold-start behavior (15 min inactivity, 30–60 s cold start). No new business features were added; no unauthorized remote push, repo visibility change, paid cloud resource, or public deployment occurred.
+
+### Release preparation deliverables
+
+- Added [render.yaml](../render.yaml) single-origin Node `24` LTS Blueprint (`plan: free`, `buildCommand: npm ci --include=dev && npm run build`, `startCommand: npm start`, `healthCheckPath: /api/health/ready`, `SERVE_CLIENT=true`, `TRUST_PROXY=1`, `DEMO_SYNC_ENABLED=false`, and `sync: false` secrets).
+- Upgraded [.github/workflows/ci.yml](../.github/workflows/ci.yml) (`node-version-file: .nvmrc`, `permissions: contents: read`, `concurrency`, `npm audit --audit-level=high`, `MONGOMS_DOWNLOAD_DIR` cache safety, Playwright Chromium E2E).
+- Captured 6 additional local production-build screenshots (`cost-explorer-desktop.png`, `forecast-desktop.png`, `budgets-desktop.png`, `anomaly-detail-desktop.png`, `recommendations-desktop.png`, `advisor-desktop.png`) under `docs/screenshots/` against Express `SERVE_CLIENT=true`.
+- Added [DEPLOYMENT.md](DEPLOYMENT.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md), and [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md). Rewrote [README.md](../README.md) as the final evaluator presentation, added 4 Mermaid diagrams to [ARCHITECTURE.md](ARCHITECTURE.md), and updated [API.md](API.md), [TEST_REPORT.md](TEST_REPORT.md), [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md), and [CODE0_USAGE.md](CODE0_USAGE.md).
+
+### Final clean-install verification
+
+Executed a genuine clean `npm ci` + full regression suite against the exact final release source on local Node `v26.4.0` (with Node `24` LTS pinned in `.nvmrc`, `render.yaml`, and CI):
+
+- `npm ci`: exit `0` (`386` packages, `0` vulnerabilities, `86.60 s`)
+- `npm run lint`: exit `0` (`0` warnings, `15.62 s`)
+- `npm test`: **`58/58 passed`** (`6.00 s`)
+- `npm run test:integration`: **`66/66 passed`** (`109.60 s`)
+- `npm run build`: exit `0` (`2.13 s` Vite build)
+- `npm audit`: exit `0` (`found 0 vulnerabilities`)
+- `npm run test:e2e`: **`25/25 passed`** (`138.78 s`)
+- `npm run format:check`: exit `0` after formatting new Markdown docs
+- Secret scan: `0` matches across full reachable Git history
+
+### Pending manual actions & Code0 disclosure
+
+- Pushing `main` to `origin` (`KartikMandake/CloudLedger`), changing repository visibility (currently `PRIVATE`), creating release tag `v1.0.0`, provisioning MongoDB Atlas M0, deploying Render Blueprint, and running live smoke tests remain pending user authorization/external setup.
+- **Code0 requirement**: `0` genuine Code0 VS Code Extension sessions have been completed across Phases 1–10 (honestly documented in [CODE0_USAGE.md](CODE0_USAGE.md)).
+
 ## Phase 9 — 2026-12-21
 
 ### Scope and baseline verification

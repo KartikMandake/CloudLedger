@@ -226,3 +226,7 @@ See [DASHBOARD_INTEGRATION.md](DASHBOARD_INTEGRATION.md).
 - Anomaly and resource optimization date validators strictly reject impossible calendar dates (e.g., `2026-02-31`).
 - `GET /api/anomalies` combines `service` and `search` with `$and` instead of overwriting `service`.
 - See [SECURITY.md](SECURITY.md), [TEST_REPORT.md](TEST_REPORT.md), [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md), and [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+
+## Phase 10 deployment references
+
+No new API endpoints were added in Phase 10. `GET /api/health/ready` is configured as the Render `healthCheckPath` in [render.yaml](../render.yaml). See [DEPLOYMENT.md](DEPLOYMENT.md), [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md), [DEMO_SCRIPT.md](DEMO_SCRIPT.md), and [INTERVIEW_GUIDE.md](INTERVIEW_GUIDE.md).

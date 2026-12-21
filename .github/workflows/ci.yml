@@ -1,19 +1,61 @@
-name: CloudLedger checks
-on: [push, pull_request]
+name: CloudLedger CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudledger-ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   verify:
+    name: Verify (Node 24 LTS)
     runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      NODE_ENV: test
+      # Ensure ephemeral MongoDB binaries and Chromium use runner temp storage.
+      MONGOMS_DOWNLOAD_DIR: ${{ github.workspace }}/.cache/mongodb-memory-server
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24 LTS
+        uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run format:check
-      - run: npm test
-      - run: npm run test:integration
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+
+      - name: Clean dependency install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Unit and HTTP contract tests
+        run: npm test
+
+      - name: Ephemeral MongoDB integration tests
+        run: npm run test:integration
+
+      - name: Production frontend build
+        run: npm run build
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: Playwright end-to-end tests
+        run: npm run test:e2e

@@ -274,3 +274,70 @@ On the frontend, `/dashboard` now renders inside the grouped `ControlRoomLayout`
 - **Deployment options**: `TRUST_PROXY` (`false` or integer `1`–`5`, rejects wildcard `true`), `SERVE_CLIENT` (`true` enables same-origin `client/dist` SPA fallback while keeping unknown `/api/*` returning JSON `404`), and `GET /api/health/ready` (`200`/`503` DB readiness probe).
 - **Concurrency & consistency**: `Budget.onboardingKey` with unique partial index `{ workspaceId: 1, onboardingKey: 1 }` prevents duplicate sample budgets under concurrent requests; `advisor.service.js` enforces live `CloudResource` freshness/archived checks matching `getRecommendationsSummary`; dashboard active anomaly/recommendation lists filter active statuses in MongoDB and rank budget `attentionItems` by risk/status severity.
 - **Error mapping**: `errorHandler` maps escaped Mongoose `CastError`, `ValidationError`, and duplicate-key `11000` errors to safe `400`/`409` envelopes without leaking internals. See [SECURITY.md](SECURITY.md) and [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).
+
+## Phase 10 final implemented architecture diagrams
+
+### System architecture
+
+```mermaid
+flowchart TB
+  User["Browser User"] --> UI["React 19 + Vite 8 + Recharts 3"]
+  UI --> API["Express 5 API"]
+  API --> Sec["Helmet CSP + CORS + CSRF + Auth + Ownership"]
+  Sec --> Billing["Billing & Sync"]
+  Sec --> Analytics["Analytics & Export"]
+  Sec --> Forecast["Forecast (7d Run-Rate)"]
+  Sec --> Budgets["Budgets & Alerts"]
+  Sec --> Anomalies["Anomaly Detection (MAD)"]
+  Sec --> Opt["Resource Optimization"]
+  Sec --> Advisor["Deterministic Advisor"]
+  Sec --> Dash["Executive Dashboard"]
+  Billing --> DB[("MongoDB 8 Replica Set")]
+  Analytics --> DB
+  Forecast --> DB
+  Budgets --> DB
+  Anomalies --> DB
+  Opt --> DB
+  Advisor --> DB
+  Dash --> DB
+```
+
+### Runtime deployment architecture (single-origin)
+
+```mermaid
+flowchart LR
+  Client["Evaluator Browser"] -->|HTTPS| Proxy["Render TLS Reverse Proxy (1 hop)"]
+  Proxy -->|TRUST_PROXY=1| App["Express 5 Node 24 LTS (1 instance)"]
+  App -->|SERVE_CLIENT=true| Static["Compiled client/dist SPA"]
+  App -->|/api/* JSON| Api["REST Controllers + Services"]
+  App -->|/api/health/ready| Ready["DB Readiness Probe"]
+  Api -->|TLS SRV| Atlas[("MongoDB Atlas M0 Replica Set")]
+```
+
+### Billing synchronization & post-commit evaluation flow
+
+```mermaid
+flowchart LR
+  In["Demo Sync or CSV Upload"] --> Lease["Acquire 5-min Sync Lease"]
+  Lease --> Tx["MongoDB Transaction: CostRecord + SyncLog"]
+  Tx --> Commit["Committed (append-only)"]
+  Commit -->|Non-fatal| BudgetEval["evaluateWorkspaceBudgetsSafe → BudgetPeriod + BudgetAlert"]
+  Commit -->|Non-fatal| AnomEval["detectWorkspaceAnomaliesSafe → Anomaly"]
+  BudgetEval --> DashView["Executive Dashboard & Alerts"]
+  AnomEval --> DashView
+```
+
+### Resource optimization & FinOps Advisor flow
+
+```mermaid
+flowchart LR
+  Inv["CloudResource Inventory"] --> Eval["evaluateWorkspaceOptimizations"]
+  Util["ResourceUtilization (14d UTC)"] --> Eval
+  Eval --> Rules["idle-compute-v1 · compute-rightsizing-v1 · unattached-storage-v1"]
+  Rules --> Dedup["Overlap Precedence (includedInSavingsTotal)"]
+  Dedup --> Recs["OptimizationRecommendation (unique resource+rule)"]
+  Recs -->|Live 7d freshness check| Adv["FinOps Advisor (separate impact types)"]
+  BudgetsRef["BudgetPeriod"] --> Adv
+  AnomRef["Anomaly"] --> Adv
+  AllocRef["Unallocated Spend"] --> Adv
+```
