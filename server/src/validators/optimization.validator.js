@@ -15,6 +15,7 @@ import {
   RECOMMENDATION_PRIORITIES,
   RECOMMENDATION_STATUSES,
 } from '../models/optimization-recommendation.model.js';
+import { isValidUtcDateKey } from '../utils/analytics-dates.js';
 import { AppError } from '../utils/app-error.js';
 
 const safeStr = (min, max) =>
@@ -98,7 +99,7 @@ const importResourceItemSchema = z
     attachmentState: z.enum(ATTACHMENT_STATES).default('NOT_APPLICABLE'),
     unattachedSince: z
       .string()
-      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .refine(isValidUtcDateKey, 'Use a valid UTC calendar date (YYYY-MM-DD).')
       .nullable()
       .optional(),
     project: z.string().trim().max(80).optional().default(''),
@@ -134,7 +135,9 @@ const importResourceItemSchema = z
 const importUtilizationItemSchema = z
   .object({
     externalResourceId: safeStr(1, 200),
-    date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    date: z
+      .string()
+      .refine(isValidUtcDateKey, 'Use a valid UTC calendar date (YYYY-MM-DD).'),
     averageCpuUtilizationBps: z
       .number()
       .int()

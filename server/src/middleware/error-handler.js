@@ -25,6 +25,26 @@ export function errorHandler(error, _req, res, _next) {
       .status(413)
       .json(errorResponse('Request body exceeds 1 MB', 'PAYLOAD_TOO_LARGE'));
   }
+  if (error.name === 'CastError') {
+    return res
+      .status(400)
+      .json(errorResponse('Invalid resource identifier.', 'INVALID_ID'));
+  }
+  if (error.name === 'ValidationError') {
+    return res
+      .status(400)
+      .json(errorResponse('Invalid request data.', 'VALIDATION_ERROR'));
+  }
+  if (error.code === 11000) {
+    return res
+      .status(409)
+      .json(
+        errorResponse(
+          'A conflicting record already exists.',
+          'RESOURCE_CONFLICT',
+        ),
+      );
+  }
   const known = error instanceof AppError;
   const status = known ? error.statusCode : 500;
   if (status >= 500)

@@ -195,4 +195,129 @@ test('consolidated overview aggregates real Phase 4–7 data, isolates workspace
   assert.equal(afterStale.status, 200);
   assert.ok(afterStale.body.data.staleExcludedCount >= 1);
   assert.ok(afterStale.body.data.estimatedMonthlySavingsMinor < initialSavings);
+
+  // Advisor must agree identically with Summary on stale-excluded savings (CL9-001).
+  const advisorAfterStale = await user.agent.get('/api/advisor/actions');
+  assert.equal(advisorAfterStale.status, 200);
+  assert.equal(
+    advisorAfterStale.body.data.impacts.estimatedMonthlySavingsMinor,
+    afterStale.body.data.estimatedMonthlySavingsMinor,
+  );
+});
+
+test('Phase 9 hardening: concurrent sample budgets, no-store billing headers, readiness probe, date validation and active dashboard lists', async () => {
+  // Readiness returns 200 when MongoDB is connected.
+  const ready = await request(app).get('/api/health/ready');
+  assert.equal(ready.status, 200);
+  assert.equal(ready.body.data.database, 'connected');
+
+  const user = await registerAgent('hardening@example.com');
+
+  // Billing endpoints enforce Cache-Control: no-store (CL9-005).
+  const accountsRes = await user.agent.get('/api/cloud-accounts');
+  assert.equal(accountsRes.status, 200);
+  assert.equal(accountsRes.headers['cache-control'], 'no-store');
+
+  // Sample budget rejects unknown fields (CL9-009).
+  const badBody = await user.agent
+    .post('/api/dashboard/onboarding/sample-budget')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', user.csrf)
+    .send({ amountMinor: 1 });
+  assert.equal(badBody.status, 400);
+  assert.equal(badBody.body.error.code, 'VALIDATION_ERROR');
+
+  // Concurrent sample budget onboarding creates exactly 1 budget atomically (CL9-002).
+  const results = await Promise.all([
+    user.agent
+      .post('/api/dashboard/onboarding/sample-budget')
+      .set('Origin', origin)
+      .set('X-CSRF-Token', user.csrf)
+      .send({}),
+    user.agent
+      .post('/api/dashboard/onboarding/sample-budget')
+      .set('Origin', origin)
+      .set('X-CSRF-Token', user.csrf)
+      .send({}),
+    user.agent
+      .post('/api/dashboard/onboarding/sample-budget')
+      .set('Origin', origin)
+      .set('X-CSRF-Token', user.csrf)
+      .send({}),
+  ]);
+  for (const r of results) assert.equal(r.status, 201);
+  assert.equal(
+    await Budget.countDocuments({
+      workspaceId: user.workspaceId,
+      archivedAt: null,
+    }),
+    1,
+  );
+  assert.equal(results.filter((r) => r.body.data.created).length, 1);
+
+  // Invalid calendar dates are rejected by anomaly and optimization validators (CL9-006).
+  const badAnomDate = await user.agent
+    .post('/api/anomalies/evaluate')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', user.csrf)
+    .send({ from: '2026-02-31', to: '2026-03-01' });
+  assert.equal(badAnomDate.status, 400);
+
+  const badOptDate = await user.agent
+    .post('/api/resources/import')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', user.csrf)
+    .send({
+      cloudAccountId: '0123456789abcdef01234567',
+      resources: [
+        {
+          externalResourceId: 'vol-bad-date',
+          resourceType: 'BLOCK_STORAGE',
+          service: 'EBS',
+          resourceName: 'Bad Date Volume',
+          region: 'us-east-1',
+          attachmentState: 'UNATTACHED',
+          unattachedSince: '2026-02-31',
+        },
+      ],
+    });
+  assert.equal(badOptDate.status, 400);
+
+  // Combining exact service + search does not drop service filter (CL9-008).
+  const filteredAnom = await user.agent.get(
+    '/api/anomalies?service=EC2&search=S3',
+  );
+  assert.equal(filteredAnom.status, 200);
+  assert.equal(filteredAnom.body.data.items.length, 0);
+
+  // Dashboard active anomaly & recommendation lists exclude RESOLVED/APPLIED before applying limit (CL9-007).
+  await user.agent
+    .post('/api/demo/initialize')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', user.csrf)
+    .send({});
+  await user.agent
+    .post('/api/resources/demo/initialize')
+    .set('Origin', origin)
+    .set('X-CSRF-Token', user.csrf)
+    .send({});
+  const allAnoms = await Anomaly.find({
+    workspaceId: user.workspaceId,
+    latestDetectionValid: true,
+  })
+    .sort({ excessHalfCents: -1 })
+    .lean();
+  assert.ok(allAnoms.length >= 6);
+  // Mark top 5 by excess as RESOLVED; 6th OPEN anomaly MUST still appear in dashboard recentValid!
+  await Anomaly.updateMany(
+    { _id: { $in: allAnoms.slice(0, 5).map((a) => a._id) } },
+    { $set: { status: 'RESOLVED' } },
+  );
+  const ovAfterResolve = await user.agent.get('/api/dashboard/overview');
+  assert.equal(ovAfterResolve.status, 200);
+  assert.equal(ovAfterResolve.body.data.anomalySummary.recentValid.length, 1);
+  assert.equal(
+    ovAfterResolve.body.data.anomalySummary.recentValid[0].id,
+    String(allAnoms[5]._id),
+  );
 });

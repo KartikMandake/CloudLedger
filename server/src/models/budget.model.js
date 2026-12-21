@@ -86,6 +86,11 @@ const schema = new mongoose.Schema(
       required: true,
       match: /^\d{4}-\d{2}$/,
     },
+    onboardingKey: {
+      type: String,
+      immutable: true,
+      maxlength: 64,
+    },
     archivedAt: { type: Date, default: null },
   },
   { timestamps: true },
@@ -93,5 +98,15 @@ const schema = new mongoose.Schema(
 
 schema.index({ workspaceId: 1, archivedAt: 1, createdAt: -1, _id: -1 });
 schema.index({ workspaceId: 1, startMonth: 1, archivedAt: 1 });
+schema.index(
+  { workspaceId: 1, onboardingKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: {
+      onboardingKey: { $type: 'string' },
+      archivedAt: null,
+    },
+  },
+);
 
 export const Budget = mongoose.model('Budget', schema);

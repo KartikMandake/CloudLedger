@@ -1,11 +1,13 @@
 import { Budget } from '../models/budget.model.js';
 import { BudgetPeriod } from '../models/budget-period.model.js';
 import { Anomaly } from '../models/anomaly.model.js';
+import { CloudResource } from '../models/cloud-resource.model.js';
 import { OptimizationRecommendation } from '../models/optimization-recommendation.model.js';
 import { getAnalytics } from './analytics/analytics.service.js';
 import { currentMonthKey } from '../utils/budget.js';
 import { sumMinor } from '../utils/analytics-money.js';
 import { decimalUsd } from '../utils/analytics-money.js';
+import { isEvidenceFresh } from '../utils/optimization.js';
 
 const PRIORITY_RANK = { HIGH: 3, MEDIUM: 2, LOW: 1 };
 
@@ -105,8 +107,8 @@ async function buildAdvisorSignals(workspaceId, now = new Date()) {
     });
   }
 
-  // 3. Valid open/accepted resource optimizations (Phase 7, non-overlapping)
-  const validRecs = await OptimizationRecommendation.find({
+  // 3. Valid open/accepted resource optimizations (Phase 7, non-overlapping, fresh evidence)
+  const recCandidates = await OptimizationRecommendation.find({
     workspaceId,
     status: { $in: ['OPEN', 'ACCEPTED'] },
     latestEvaluationValid: true,
@@ -114,6 +116,26 @@ async function buildAdvisorSignals(workspaceId, now = new Date()) {
     .sort({ estimatedMonthlySavingsMinor: -1 })
     .limit(50)
     .lean();
+  const recResourceIds = [
+    ...new Set(recCandidates.map((r) => r.cloudResourceId)),
+  ];
+  const freshResources = recResourceIds.length
+    ? await CloudResource.find({
+        workspaceId,
+        _id: { $in: recResourceIds },
+        archivedAt: null,
+      })
+        .select('_id observedAt')
+        .lean()
+    : [];
+  const freshResourceIds = new Set(
+    freshResources
+      .filter((res) => isEvidenceFresh(res.observedAt, now))
+      .map((res) => String(res._id)),
+  );
+  const validRecs = recCandidates.filter((r) =>
+    freshResourceIds.has(String(r.cloudResourceId)),
+  );
 
   const includedRecs = validRecs.filter(
     (r) => r.includedInSavingsTotal && r.estimatedMonthlySavingsMinor > 0,

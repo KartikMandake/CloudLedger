@@ -217,3 +217,12 @@ Both endpoints require authentication, owner-workspace authorization, and `Cache
 | `POST /api/dashboard/onboarding/sample-budget` | CSRF/Origin-protected idempotent creation of one optional sample monthly guardrail budget (`$5,000.00`). Never duplicates or overwrites user-created budgets.                                                                                                                                                                                   |
 
 See [DASHBOARD_INTEGRATION.md](DASHBOARD_INTEGRATION.md).
+
+## Phase 9 hardening additions
+
+- `GET /api/health/ready` — Public readiness probe returning HTTP `200` when MongoDB is connected and HTTP `503` (`DATABASE_UNAVAILABLE`) otherwise. `GET /api/health` remains the HTTP `200` liveness probe.
+- `Cache-Control: no-store` now covers all billing routes (`/api/cloud-accounts*`, `/api/sync-logs`, `/api/demo/initialize`, `/api/billing/*`) in addition to all other authenticated routers.
+- `POST /api/dashboard/onboarding/sample-budget` now enforces a strict empty JSON body (`z.object({}).strict()`), a dedicated `15 / 15 min` per-user limiter, and atomic unique partial-key deduplication (`onboardingKey: 'DEMO_SAMPLE'`).
+- Anomaly and resource optimization date validators strictly reject impossible calendar dates (e.g., `2026-02-31`).
+- `GET /api/anomalies` combines `service` and `search` with `$and` instead of overwriting `service`.
+- See [SECURITY.md](SECURITY.md), [TEST_REPORT.md](TEST_REPORT.md), [PERFORMANCE_REPORT.md](PERFORMANCE_REPORT.md), and [PRODUCTION_READINESS.md](PRODUCTION_READINESS.md).

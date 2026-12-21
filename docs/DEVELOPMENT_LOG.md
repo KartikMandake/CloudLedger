@@ -1,5 +1,28 @@
 # Development log
 
+## Phase 9 — 2026-12-21
+
+### Scope and baseline verification
+
+Started from clean committed Phase 8 `494e096`. Executed full baseline regression suite sequentially before editing code: `lint` (0), `format:check` (0), `test` (54/54), `test:integration` (65/65), `build` (0), `npm audit` (0 vulns), `test:e2e` (25/25 in 101.98 s), and `npm ci --ignore-scripts --dry-run` (up to date). Conducted repository security, isolation, financial consistency, explain-plan, CSP, and full reachable Git history secret audits. Implemented only Phase 9 hardening, fixes, tests, load testing, and docs; no new business features or public deployment.
+
+### Confirmed defects fixed (`CL9-001` – `CL9-010`)
+
+- **HIGH `CL9-001`**: Fixed Advisor stale-evidence parity in `server/src/services/advisor.service.js` (`$972.00` vs `$832.00` divergence after aging a resource >7 days without reevaluation).
+- **HIGH `CL9-002`**: Fixed concurrent sample-budget duplicate race in `server/src/services/dashboard.service.js` using immutable `Budget.onboardingKey: 'DEMO_SAMPLE'` with unique partial index `{ workspaceId: 1, onboardingKey: 1 }` (`archivedAt: null`) and E11000 handling.
+- **MEDIUM `CL9-003`**: Tightened Helmet CSP (`font-src 'self' data:`, `connect-src 'self'`, `frame-ancestors 'none'`, prod-only `upgrade-insecure-requests` & HSTS), `X-Frame-Options: DENY`, and `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+- **MEDIUM `CL9-004`**: Added strictly validated `TRUST_PROXY` (`false` or `1`–`5`), optional `SERVE_CLIENT=true` same-origin SPA fallback (keeping unknown `/api/*` returning JSON `404`), and `GET /api/health/ready` (`200`/`503`).
+- **MEDIUM `CL9-005`**: Added `Cache-Control: no-store` to `server/src/routes/billing.routes.js`.
+- **MEDIUM `CL9-006`**: Added strict UTC calendar-date validation (`isValidUtcDateKey`) rejecting impossible dates like `2026-02-31` in anomaly and optimization validators.
+- **MEDIUM `CL9-007`**: Fixed dashboard active anomaly/recommendation queries to filter `OPEN`/`ACKNOWLEDGED` and `OPEN`/`ACCEPTED` in MongoDB before limiting (plus live freshness check), and ranked budget `attentionItems` by risk/status severity.
+- **LOW `CL9-008`–`CL9-010`**: Fixed `service` + `search` `$and` combination in `anomaly.service.js`, added dedicated `15/15m` onboarding limiter + strict empty body schema in `dashboard.routes.js`, and mapped escaped Mongoose `CastError`/`ValidationError`/`11000` errors safely in `error-handler.js`.
+
+### Deliverables and verification
+
+- Added `scripts/load-test-local.mjs` (`npm run loadtest:local`) and 4 new docs: `docs/SECURITY.md`, `docs/TEST_REPORT.md`, `docs/PERFORMANCE_REPORT.md`, `docs/PRODUCTION_READINESS.md`. Updated `README.md`, `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/CODE0_USAGE.md`, and `server/.env.example`.
+- Verification: `58/58` unit tests, `66/66` integration tests, **two consecutive** `25/25` Playwright E2E runs (`102.01 s`, `102.07 s`), `lint` (0 warnings), `format:check` (0), `build` (1.42 s), `npm audit` (0 vulns), `0` CSP violations across 10 same-origin routes in Chromium, `400/400` local concurrent HTTP requests succeeded (`0` errors, `0` 429s), and full reachable Git history secret scan (`8` commits, `2,353,087` bytes) found `0` matches.
+- Code0 disclosure: `0` genuine Code0 VS Code Extension sessions executed (documented honestly in `docs/CODE0_USAGE.md`).
+
 ## Phase 8 — 2026-12-21
 
 ### Scope and repository inspection

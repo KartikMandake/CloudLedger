@@ -3,15 +3,23 @@ import { CloudResource } from '../models/cloud-resource.model.js';
 import { Budget } from '../models/budget.model.js';
 import { BudgetAlert } from '../models/budget-alert.model.js';
 import { Anomaly } from '../models/anomaly.model.js';
+import { OptimizationRecommendation } from '../models/optimization-recommendation.model.js';
 import { getAnalytics } from './analytics/analytics.service.js';
-import { listBudgets, createBudget } from './budget.service.js';
-import { getAnomalySummary, listAnomalies } from './anomaly.service.js';
-import {
-  getRecommendationsSummary,
-  listRecommendations,
-} from './optimization.service.js';
+import { listBudgets } from './budget.service.js';
+import { evaluateBudgets } from './budget-evaluation.service.js';
+import { getAnomalySummary } from './anomaly.service.js';
+import { getRecommendationsSummary } from './optimization.service.js';
 import { getAdvisorActions } from './advisor.service.js';
 import { currentMonthKey } from '../utils/budget.js';
+import { isEvidenceFresh } from '../utils/optimization.js';
+
+const BUDGET_ATTENTION_RANK = {
+  EXCEEDED: 5,
+  REACHED: 4,
+  WARNING: 3,
+  ON_TRACK: 1,
+  NO_DATA: 0,
+};
 
 function unwrap(settled, fallback = null) {
   if (settled.status === 'fulfilled') {
@@ -136,7 +144,7 @@ export async function getDashboardOverview(workspaceId, now = new Date()) {
       workspaceId,
       {
         page: 1,
-        limit: 5,
+        limit: 50,
         search: '',
         status: 'ALL',
         includeArchived: 'false',
@@ -144,22 +152,29 @@ export async function getDashboardOverview(workspaceId, now = new Date()) {
       now,
     ),
     getAnomalySummary(workspaceId, { validOnly: 'true' }),
-    listAnomalies(workspaceId, {
-      page: 1,
-      limit: 5,
-      validOnly: 'true',
-      search: '',
-      sortBy: 'excess',
-      order: 'desc',
-    }),
+    Anomaly.find({
+      workspaceId,
+      latestDetectionValid: true,
+      status: { $in: ['OPEN', 'ACKNOWLEDGED'] },
+    })
+      .sort({ excessHalfCents: -1, _id: -1 })
+      .limit(5)
+      .select(
+        'provider service dateKey excessAmountMinor severity status cloudAccountId',
+      )
+      .lean(),
     getRecommendationsSummary(workspaceId, { now }),
-    listRecommendations(workspaceId, {
-      page: 1,
-      limit: 5,
-      validOnly: 'true',
-      sortBy: 'savings',
-      order: 'desc',
-    }),
+    OptimizationRecommendation.find({
+      workspaceId,
+      latestEvaluationValid: true,
+      status: { $in: ['OPEN', 'ACCEPTED'] },
+    })
+      .sort({ estimatedMonthlySavingsMinor: -1, _id: -1 })
+      .limit(20)
+      .select(
+        'cloudResourceId provider category priority title estimatedMonthlySavingsMinor includedInSavingsTotal status',
+      )
+      .lean(),
     getAdvisorActions(workspaceId, { limit: 6 }, now),
   ]);
 
@@ -172,6 +187,67 @@ export async function getDashboardOverview(workspaceId, now = new Date()) {
   const optSum = unwrap(optSummaryRes);
   const optList = unwrap(optListRes);
   const advisor = unwrap(advisorRes);
+
+  // Filter live freshness for top recommendations so stale items never surface.
+  let topRecommendations = [];
+  if (optList.available && optList.data.length) {
+    const recResIds = [...new Set(optList.data.map((r) => r.cloudResourceId))];
+    const liveRes = await CloudResource.find({
+      workspaceId,
+      _id: { $in: recResIds },
+      archivedAt: null,
+    })
+      .select('_id observedAt')
+      .lean();
+    const freshIds = new Set(
+      liveRes
+        .filter((res) => isEvidenceFresh(res.observedAt, now))
+        .map((res) => String(res._id)),
+    );
+    topRecommendations = optList.data
+      .filter((r) => freshIds.has(String(r.cloudResourceId)))
+      .slice(0, 5)
+      .map((r) => ({
+        id: String(r._id),
+        provider: r.provider,
+        category: r.category,
+        priority: r.priority,
+        title: r.title,
+        estimatedMonthlySavingsMinor: r.estimatedMonthlySavingsMinor,
+        includedInSavingsTotal: Boolean(r.includedInSavingsTotal),
+        status: r.status,
+      }));
+  }
+
+  const attentionItems = budgets.available
+    ? [...budgets.data.items]
+        .sort((a, b) => {
+          const sa =
+            (BUDGET_ATTENTION_RANK[a.currentPeriod?.status] || 0) +
+            (a.currentPeriod?.forecastRisk === 'PROJECTED_EXCEEDED' ? 2 : 0);
+          const sb =
+            (BUDGET_ATTENTION_RANK[b.currentPeriod?.status] || 0) +
+            (b.currentPeriod?.forecastRisk === 'PROJECTED_EXCEEDED' ? 2 : 0);
+          return (
+            sb - sa ||
+            (b.currentPeriod?.utilizationBps || 0) -
+              (a.currentPeriod?.utilizationBps || 0)
+          );
+        })
+        .slice(0, 5)
+    : [];
+
+  const recentValid = anomList.available
+    ? anomList.data.map((a) => ({
+        id: String(a._id),
+        provider: a.provider,
+        service: a.service,
+        date: a.dateKey,
+        excessAmountMinor: a.excessAmountMinor,
+        severity: a.severity,
+        status: a.status,
+      }))
+    : [];
 
   const containsDemo = accounts.some((a) => a.sourceType === 'DEMO');
   const containsImported = accounts.some((a) => a.sourceType === 'CSV');
@@ -201,27 +277,19 @@ export async function getDashboardOverview(workspaceId, now = new Date()) {
     budgetHealth: budgets.available
       ? {
           summary: budgets.data.summary,
-          attentionItems: budgets.data.items.slice(0, 5),
+          attentionItems,
         }
       : null,
     anomalySummary: anomSum.available
       ? {
           ...anomSum.data,
-          recentValid: anomList.available
-            ? anomList.data.items.filter((a) =>
-                ['OPEN', 'ACKNOWLEDGED'].includes(a.status),
-              )
-            : [],
+          recentValid,
         }
       : null,
     optimizationSummary: optSum.available
       ? {
           ...optSum.data,
-          topRecommendations: optList.available
-            ? optList.data.items.filter((r) =>
-                ['OPEN', 'ACCEPTED'].includes(r.status),
-              )
-            : [],
+          topRecommendations,
         }
       : null,
     advisorActions: advisor.available
@@ -265,6 +333,7 @@ export async function getDashboardOverview(workspaceId, now = new Date()) {
 }
 
 export const SAMPLE_BUDGET_NAME = 'Workspace Monthly Guardrail (Sample)';
+const SAMPLE_ONBOARDING_KEY = 'DEMO_SAMPLE';
 
 export async function createSampleOnboardingBudget(
   workspaceId,
@@ -273,8 +342,11 @@ export async function createSampleOnboardingBudget(
 ) {
   const existing = await Budget.findOne({
     workspaceId,
-    name: SAMPLE_BUDGET_NAME,
     archivedAt: null,
+    $or: [
+      { onboardingKey: SAMPLE_ONBOARDING_KEY },
+      { name: SAMPLE_BUDGET_NAME },
+    ],
   }).lean();
   if (existing) {
     return {
@@ -283,10 +355,14 @@ export async function createSampleOnboardingBudget(
       name: existing.name,
     };
   }
-  const result = await createBudget(
-    workspaceId,
-    userId,
-    {
+  const activeMonth = currentMonthKey(now);
+  // Reserve the unique partial key atomically before running full evaluation so
+  // concurrent onboarding requests cannot create duplicate sample budgets.
+  let inserted;
+  try {
+    inserted = await Budget.create({
+      workspaceId,
+      createdBy: userId,
       name: SAMPLE_BUDGET_NAME,
       description:
         'Optional sample guardrail created during demo onboarding. Edit or archive freely.',
@@ -295,12 +371,48 @@ export async function createSampleOnboardingBudget(
       periodType: 'monthly',
       scope: {},
       thresholdsBps: [5000, 8000, 10000],
-    },
-    now,
-  );
+      startMonth: activeMonth,
+      onboardingKey: SAMPLE_ONBOARDING_KEY,
+      archivedAt: null,
+    });
+  } catch (error) {
+    if (error.code !== 11000) throw error;
+    const winner = await Budget.findOne({
+      workspaceId,
+      onboardingKey: SAMPLE_ONBOARDING_KEY,
+      archivedAt: null,
+    }).lean();
+    if (!winner) throw error;
+    return {
+      created: false,
+      budgetId: String(winner._id),
+      name: winner.name,
+    };
+  }
+  await createBudgetEvaluationFallback(workspaceId, inserted._id, now);
   return {
     created: true,
-    budgetId: result.budget.id,
-    name: result.budget.name,
+    budgetId: String(inserted._id),
+    name: inserted.name,
   };
+}
+
+async function createBudgetEvaluationFallback(workspaceId, budgetId, now) {
+  try {
+    await evaluateBudgets(workspaceId, {
+      budgetIds: [budgetId],
+      now,
+      sealPast: false,
+    });
+  } catch (error) {
+    console.error(
+      JSON.stringify({
+        event: 'budget.evaluation.failed',
+        workspaceId: String(workspaceId),
+        budgetId: String(budgetId),
+        reason: 'onboarding_sample',
+        code: error?.code || 'EVALUATION_FAILED',
+      }),
+    );
+  }
 }

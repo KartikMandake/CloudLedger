@@ -2,9 +2,12 @@ import { z } from 'zod';
 import { PROVIDERS, hasControlCharacters } from '../utils/billing.js';
 import { objectId, readQuery } from './billing.validator.js';
 import { ANOMALY_SEVERITIES, ANOMALY_STATUSES } from '../utils/anomaly.js';
+import { isValidUtcDateKey } from '../utils/analytics-dates.js';
 import { AppError } from '../utils/app-error.js';
 
-const dateKey = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Use YYYY-MM-DD UTC.');
+const dateKey = z
+  .string()
+  .refine(isValidUtcDateKey, 'Use a valid UTC calendar date (YYYY-MM-DD).');
 
 export const anomalyListQuerySchema = z
   .object({

@@ -75,6 +75,21 @@ export function loadConfig(source = process.env) {
     nodeEnv === 'test' && source.TEST_AUTH_RATE_LIMIT_MAX
       ? Number(source.TEST_AUTH_RATE_LIMIT_MAX)
       : null;
+  const rawTrustProxy = source.TRUST_PROXY ?? 'false';
+  let trustProxy;
+  if (rawTrustProxy === 'false' || rawTrustProxy === '0') {
+    trustProxy = false;
+  } else if (/^[1-5]$/.test(rawTrustProxy)) {
+    trustProxy = Number(rawTrustProxy);
+  } else {
+    throw new Error(
+      'TRUST_PROXY must be false or a reverse-proxy hop count integer between 1 and 5.',
+    );
+  }
+  const serveClientRaw = source.SERVE_CLIENT || 'false';
+  if (!['true', 'false'].includes(serveClientRaw)) {
+    throw new Error('SERVE_CLIENT must be true or false.');
+  }
   return Object.freeze({
     port,
     nodeEnv,
@@ -85,6 +100,8 @@ export function loadConfig(source = process.env) {
     authTtlSeconds,
     demoSyncEnabled: demoSyncEnabled === 'true',
     demoSyncCron,
+    trustProxy,
+    serveClient: serveClientRaw === 'true',
     ...(Number.isInteger(testAuthLimit) && testAuthLimit > 0
       ? { authGeneralRateLimitMax: testAuthLimit }
       : {}),

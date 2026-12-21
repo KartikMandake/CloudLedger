@@ -22,7 +22,10 @@ export function createBillingRoutes(config) {
     settings,
     config.clientOrigin || 'http://localhost:5173',
   );
-  router.use(authenticate(settings), authorizeWorkspace);
+  router.use(authenticate(settings), authorizeWorkspace, (_req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    next();
+  });
   const writes = rateLimit({
     windowMs: 15 * 60000,
     limit: config.billingRateLimitMax || 30,

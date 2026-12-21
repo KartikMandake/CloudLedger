@@ -25,6 +25,7 @@
     "benchmark:anomalies": "node scripts/benchmark-anomalies.mjs",
     "benchmark:optimization": "node scripts/benchmark-optimization.mjs",
     "benchmark:dashboard": "node scripts/benchmark-dashboard.mjs",
+    "loadtest:local": "node scripts/load-test-local.mjs",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

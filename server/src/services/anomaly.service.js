@@ -72,13 +72,19 @@ function buildFilter(workspaceId, query) {
   if (query.provider) filter.provider = query.provider;
   if (query.cloudAccountId)
     filter.cloudAccountId = new mongoose.Types.ObjectId(query.cloudAccountId);
-  if (query.service) filter.service = query.service;
+  if (query.service && query.search) {
+    filter.$and = [
+      { service: query.service },
+      { service: { $regex: escapeRegex(query.search), $options: 'i' } },
+    ];
+  } else if (query.service) {
+    filter.service = query.service;
+  } else if (query.search) {
+    filter.service = { $regex: escapeRegex(query.search), $options: 'i' };
+  }
   if (query.severity) filter.severity = query.severity;
   if (query.status) filter.status = query.status;
   if (query.validOnly === 'true') filter.latestDetectionValid = true;
-  if (query.search) {
-    filter.service = { $regex: escapeRegex(query.search), $options: 'i' };
-  }
   return filter;
 }
 

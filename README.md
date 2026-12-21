@@ -1,6 +1,6 @@
 # CloudLedger
 
-Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 8: executive dashboard, product consolidation, and UI polish.** All modules from Phases 1–7 (auth, multi-cloud billing, analytics, forecasting, budgets/alerts, anomaly detection, resource inventory/optimization, and deterministic FinOps Advisor) are now unified inside a grouped FinOps Control Room navigation shell with an executive `/dashboard` overview and guided first-run demo onboarding. Final security hardening and deployment preparation remain Phases 9–10.
+Cloud FinOps & Cost Optimization Platform for the Software Developer Internship assessment. **Phase 9: comprehensive testing, security hardening, and production readiness.** All modules from Phases 1–8 are hardened with tightened CSP/security headers, validated reverse-proxy and same-origin SPA serving options, DB-gated readiness probing, atomic onboarding budget deduplication, live Advisor stale-evidence checks, strict UTC calendar-date validation, and full regression/load/secret verification. Final public deployment remains Phase 10.
 
 ## Prerequisites and local setup
 
@@ -30,17 +30,19 @@ npm run dev
 
 ## Environment
 
-| Variable            | Location                     | Purpose                                                               |
-| ------------------- | ---------------------------- | --------------------------------------------------------------------- |
-| `NODE_ENV`          | server                       | `development`, `test`, or `production`                                |
-| `PORT`              | server                       | HTTP port; default 5000                                               |
-| `CLIENT_ORIGIN`     | server                       | Exact browser origin, no trailing slash; HTTPS required in production |
-| `MONGODB_URI`       | server                       | Required Atlas/replica-set connection; server only                    |
-| `JWT_SECRET`        | server                       | Required independent random secret, at least 64 characters            |
-| `CSRF_SECRET`       | server                       | A different random secret, at least 64 characters                     |
-| `AUTH_TTL_SECONDS`  | server                       | Session/JWT/cookie lifetime; default 3600, range 300–86400            |
-| `VITE_API_BASE_URL` | client                       | Public API prefix; default `/api`. Never put secrets in `VITE_*`.     |
-| `STITCH_API_KEY`    | developer's user environment | Optional design tooling only; never used by the app                   |
+| Variable            | Location                     | Purpose                                                                |
+| ------------------- | ---------------------------- | ---------------------------------------------------------------------- |
+| `NODE_ENV`          | server                       | `development`, `test`, or `production`                                 |
+| `PORT`              | server                       | HTTP port; default 5000                                                |
+| `CLIENT_ORIGIN`     | server                       | Exact browser origin, no trailing slash; HTTPS required in production  |
+| `MONGODB_URI`       | server                       | Required Atlas/replica-set connection; server only                     |
+| `JWT_SECRET`        | server                       | Required independent random secret, at least 64 characters             |
+| `CSRF_SECRET`       | server                       | A different random secret, at least 64 characters                      |
+| `AUTH_TTL_SECONDS`  | server                       | Session/JWT/cookie lifetime; default 3600, range 300–86400             |
+| `TRUST_PROXY`       | server                       | Reverse-proxy hop count (`false` or integer `1`–`5`; never `true`)     |
+| `SERVE_CLIENT`      | server                       | `true` serves built `client/dist` SPA from Express (`/api` stays JSON) |
+| `VITE_API_BASE_URL` | client                       | Public API prefix; default `/api`. Never put secrets in `VITE_*`.      |
+| `STITCH_API_KEY`    | developer's user environment | Optional design tooling only; never used by the app                    |
 
 Demo scheduler settings: `DEMO_SYNC_ENABLED` (`true`/`false`, default false), and `DEMO_SYNC_CRON` (valid cron expression, default `0 2 * * *`), evaluated in UTC. See `server/.env.example`.
 

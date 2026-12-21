@@ -2,6 +2,16 @@ import { AppError } from './app-error.js';
 import { billingDate, utcToday } from './billing.js';
 
 export const DAY_MS = 86400000;
+export function isValidUtcDateKey(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value))
+    return false;
+  const date = new Date(`${value}T00:00:00.000Z`);
+  return (
+    Number.isFinite(date.getTime()) &&
+    date.toISOString().slice(0, 10) === value &&
+    value >= '2000-01-01'
+  );
+}
 export const addDays = (date, days) => new Date(date.getTime() + days * DAY_MS);
 export const monthStart = (date) =>
   new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), 1));

@@ -15,3 +15,28 @@ export function getHealth(_req, res) {
     ),
   );
 }
+
+export function getReadiness(_req, res) {
+  const database = databaseStatus();
+  const ready = database === 'connected';
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    message: ready
+      ? 'CloudLedger API is ready'
+      : 'CloudLedger API is not ready',
+    data: {
+      service: 'cloudledger-api',
+      status: ready ? 'ready' : 'unavailable',
+      database,
+      timestamp: new Date().toISOString(),
+    },
+    ...(ready
+      ? {}
+      : {
+          error: {
+            code: 'DATABASE_UNAVAILABLE',
+            message: 'Database connection is not ready.',
+          },
+        }),
+  });
+}
