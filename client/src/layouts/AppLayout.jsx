@@ -1,7 +1,9 @@
 import { Cloud, LayoutGrid, ArrowUpRight } from 'lucide-react';
 import { NavLink, Outlet } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth.js';
 
 export default function AppLayout() {
+  const { status } = useAuth();
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
       <header className="border-b border-slate-200 bg-white">
@@ -16,9 +18,17 @@ export default function AppLayout() {
             </span>
             <span className="text-xl">CloudLedger</span>
           </NavLink>
-          <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
-            Phase 01 · Foundation
-          </span>
+          <div className="flex items-center gap-4">
+            <NavLink
+              to={status === 'authenticated' ? '/dashboard' : '/login'}
+              className="text-sm font-semibold text-teal-800"
+            >
+              {status === 'authenticated' ? 'My workspace' : 'Sign in'}
+            </NavLink>
+            <span className="rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
+              Phase 02 · Authentication
+            </span>
+          </div>
         </div>
       </header>
       <div className="mx-auto grid max-w-6xl gap-8 px-6 py-8 md:grid-cols-[190px_1fr]">

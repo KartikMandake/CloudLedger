@@ -56,3 +56,65 @@ Initialized local Git on branch `main`. Phase 1 source, templates, lockfile, tes
 - Application startup requires a separately available MongoDB deployment. Test-only MongoDB is ephemeral and is never a fallback for application startup.
 - GitHub remote is not supplied; remote publication, CI execution and deployment are not claimed.
 - Phase 2 requirements, identity/tenant rules, currency conventions, cloud providers and billing ingestion method need confirmation.
+
+## Phase 2 — 2026-12-21
+
+### Scope and design authorization
+
+Inspected the committed Phase 1 repository, README, architecture, tests and existing app shell before implementation. The initial working tree was clean at `349350a`. No Stitch exports were present. After being asked for the approved design location, the user confirmed that no design existed, requested MCP setup and delegated design creation.
+
+Configured Google Stitch MCP using an environment-backed header, verified initialization with HTTP 200, created a private CloudLedger project and generated both authentication screens plus a shared design system. Exported the real HTML/PNG/design-system artifacts and exact prompt under `docs/design/stitch`. The user-level and project-local Codex configuration reference an environment variable only. See `docs/design/STITCH_USAGE.md` for real project/screen IDs. The supplied API credential was stored only in the local user environment; rotation was recommended because it had been posted in chat. No rotation is claimed.
+
+### Implemented
+
+- User and Workspace schemas with a unique normalized email and a single-owner workspace relationship; AuthSession persists immediate revocation and expiry.
+- Atomic transaction creates the user, workspace and session. MongoDB replica-set/Atlas deployment is required. Index initialization happens before listening; initialization failures are sanitized and startup failures close the database connection.
+- bcrypt cost 12; strict Zod input validation; bounded names, email and 12-character/72-byte password policy; duplicate-email conflict handling including concurrent requests.
+- JWT HTTP-only cookies with pinned verification algorithm/issuer/audience/expiry; host-only, SameSite Lax, Secure and host prefixes in production.
+- Signed double-submit CSRF through `csrf-csrf`, bound to the JWT or a random pre-login visitor cookie; exact Origin and JSON checks; rotation after authentication.
+- Registration, login, logout, current-user and current-workspace endpoints, plus documented `GET /api/auth/csrf` bootstrap.
+- Reusable authentication and workspace authorization middleware; persisted user relationship and owner filter determine scope, independent of frontend IDs.
+- IP rate limits, no-store auth responses, sanitized failures and allowlisted response DTOs. No password hash or raw JWT returned in API JSON.
+- Stitch-based reusable auth layout/fields/brand, locally bundled Inter, Tailwind tokens, responsive login/registration and password visibility controls.
+- Auth context, protected and guest route boundaries, refresh restoration, real loading/validation/network/conflict/rate-limit behavior, CSRF refresh/retry and logout.
+- Protected dashboard shell only. Public Phase 1 overview/health behavior and the original Phase 1 tests were retained.
+- Local environment setup script that generates random secrets without overwriting nonempty values or printing secrets; templates, README, architecture, Code0 disclosure and CI workflow updated.
+
+### Verification performed
+
+Local environment: Windows, Node 26.4.0, npm 11.17.0. Node 24 LTS remains the documented target and CI configuration; remote CI was not run.
+
+| Check                               | Actual result                                                                                                                                                                                               |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                          | 11/11 passed: 5 new validation/configuration tests and all 6 original Phase 1 HTTP/configuration tests.                                                                                                     |
+| `npm run test:integration`          | 18/18 passed: 16 authentication/security/persistence cases and both original Phase 1 database checks.                                                                                                       |
+| `npm run test:e2e`                  | 13/13 passed; final run completed in 24.1 seconds with successful teardown. Includes 9 auth cases plus all 4 unchanged Phase 1 browser tests.                                                               |
+| `npm run lint`                      | Passed with zero warnings after final source changes.                                                                                                                                                       |
+| `npm run format:check`              | Passed as part of `npm run check`; final log formatting checked separately.                                                                                                                                 |
+| `npm run build`                     | Passed; compiled CSS/JS and bundled Inter assets generated in ignored `client/dist`.                                                                                                                        |
+| `npm run check`                     | Passed: lint, formatting, unit/HTTP tests and production build. Startup cleanup changes were subsequently linted and checked through the actual entrypoint in browser tests.                                |
+| `npm audit`                         | Zero reported vulnerabilities.                                                                                                                                                                              |
+| `npm ci --ignore-scripts --dry-run` | Passed; workspace manifests and lockfile consistent.                                                                                                                                                        |
+| `npm run setup:env`                 | Ran successfully; ignored local files created/updated and secret values suppressed.                                                                                                                         |
+| Stitch MCP                          | Initialize HTTP 200, actual project creation/generation/export, and `codex mcp get stitch` confirmed enabled streamable HTTP with environment header.                                                       |
+| Visual review                       | Viewed exported Stitch login and actual desktop login/mobile registration screenshots. Layout/palette/type hierarchy and mobile overflow reviewed; no pixel-perfect or separate user visual approval claim. |
+
+Coverage includes successful/duplicate/concurrent registration, invalid input, correct/incorrect login, unauthenticated endpoints, valid/expired JWTs and persisted sessions, logout replay rejection, foreign workspace IDs and inconsistent ownership rejection, database reconnect persistence, missing/invalid/cross-session CSRF and origin rejection, token rotation, rate limiting and safe cookie/DTO policy. Browser checks cover end-to-end auth and refresh, duplicate/invalid/network errors, pending submission, 429 display, protected-session error recovery, CSRF retry, storage exclusions and mobile layout.
+
+All database/browser tests used real ephemeral MongoDB processes with random test secrets. Authentication tests use a temporary replica set; no real cloud account or production database was accessed. Test services were closed after verification. Browser screenshots remain in ignored `test-results/`.
+
+### Issues resolved
+
+- React Hooks lint identified synchronous state updates through the restoration helper. Session loading now starts from initial state, network results update through callbacks, and retries explicitly set loading.
+- Added Node globals for `.mjs` tooling scripts.
+- The initial Supertest helper constructed POST requests before CSRF bootstrap had saved its cookies. Awaiting bootstrap before constructing the POST fixed the test harness; no CSRF protection was removed or bypassed.
+- Replaced the generated reference's unsupported IAM/privacy claims with accurate application copy.
+- Kept existing unrelated port 5173 usage undisturbed; browser tests use isolated ports 15000 and 15173.
+
+### Boundaries and known limitations
+
+No Phase 3 work, deployment, GitHub push or remote CI result is claimed. No Code0 extension activity occurred. This phase has one private owner/workspace per user, fixed-expiry sessions without refresh, and no email verification, recovery or MFA. Rate limiting uses an in-process store; multi-instance deployment requires a shared store and deliberate trusted-proxy settings. Production cookies require HTTPS and same-site hosting. Normal development still requires a separately available replica-set/Atlas MongoDB URI; test MongoDB is not a fallback for `npm start`.
+
+### Git
+
+Changes are prepared for the meaningful commit `feat: add secure workspace authentication and Stitch auth screens`. Environment files, temporary responses, binary caches and browser artifacts are excluded. The commit hash and final working-tree status are reported in the completion message. No remote is configured.

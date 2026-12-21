@@ -1,0 +1,167 @@
+{
+  "designSystem": {
+    "displayName": "CloudLedger",
+    "styleGuidelines": "## Brand & Style\n\nCloudLedger is a Cloud FinOps and Cost Optimization Platform designed for finance leaders, engineering VPs, and FinOps practitioners who manage complex cloud infrastructure budgets. The brand personality is calm, authoritative, and transparent—evoking the precision of a modern financial ledger without the coldness of legacy enterprise software.\n\nThis design system combines **Minimalism** with **Corporate / Modern** editorial sensibility:\n- **Generous whitespace** and disciplined typographic hierarchy allow dense financial data and cost-optimization insights to breathe.\n- **Quiet, restrained color** pairs warm almost-white surfaces with deep dark teal storytelling panels and crisp, thin borders.\n- **Editorial clarity** ensures that every metric, allocation, and recommendation feels deliberate, trustworthy, and immediately actionable.\n\n## Layout & Spacing\n\nThis design system uses a **12-column fluid grid** with `1.5rem` (`24px`) gutters and `2rem` (`32px`) outer canvas margins on desktop.\n\n- **Desktop (`>= 1024px`)**: Full 12-column grid. Split-screen views (such as onboarding or authentication) pair a 5-column deep dark teal (`#12282c`) story panel with a 7-column warm almost-white (`#fafbf8`) form surface.\n- **Tablet (`768px – 1023px`)**: 8-column fluid grid with `1.25rem` (`20px`) gutters and `1.5rem` (`24px`) margins.\n- **Mobile (`< 768px`)**: 4-column fluid grid with `1rem` (`16px`) gutters and `1rem` (`16px`) margins. Split-screen story panels collapse into a compact top banner or are hidden to prioritize form completion.\n\nComponent internal padding and element gaps strictly follow the `space-xs` (`4px`) through `space-xl` (`40px`) scale.\n\n## Elevation & Depth\n\nVisual hierarchy is achieved through **low-contrast outlines** and **tonal layers** rather than heavy drop shadows:\n\n- **Primary Surfaces**: Cards, ledger containers, and form panels sit on `#fafbf8` or pure white `#ffffff` separated by crisp `1px solid #dfe6e1` borders.\n- **Tonal Contrast**: High-emphasis narrative or summary panels use the deep dark teal `#12282c` surface with `#fafbf8` text, creating natural depth without elevation shadows.\n- **Floating Elements**: Dropdowns, date-range pickers, and tooltips use a subtle ambient shadow (`0 4px 16px rgba(18, 40, 44, 0.08)`) paired with a `1px solid #dfe6e1` border to lift cleanly above the canvas.\n\n## Components\n\n### Buttons\n- **Primary CTA**: Solid teal (`#087f70`) background, `#fafbf8` text, `8px` border radius, `10px 18px` padding. Hover darkens to `#06665a`.\n- **Secondary**: Transparent background, `1px solid #dfe6e1` border, `#12282c` text. Hover shifts background to `#f2f5f3`.\n- **Ghost / Link**: No border, `#087f70` text, subtle underline on hover.\n\n### Input Fields\n- **Default**: `12px` border radius, `1px solid #dfe6e1` border, `#ffffff` or `#fafbf8` background, `#12282c` text, `#64756f` placeholder.\n- **Focus**: `1px solid #087f70` border with a `3px` outer ring in `rgba(8, 127, 112, 0.15)`.\n- **Error**: `1px solid #b42318` border, `#fef3f2` subtle background tint, and a `12px` crimson helper message directly below the field.\n\n### Chips & Tags\n- Pill-shaped (`9999px` radius) with `label-md` typography.\n- Positive savings or optimization tags use pale mint (`#a6e8cb`) background with deep dark teal (`#12282c`) text. Neutral tags use `#f2f5f3` with `#64756f` text.\n\n### Checkboxes & Radio Buttons\n- `18px × 18px` hit target with `1px solid #dfe6e1` border. Checked state fills with `#087f70` and a crisp `#fafbf8` checkmark or inner dot.\n\n### Cards & Ledger Lists\n- **KPI Metric Cards**: `#ffffff` surface, `1px solid #dfe6e1` border, `12px` radius, `20px` padding. Displays `label-sm` title in `#64756f`, large tabular numeral in `#12282c`, and a pale mint (`#a6e8cb`) variance badge.\n- **Financial Ledger Lists**: Clean horizontal rows separated by `1px solid #dfe6e1` dividers, generous `12px 16px` row padding, and right-aligned tabular numerals.",
+    "theme": {
+      "bodyFont": "INTER",
+      "bodyFontFamily": "Inter",
+      "colorMode": "LIGHT",
+      "colorVariant": "FIDELITY",
+      "customColor": "#087f70",
+      "designMd": "---\nname: CloudLedger\ncolors:\n  surface: '#f9faf7'\n  surface-dim: '#d9dad8'\n  surface-bright: '#f9faf7'\n  surface-container-lowest: '#ffffff'\n  surface-container-low: '#f3f4f1'\n  surface-container: '#edeeeb'\n  surface-container-high: '#e7e8e6'\n  surface-container-highest: '#e2e3e0'\n  on-surface: '#191c1b'\n  on-surface-variant: '#3e4946'\n  inverse-surface: '#2e312f'\n  inverse-on-surface: '#f0f1ee'\n  outline: '#6e7a76'\n  outline-variant: '#bdc9c5'\n  surface-tint: '#006b5e'\n  primary: '#006458'\n  on-primary: '#ffffff'\n  primary-container: '#087f70'\n  on-primary-container: '#d5fff5'\n  inverse-primary: '#78d7c5'\n  secondary: '#286952'\n  on-secondary: '#ffffff'\n  secondary-container: '#abeed0'\n  on-secondary-container: '#2d6e57'\n  tertiary: '#465c61'\n  on-tertiary: '#ffffff'\n  tertiary-container: '#5f7579'\n  on-tertiary-container: '#e6faff'\n  error: '#ba1a1a'\n  on-error: '#ffffff'\n  error-container: '#ffdad6'\n  on-error-container: '#93000a'\n  primary-fixed: '#95f4e1'\n  primary-fixed-dim: '#78d7c5'\n  on-primary-fixed: '#00201b'\n  on-primary-fixed-variant: '#005046'\n  secondary-fixed: '#aef0d3'\n  secondary-fixed-dim: '#93d4b8'\n  on-secondary-fixed: '#002116'\n  on-secondary-fixed-variant: '#06513c'\n  tertiary-fixed: '#cfe7ec'\n  tertiary-fixed-dim: '#b3cbd0'\n  on-tertiary-fixed: '#081f23'\n  on-tertiary-fixed-variant: '#354a4f'\n  background: '#f9faf7'\n  on-background: '#191c1b'\n  surface-variant: '#e2e3e0'\ntypography:\n  headline-lg:\n    fontFamily: Inter\n    fontSize: 40px\n    fontWeight: '600'\n    lineHeight: 48px\n    letterSpacing: -0.025em\n  headline-lg-mobile:\n    fontFamily: Inter\n    fontSize: 28px\n    fontWeight: '600'\n    lineHeight: 36px\n    letterSpacing: -0.02em\n  headline-md:\n    fontFamily: Inter\n    fontSize: 28px\n    fontWeight: '600'\n    lineHeight: 36px\n    letterSpacing: -0.02em\n  headline-sm:\n    fontFamily: Inter\n    fontSize: 22px\n    fontWeight: '600'\n    lineHeight: 28px\n    letterSpacing: -0.015em\n  title-lg:\n    fontFamily: Inter\n    fontSize: 18px\n    fontWeight: '600'\n    lineHeight: 24px\n    letterSpacing: -0.01em\n  title-md:\n    fontFamily: Inter\n    fontSize: 16px\n    fontWeight: '600'\n    lineHeight: 22px\n    letterSpacing: -0.005em\n  body-lg:\n    fontFamily: Inter\n    fontSize: 16px\n    fontWeight: '400'\n    lineHeight: 24px\n  body-md:\n    fontFamily: Inter\n    fontSize: 14px\n    fontWeight: '400'\n    lineHeight: 20px\n  body-sm:\n    fontFamily: Inter\n    fontSize: 13px\n    fontWeight: '400'\n    lineHeight: 18px\n  label-lg:\n    fontFamily: Inter\n    fontSize: 14px\n    fontWeight: '500'\n    lineHeight: 20px\n  label-md:\n    fontFamily: Inter\n    fontSize: 12px\n    fontWeight: '500'\n    lineHeight: 16px\n    letterSpacing: 0.01em\n  label-sm:\n    fontFamily: Inter\n    fontSize: 11px\n    fontWeight: '600'\n    lineHeight: 14px\n    letterSpacing: 0.04em\nrounded:\n  sm: 0.25rem\n  DEFAULT: 0.5rem\n  md: 0.75rem\n  lg: 1rem\n  xl: 1.5rem\n  full: 9999px\nspacing:\n  gutter: 1.5rem\n  margin: 2rem\n  space-xs: 0.25rem\n  space-sm: 0.5rem\n  space-md: 1rem\n  space-lg: 1.5rem\n  space-xl: 2.5rem\n---\n\n## Brand & Style\n\nCloudLedger is a Cloud FinOps and Cost Optimization Platform designed for finance leaders, engineering VPs, and FinOps practitioners who manage complex cloud infrastructure budgets. The brand personality is calm, authoritative, and transparent—evoking the precision of a modern financial ledger without the coldness of legacy enterprise software.\n\nThis design system combines **Minimalism** with **Corporate / Modern** editorial sensibility:\n- **Generous whitespace** and disciplined typographic hierarchy allow dense financial data and cost-optimization insights to breathe.\n- **Quiet, restrained color** pairs warm almost-white surfaces with deep dark teal storytelling panels and crisp, thin borders.\n- **Editorial clarity** ensures that every metric, allocation, and recommendation feels deliberate, trustworthy, and immediately actionable.\n\n## Colors\n\nThe palette is anchored in a quiet, light-mode financial aesthetic with zero purple tones:\n- **Primary (`#087f70`)**: Solid teal reserved for primary calls to action, active states, and key interactive highlights.\n- **Secondary (`#a6e8cb`)**: Pale mint used sparingly for subtle accent highlights, positive variance badges, and soft data-visualization fills.\n- **Tertiary (`#12282c`)**: Deep dark teal used for high-contrast story panels, primary dark text, and authoritative headings.\n- **Neutral (`#fafbf8`)**: Warm almost-white used for primary form surfaces and page canvases, paired with **muted sage-gray (`#64756f`)** for secondary text and **thin cool-sage borders (`#dfe6e1`)** for structural separation.\n\n### Semantic & State Tokens\n- **Error / Over-budget**: Deep crimson (`#b42318`) with a soft rose tint (`#fef3f2`) for error backgrounds and validation messages.\n- **Warning / Forecast Alert**: Warm amber (`#b54708`) with a pale cream tint (`#fffaeb`).\n- **Focus Ring**: Solid teal (`#087f70`) at 2px width with a 2px offset.\n\n## Typography\n\nThis design system uses **Inter** across all typographic roles to maintain a clean, unified editorial hierarchy.\n\n- **Headlines** use tight negative letter spacing (`-0.015em` to `-0.025em`) and semibold (`600`) weight to create authoritative, editorial anchors.\n- **Body copy** defaults to `14px` (`body-md`) for dense ledger tables and `16px` (`body-lg`) for narrative onboarding and story panels.\n- **Financial Numerals**: All currency values, percentages, and cloud usage metrics must apply `font-variant-numeric: tabular-nums` so columns align vertically without jitter.\n- **Labels**: `label-sm` is styled in uppercase with `0.04em` tracking for table headers, section kickers, and metadata tags.\n\n## Layout & Spacing\n\nThis design system uses a **12-column fluid grid** with `1.5rem` (`24px`) gutters and `2rem` (`32px`) outer canvas margins on desktop.\n\n- **Desktop (`>= 1024px`)**: Full 12-column grid. Split-screen views (such as onboarding or authentication) pair a 5-column deep dark teal (`#12282c`) story panel with a 7-column warm almost-white (`#fafbf8`) form surface.\n- **Tablet (`768px – 1023px`)**: 8-column fluid grid with `1.25rem` (`20px`) gutters and `1.5rem` (`24px`) margins.\n- **Mobile (`< 768px`)**: 4-column fluid grid with `1rem` (`16px`) gutters and `1rem` (`16px`) margins. Split-screen story panels collapse into a compact top banner or are hidden to prioritize form completion.\n\nComponent internal padding and element gaps strictly follow the `space-xs` (`4px`) through `space-xl` (`40px`) scale.\n\n## Elevation & Depth\n\nVisual hierarchy is achieved through **low-contrast outlines** and **tonal layers** rather than heavy drop shadows:\n\n- **Primary Surfaces**: Cards, ledger containers, and form panels sit on `#fafbf8` or pure white `#ffffff` separated by crisp `1px solid #dfe6e1` borders.\n- **Tonal Contrast**: High-emphasis narrative or summary panels use the deep dark teal `#12282c` surface with `#fafbf8` text, creating natural depth without elevation shadows.\n- **Floating Elements**: Dropdowns, date-range pickers, and tooltips use a subtle ambient shadow (`0 4px 16px rgba(18, 40, 44, 0.08)`) paired with a `1px solid #dfe6e1` border to lift cleanly above the canvas.\n\n## Shapes\n\nThis design system uses a **Rounded** shape language (`0.5rem` / `8px` base radius, `1rem` / `16px` for large cards, `1.5rem` / `24px` for modal containers):\n\n- **Input Fields**: Explicitly use a **`12px` (`0.75rem`) border radius** to give form controls a refined, approachable tactile feel.\n- **Buttons & Badges**: Use `8px` (`0.5rem`) for standard buttons and `9999px` (pill) for status chips and cloud-provider tags.\n- **Cards & Panels**: Use `12px` to `16px` (`0.75rem`–`1rem`) depending on container scale.\n\n## Components\n\n### Buttons\n- **Primary CTA**: Solid teal (`#087f70`) background, `#fafbf8` text, `8px` border radius, `10px 18px` padding. Hover darkens to `#06665a`.\n- **Secondary**: Transparent background, `1px solid #dfe6e1` border, `#12282c` text. Hover shifts background to `#f2f5f3`.\n- **Ghost / Link**: No border, `#087f70` text, subtle underline on hover.\n\n### Input Fields\n- **Default**: `12px` border radius, `1px solid #dfe6e1` border, `#ffffff` or `#fafbf8` background, `#12282c` text, `#64756f` placeholder.\n- **Focus**: `1px solid #087f70` border with a `3px` outer ring in `rgba(8, 127, 112, 0.15)`.\n- **Error**: `1px solid #b42318` border, `#fef3f2` subtle background tint, and a `12px` crimson helper message directly below the field.\n\n### Chips & Tags\n- Pill-shaped (`9999px` radius) with `label-md` typography.\n- Positive savings or optimization tags use pale mint (`#a6e8cb`) background with deep dark teal (`#12282c`) text. Neutral tags use `#f2f5f3` with `#64756f` text.\n\n### Checkboxes & Radio Buttons\n- `18px × 18px` hit target with `1px solid #dfe6e1` border. Checked state fills with `#087f70` and a crisp `#fafbf8` checkmark or inner dot.\n\n### Cards & Ledger Lists\n- **KPI Metric Cards**: `#ffffff` surface, `1px solid #dfe6e1` border, `12px` radius, `20px` padding. Displays `label-sm` title in `#64756f`, large tabular numeral in `#12282c`, and a pale mint (`#a6e8cb`) variance badge.\n- **Financial Ledger Lists**: Clean horizontal rows separated by `1px solid #dfe6e1` dividers, generous `12px 16px` row padding, and right-aligned tabular numerals.",
+      "font": "INTER",
+      "headlineFont": "INTER",
+      "headlineFontFamily": "Inter",
+      "labelFont": "INTER",
+      "labelFontFamily": "Inter",
+      "namedColors": {
+        "background": "#f9faf7",
+        "error": "#ba1a1a",
+        "error_container": "#ffdad6",
+        "inverse_on_surface": "#f0f1ee",
+        "inverse_primary": "#78d7c5",
+        "inverse_surface": "#2e312f",
+        "on_background": "#191c1b",
+        "on_error": "#ffffff",
+        "on_error_container": "#93000a",
+        "on_primary": "#ffffff",
+        "on_primary_container": "#d5fff5",
+        "on_primary_fixed": "#00201b",
+        "on_primary_fixed_variant": "#005046",
+        "on_secondary": "#ffffff",
+        "on_secondary_container": "#2d6e57",
+        "on_secondary_fixed": "#002116",
+        "on_secondary_fixed_variant": "#06513c",
+        "on_surface": "#191c1b",
+        "on_surface_variant": "#3e4946",
+        "on_tertiary": "#ffffff",
+        "on_tertiary_container": "#e6faff",
+        "on_tertiary_fixed": "#081f23",
+        "on_tertiary_fixed_variant": "#354a4f",
+        "outline": "#6e7a76",
+        "outline_variant": "#bdc9c5",
+        "primary": "#006458",
+        "primary_container": "#087f70",
+        "primary_fixed": "#95f4e1",
+        "primary_fixed_dim": "#78d7c5",
+        "secondary": "#286952",
+        "secondary_container": "#abeed0",
+        "secondary_fixed": "#aef0d3",
+        "secondary_fixed_dim": "#93d4b8",
+        "surface": "#f9faf7",
+        "surface_bright": "#f9faf7",
+        "surface_container": "#edeeeb",
+        "surface_container_high": "#e7e8e6",
+        "surface_container_highest": "#e2e3e0",
+        "surface_container_low": "#f3f4f1",
+        "surface_container_lowest": "#ffffff",
+        "surface_dim": "#d9dad8",
+        "surface_tint": "#006b5e",
+        "surface_variant": "#e2e3e0",
+        "tertiary": "#465c61",
+        "tertiary_container": "#5f7579",
+        "tertiary_fixed": "#cfe7ec",
+        "tertiary_fixed_dim": "#b3cbd0"
+      },
+      "overrideNeutralColor": "#fafbf8",
+      "overridePrimaryColor": "#087f70",
+      "overrideSecondaryColor": "#a6e8cb",
+      "overrideTertiaryColor": "#12282c",
+      "roundness": "ROUND_EIGHT",
+      "spacing": {
+        "gutter": "1.5rem",
+        "margin": "2rem",
+        "space-lg": "1.5rem",
+        "space-md": "1rem",
+        "space-sm": "0.5rem",
+        "space-xl": "2.5rem",
+        "space-xs": "0.25rem"
+      },
+      "spacingScale": 2,
+      "typography": {
+        "body-lg": {
+          "fontFamily": "Inter",
+          "fontSize": "16px",
+          "fontWeight": "400",
+          "lineHeight": "24px"
+        },
+        "body-md": {
+          "fontFamily": "Inter",
+          "fontSize": "14px",
+          "fontWeight": "400",
+          "lineHeight": "20px"
+        },
+        "body-sm": {
+          "fontFamily": "Inter",
+          "fontSize": "13px",
+          "fontWeight": "400",
+          "lineHeight": "18px"
+        },
+        "headline-lg": {
+          "fontFamily": "Inter",
+          "fontSize": "40px",
+          "fontWeight": "600",
+          "letterSpacing": "-0.025em",
+          "lineHeight": "48px"
+        },
+        "headline-lg-mobile": {
+          "fontFamily": "Inter",
+          "fontSize": "28px",
+          "fontWeight": "600",
+          "letterSpacing": "-0.02em",
+          "lineHeight": "36px"
+        },
+        "headline-md": {
+          "fontFamily": "Inter",
+          "fontSize": "28px",
+          "fontWeight": "600",
+          "letterSpacing": "-0.02em",
+          "lineHeight": "36px"
+        },
+        "headline-sm": {
+          "fontFamily": "Inter",
+          "fontSize": "22px",
+          "fontWeight": "600",
+          "letterSpacing": "-0.015em",
+          "lineHeight": "28px"
+        },
+        "label-lg": {
+          "fontFamily": "Inter",
+          "fontSize": "14px",
+          "fontWeight": "500",
+          "lineHeight": "20px"
+        },
+        "label-md": {
+          "fontFamily": "Inter",
+          "fontSize": "12px",
+          "fontWeight": "500",
+          "letterSpacing": "0.01em",
+          "lineHeight": "16px"
+        },
+        "label-sm": {
+          "fontFamily": "Inter",
+          "fontSize": "11px",
+          "fontWeight": "600",
+          "letterSpacing": "0.04em",
+          "lineHeight": "14px"
+        },
+        "title-lg": {
+          "fontFamily": "Inter",
+          "fontSize": "18px",
+          "fontWeight": "600",
+          "letterSpacing": "-0.01em",
+          "lineHeight": "24px"
+        },
+        "title-md": {
+          "fontFamily": "Inter",
+          "fontSize": "16px",
+          "fontWeight": "600",
+          "letterSpacing": "-0.005em",
+          "lineHeight": "22px"
+        }
+      }
+    }
+  },
+  "name": "assets/950d252d87484f0cb78b9589625be800",
+  "version": "1"
+}

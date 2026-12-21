@@ -35,10 +35,39 @@ export function loadConfig(source = process.env) {
       'Set MONGODB_URI in server/.env to a valid MongoDB connection URI.',
     );
   }
+  for (const name of ['JWT_SECRET', 'CSRF_SECRET']) {
+    if (
+      typeof source[name] !== 'string' ||
+      source[name].length < 64 ||
+      /change|replace|example/i.test(source[name])
+    ) {
+      throw new Error(
+        `${name} must contain at least 64 characters generated securely; configure server/.env.`,
+      );
+    }
+  }
+  if (source.JWT_SECRET === source.CSRF_SECRET)
+    throw new Error('JWT_SECRET and CSRF_SECRET must be different.');
+  const authTtlSeconds = Number(source.AUTH_TTL_SECONDS || 3600);
+  if (
+    !Number.isInteger(authTtlSeconds) ||
+    authTtlSeconds < 300 ||
+    authTtlSeconds > 86400
+  ) {
+    throw new Error(
+      'AUTH_TTL_SECONDS must be an integer between 300 and 86400.',
+    );
+  }
+  if (nodeEnv === 'production' && origin.protocol !== 'https:') {
+    throw new Error('Production CLIENT_ORIGIN must use HTTPS.');
+  }
   return Object.freeze({
     port,
     nodeEnv,
     clientOrigin,
     mongoUri: source.MONGODB_URI,
+    jwtSecret: source.JWT_SECRET,
+    csrfSecret: source.CSRF_SECRET,
+    authTtlSeconds,
   });
 }

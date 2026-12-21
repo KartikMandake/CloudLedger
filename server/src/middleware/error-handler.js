@@ -10,6 +10,11 @@ export function notFound(req, _res, next) {
 // Express requires all four parameters to recognize an error middleware.
 export function errorHandler(error, _req, res, _next) {
   if (res.headersSent) return _next(error);
+  if (error.code === 'EBADCSRFTOKEN') {
+    return res
+      .status(403)
+      .json(errorResponse('Refresh the page and try again.', 'CSRF_INVALID'));
+  }
   if (error.type === 'entity.parse.failed') {
     return res
       .status(400)
@@ -24,12 +29,10 @@ export function errorHandler(error, _req, res, _next) {
   const status = known ? error.statusCode : 500;
   if (status >= 500)
     console.error('Request failed with an internal server error.');
-  return res
-    .status(status)
-    .json(
-      errorResponse(
-        known ? error.message : 'An unexpected error occurred',
-        known ? error.code : 'INTERNAL_ERROR',
-      ),
-    );
+  const body = errorResponse(
+    known ? error.message : 'An unexpected error occurred',
+    known ? error.code : 'INTERNAL_ERROR',
+  );
+  if (known && error.fields) body.error.fields = error.fields;
+  return res.status(status).json(body);
 }

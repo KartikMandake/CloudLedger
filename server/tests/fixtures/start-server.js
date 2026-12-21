@@ -1,12 +1,13 @@
 // Test-only fixture: real server entrypoint and Vite against ephemeral MongoDB.
-import { MongoMemoryServer } from 'mongodb-memory-server-core';
+import { MongoMemoryReplSet } from 'mongodb-memory-server-core';
+import { randomBytes } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
 import { createServer } from 'vite';
 
 export default async function setup() {
-  const database = await MongoMemoryServer.create();
+  const database = await MongoMemoryReplSet.create({ replSet: { count: 1 } });
   let child;
   let frontend;
   let exited;
@@ -31,6 +32,8 @@ export default async function setup() {
           PORT: '15000',
           CLIENT_ORIGIN: 'http://127.0.0.1:15173',
           MONGODB_URI: database.getUri('cloudledger_e2e'),
+          JWT_SECRET: randomBytes(32).toString('hex'),
+          CSRF_SECRET: randomBytes(32).toString('hex'),
         },
       },
     );

@@ -2,6 +2,33 @@
 
 @theme {
   --font-sans: 'Segoe UI', system-ui, sans-serif;
+  --color-ink: #12282c;
+  --color-accent: #087f70;
+  --color-mint: #a6e8cb;
+  --color-canvas: #fafbf8;
+  --color-line: #dfe6e1;
+  --color-muted: #64756f;
+  --font-auth: 'Inter Variable', 'Segoe UI', system-ui, sans-serif;
+}
+
+@layer components {
+  .auth-input {
+    @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted focus:border-accent focus:ring-3 focus:ring-accent/10 disabled:opacity-60;
+  }
+  .auth-button {
+    @apply rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition hover:bg-accent/90 disabled:cursor-wait disabled:opacity-60;
+  }
+}
+.auth-story::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle at 0% 100%,
+    #187f6b20,
+    transparent 55%
+  );
 }
 
 body {

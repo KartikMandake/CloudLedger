@@ -1,10 +1,20 @@
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
+import { User } from './models/user.model.js';
+import { Workspace } from './models/workspace.model.js';
+import { AuthSession } from './models/auth-session.model.js';
 
 async function start() {
   const config = loadConfig();
   await connectDatabase(config.mongoUri);
+  try {
+    await Promise.all([User.init(), Workspace.init(), AuthSession.init()]);
+  } catch {
+    throw new Error(
+      'MongoDB model initialization failed. Check database indexes and permissions.',
+    );
+  }
   const app = createApp(config);
   const server = app.listen(config.port, () => {
     console.info(`CloudLedger API listening on port ${config.port}`);
@@ -28,14 +38,25 @@ async function start() {
   };
   server.on('error', async () => {
     console.error('HTTP server failed to start. Check PORT availability.');
-    await disconnectDatabase();
-    process.exitCode = 1;
+    try {
+      await disconnectDatabase();
+    } catch {
+      console.error('MongoDB cleanup failed after the HTTP startup error.');
+    } finally {
+      process.exitCode = 1;
+    }
   });
   process.on('SIGINT', shutdown);
   process.on('SIGTERM', shutdown);
 }
 
-start().catch((error) => {
+start().catch(async (error) => {
   console.error(error.message);
-  process.exitCode = 1;
+  try {
+    await disconnectDatabase();
+  } catch {
+    console.error('MongoDB cleanup failed during startup.');
+  } finally {
+    process.exitCode = 1;
+  }
 });
